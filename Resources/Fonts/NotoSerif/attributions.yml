@@ -1,0 +1,4 @@
+- files: ["NotoSerif-Regular.ttf", "NotoSerif-Bold.ttf", "NotoSerif-Italic.ttf", "NotoSerif-BoldItalic.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright 2018 The Noto Project Authors (github.com/googlei18n/noto-fonts)"
+  source: "https://github.com/notofonts/noto-fonts/tree/88da0baa7d1054eca186edb439c97449bfe7b8dd/hinted/ttf/NotoSerif"

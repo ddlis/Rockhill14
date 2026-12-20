@@ -12,6 +12,7 @@ public sealed partial class DefaultGameScreen : InGameScreen
     {
         RobustXamlLoader.Load(this);
 
+        Chat.InstallRockhillHeader(TopBar);
         AutoscaleMaxResolution = new Vector2i(1080, 770);
 
         SetAnchorPreset(MainViewport, LayoutPreset.Wide);
@@ -28,12 +29,12 @@ public sealed partial class DefaultGameScreen : InGameScreen
 
         MainViewport.OnResized += ResizeActionContainer;
         Inventory.OnResized += ResizeActionContainer;
-        InstallRockhillDock(this, ViewportContainer, MainViewport);
+        InstallRockhillDock(this, ViewportContainer, MainViewport, Alerts, Actions.ActionsContainer);
     }
 
     private void ResizeActionContainer()
     {
-        float indent = Inventory.Size.Y + TopBar.Size.Y + 40;
+        float indent = Inventory.Size.Y + 40;
         Actions.ActionsContainer.MaxGridHeight = MainViewport.Size.Y - indent;
     }
 

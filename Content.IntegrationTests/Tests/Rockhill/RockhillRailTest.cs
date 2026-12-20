@@ -1,6 +1,7 @@
 using Content.Client.UserInterface.Systems.Rockhill;
 using Content.Client.Viewport;
 using Content.Shared.Hands.Components;
+using Content.Shared.Rockhill;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Client.UserInterface.Controls;
@@ -30,7 +31,7 @@ public sealed class RockhillRailTest : GameTest
         Assert.That(frame.Texture!.Width, Is.EqualTo(160));
         Assert.That(frame.Texture.Height, Is.EqualTo(480));
         Assert.That(rail.FindControl<TextureRect>("BodyIcon").Texture?.Width, Is.EqualTo(64));
-        Assert.That(rail.FindControl<LayoutContainer>("BodyZones").Children.Count(), Is.EqualTo(12));
+        Assert.That(rail.FindControl<LayoutContainer>("BodyZones").Children.Count(), Is.EqualTo(13));
         Assert.That(rail.FindControl<Button>("InventoryFallback").Visible, Is.True);
         Assert.That(rail.DesiredSize.X, Is.GreaterThanOrEqualTo(160f));
         Assert.That(rail.DesiredSize.Y, Is.GreaterThanOrEqualTo(480f));
@@ -132,6 +133,31 @@ public sealed class RockhillRailTest : GameTest
             Is.EqualTo(8));
         Assert.That(equipment.Children.Count(), Is.EqualTo(15));
         Assert.That(bottom.Children.Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    [RunOnSide(Side.Client)]
+    public void NeckTargetUsesNativePortraitCoordinatesAndIsSeparateFromHeadAndChest()
+    {
+        using var rail = new RockhillRail();
+        rail.ConfigureViewport(new Vector2(800, 516), 1400f);
+        var zones = rail.FindControl<LayoutContainer>("BodyZones");
+        zones.Measure(new Vector2(64));
+        zones.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(64)));
+        var head = zones.Children.Single(control => control.Name == "BodyZone_head");
+        var neck = zones.Children.Single(control => control.Name == "BodyZone_neck");
+        var chest = zones.Children.Single(control => control.Name == "BodyZone_chest");
+
+        AssertPosition(neck, 28, 23);
+        Assert.That(neck.Size, Is.EqualTo(new Vector2(9, 3)));
+        Assert.That(head.Position.Y + head.Height, Is.LessThanOrEqualTo(neck.Position.Y));
+        Assert.That(neck.Position.Y + neck.Height, Is.LessThanOrEqualTo(chest.Position.Y));
+        Assert.That(RockhillRail.BodyTargetFor("neck"), Is.EqualTo(RockhillHitZone.Neck));
+        Assert.That(RockhillRail.BodyTargetFor("head"), Is.EqualTo(RockhillHitZone.Head));
+        Assert.That(RockhillRail.BodyTargetFor("chest"), Is.EqualTo(RockhillHitZone.Chest));
+        var art = IoCManager.Resolve<IResourceCache>()
+            .GetResource<TextureResource>("/Textures/Rockhill/Hud/redmoon/m_neck.png").Texture;
+        Assert.That(art.Size, Is.EqualTo(new Vector2i(64, 64)));
     }
 
     [Test]

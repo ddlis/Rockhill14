@@ -15,6 +15,11 @@
   path: "/Textures/Shaders/gradient_circle_mask.swsl"
 
 - type: shader
+  id: RockhillImpactVignette
+  kind: source
+  path: "/Textures/Shaders/rockhill_impact_vignette.swsl"
+
+- type: shader
   id: WorldGradientCircle
   kind: source
   path: "/Textures/Shaders/world_gradient_circle.swsl"
@@ -155,3 +160,9 @@
   id: VacuumDesaturation
   kind: source
   path: "/Textures/Shaders/vacuum_desaturation.swsl"
+
+
+- type: shader
+  id: RockhillCriticalIris
+  kind: source
+  path: "/Textures/Shaders/rockhill_critical_iris.swsl"

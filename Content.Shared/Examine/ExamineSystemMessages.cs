@@ -14,12 +14,14 @@ namespace Content.Shared.Examine
             public readonly int Id;
 
             public readonly bool GetVerbs;
+            public readonly bool InChat;
 
-            public RequestExamineInfoMessage(NetEntity netEntity, int id, bool getVerbs=false)
+            public RequestExamineInfoMessage(NetEntity netEntity, int id, bool getVerbs=false, bool inChat=false)
             {
                 NetEntity = netEntity;
                 Id = id;
                 GetVerbs = getVerbs;
+                InChat = inChat;
             }
         }
 
@@ -36,9 +38,10 @@ namespace Content.Shared.Examine
             public readonly bool OpenAtOldTooltip;
 
             public readonly bool KnowTarget;
+            public readonly bool InChat;
 
             public ExamineInfoResponseMessage(NetEntity entityUid, int id, FormattedMessage message, List<Verb>? verbs=null,
-                bool centerAtCursor=true, bool openAtOldTooltip=true, bool knowTarget = true)
+                bool centerAtCursor=true, bool openAtOldTooltip=true, bool knowTarget = true, bool inChat = false)
             {
                 EntityUid = entityUid;
                 Id = id;
@@ -47,6 +50,7 @@ namespace Content.Shared.Examine
                 CenterAtCursor = centerAtCursor;
                 OpenAtOldTooltip = openAtOldTooltip;
                 KnowTarget = knowTarget;
+                InChat = inChat;
             }
         }
     }

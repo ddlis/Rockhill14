@@ -61,6 +61,7 @@ public sealed class PreviewBubble : BaseBubble
             return;
         }
 
-        UpdateBubblePosition(args);
+        if (TryUpdateBubblePosition(args))
+            Modulate = Color.White;
     }
 }

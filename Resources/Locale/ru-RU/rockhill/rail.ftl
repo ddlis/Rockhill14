@@ -75,6 +75,7 @@ rockhill-rail-mode-grab-short = ХВАТ
 rockhill-rail-mode-punch-short = УДАР
 rockhill-rail-mode-bite-short = КУСЬ
 rockhill-rail-zone-head = Голова
+rockhill-rail-zone-neck = Шея
 rockhill-rail-zone-chest = Грудь
 rockhill-rail-zone-abdomen = Живот
 rockhill-rail-zone-left-arm = Левая рука
@@ -101,3 +102,7 @@ rockhill-rail-alt-strong = Сильный: сделать упор на силу
 rockhill-rail-alt-swift = Быстрый: сделать упор на скорость. Пока только в интерфейсе.
 rockhill-rail-alt-weak = Слабый: сдерживать силу. Пока только в интерфейсе.
 rockhill-rail-alt-special = Особый: приём по ситуации. Пока только в интерфейсе.
+
+rockhill-rail-zone-left-eye = Левый глаз
+rockhill-rail-zone-right-eye = Правый глаз
+rockhill-rail-zone-mouth = Рот

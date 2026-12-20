@@ -1,0 +1,16 @@
+rockhill-examine-injury-1 = На теле видны лёгкие ранения.
+rockhill-examine-injury-2 = На теле видны ранения.
+rockhill-examine-injury-3 = На теле видны тяжёлые ранения.
+rockhill-examine-injury-4 = На теле видны крайне тяжёлые ранения.
+rockhill-examine-bleed-1 = слабое
+rockhill-examine-bleed-2 = заметное
+rockhill-examine-bleed-3 = сильное
+rockhill-examine-bleed-4 = обильное
+rockhill-examine-zone-head = голова
+rockhill-examine-zone-chest = грудь
+rockhill-examine-zone-rightarm = правая рука
+rockhill-examine-zone-leftarm = левая рука
+rockhill-examine-zone-rightleg = правая нога
+rockhill-examine-zone-leftleg = левая нога
+rockhill-examine-bleeding = Кровотечение: { $severity }.
+rockhill-examine-bleeding-located = Кровотечение ({ $zones }): { $severity }.

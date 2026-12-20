@@ -1,0 +1,4 @@
+- files: ["icon-16.png", "icon-32.png", "icon-48.png", "icon-64.png"]
+  license: "AGPL-3.0"
+  copyright: "Original Rockhill 14 pixel shield monogram, created for this project."
+  source: "https://github.com/ddlis/Rockhill14"

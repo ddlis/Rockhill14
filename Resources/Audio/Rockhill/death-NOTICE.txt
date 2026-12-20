@@ -1,0 +1,8 @@
+Redmoon Keep normal death sound, used locally by the player who dies.
+death.ogg contains the unmodified sound/misc/deth.ogg (Git blob
+13d6346c01e69c9e3406c8d3b24f9c447fe0de94) from BlueMoon-Labs/Redmoon-Keep, pinned
+revision cc1361073dafc5056d691c789d35d108d947865f. The credited upstream contributors
+distribute the source under GNU AGPL v3.0 per the pinned project README.
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/sound/misc/deth.ogg
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/code/modules/mob/living/death.dm#L79-L82

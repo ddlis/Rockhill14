@@ -34,10 +34,11 @@ public sealed partial class TitleWindowManager
             return;
         }
 
-        _clyde.SetWindowTitle(
-            _cfg.GetCVar(CCVars.GameHostnameInTitlebar)
-                ? _cfg.GetCVar(CVars.GameHostName) + " - " + defaultWindowTitle
-                : defaultWindowTitle);
+        var hostname = _cfg.GetCVar(CVars.GameHostName);
+        var showHost = _cfg.GetCVar(CCVars.GameHostnameInTitlebar)
+            && !string.IsNullOrWhiteSpace(hostname)
+            && !string.Equals(hostname, defaultWindowTitle, StringComparison.OrdinalIgnoreCase);
+        _clyde.SetWindowTitle(showHost ? hostname + " - " + defaultWindowTitle : defaultWindowTitle);
     }
     // You thought I would remove the :3 from this code? You were wrong.
 }

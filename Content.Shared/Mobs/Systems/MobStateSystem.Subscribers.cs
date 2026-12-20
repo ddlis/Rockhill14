@@ -15,8 +15,10 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Pointing;
 using Content.Shared.Pulling.Events;
+using Content.Shared.Rockhill;
 using Content.Shared.Speech;
 using Content.Shared.Standing;
+using Content.Shared.Stunnable;
 using Content.Shared.Strip.Components;
 using Content.Shared.Throwing;
 using Content.Shared.Tools.Systems;
@@ -54,7 +56,8 @@ public partial class MobStateSystem
 
     private void Down(EntityUid target)
     {
-        _standing.Down(target);
+        if (!EntityManager.System<SharedStunSystem>().TryRockhillRest(target))
+            _standing.Down(target);
         var ev = new DropHandItemsEvent();
         RaiseLocalEvent(target, ref ev);
     }
@@ -62,6 +65,14 @@ public partial class MobStateSystem
     [SubscribeLocalEvent]
     private void CheckConcious(Entity<MobStateComponent> ent, ref ConsciousAttemptEvent args)
     {
+        if (TryComp<RockhillVitalityComponent>(ent, out var pain) &&
+            (pain.PainShock != RockhillPainShock.None || pain.SkeletalParalysis))
+        {
+            // Still awake for crawl/whisper, but cannot operate objects or other conscious actions.
+            args.Cancelled = true;
+            return;
+        }
+
         switch (ent.Comp.CurrentState)
         {
             case MobState.Dead:
@@ -165,6 +176,23 @@ public partial class MobStateSystem
     [SubscribeLocalEvent]
     private void OnSpeakAttempt(EntityUid uid, MobStateComponent component, SpeakAttemptEvent args)
     {
+        if (component.CurrentState == MobState.Alive &&
+            TryComp<RockhillVitalityComponent>(uid, out var pain) && pain.PainShock != RockhillPainShock.None)
+        {
+            if (!args.LocalWhisper)
+                args.Cancel();
+            return;
+        }
+
+        if (component.CurrentState is MobState.Critical or MobState.Dead &&
+            TryComp<RockhillVitalityComponent>(uid, out var anatomy))
+        {
+            if (component.CurrentState != MobState.Critical || !anatomy.SoftCritical || !args.LocalWhisper)
+                args.Cancel();
+
+            return;
+        }
+
         if (HasComp<AllowNextCritSpeechComponent>(uid))
         {
             RemCompDeferred<AllowNextCritSpeechComponent>(uid);
@@ -176,6 +204,34 @@ public partial class MobStateSystem
 
     private void CheckAct(EntityUid target, MobStateComponent component, CancellableEntityEventArgs args)
     {
+        if (component.CurrentState == MobState.Alive &&
+            TryComp<RockhillVitalityComponent>(target, out var pain))
+        {
+            var movement = args is UpdateCanMoveEvent or ChangeDirectionAttemptEvent;
+            if (pain.BoneCrawl && args is StandAttemptEvent || pain.NoWorkingLimbs && movement ||
+                pain.SkeletalParalysis && args is not (SpeakAttemptEvent or EmoteAttemptEvent))
+            {
+                args.Cancel();
+                return;
+            }
+
+            if (pain.PainShock != RockhillPainShock.None)
+            {
+                if (!movement || pain.PainShock != RockhillPainShock.Crawling)
+                    args.Cancel();
+                return;
+            }
+
+            if (movement && pain.ImpactPainBlocksMovement)
+            {
+                args.Cancel();
+                return;
+            }
+        }
+
+        if (component.CurrentState == MobState.Critical && args is (UpdateCanMoveEvent or ChangeDirectionAttemptEvent) &&
+            TryComp<RockhillVitalityComponent>(target, out var anatomy) && anatomy.SoftCritical && !anatomy.NeckTraumaPreventsCrawl && !anatomy.SkeletalParalysis && !anatomy.NoWorkingLimbs)
+            return;
         switch (component.CurrentState)
         {
             case MobState.Dead:

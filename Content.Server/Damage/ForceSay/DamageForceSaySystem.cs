@@ -6,6 +6,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Rockhill;
 using Content.Shared.Stunnable;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -49,6 +50,9 @@ public sealed partial class DamageForceSaySystem : EntitySystem
 
     private void TryForceSay(Entity<DamageForceSayComponent> ent, bool useSuffix = true)
     {
+        if (HasComp<RockhillVitalityComponent>(ent) &&
+            TryComp<MobStateComponent>(ent, out var mob) && mob.CurrentState is MobState.Critical or MobState.Dead)
+            return;
         if (!TryComp<ActorComponent>(ent, out var actor))
             return;
 
@@ -124,6 +128,9 @@ public sealed partial class DamageForceSaySystem : EntitySystem
     private void OnMobStateChanged(Entity<DamageForceSayComponent> ent, ref MobStateChangedEvent args)
     {
         if (args is not { OldMobState: MobState.Alive, NewMobState: MobState.Critical or MobState.Dead })
+            return;
+
+        if (HasComp<RockhillVitalityComponent>(ent))
             return;
 
         // no suffix for the drama

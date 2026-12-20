@@ -14,6 +14,7 @@
                     <TextureRect Name="OriginalFrame" SetSize="160 480" TexturePath="/Textures/Rockhill/Hud/redmoon/rail.png"
                                  Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
                     <TextureRect Name="BodyIcon" SetSize="56 62" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+                    <rh:RockhillWoundMarks Name="BodyWounds" SetSize="64 64"/>
                     <TextureRect Name="BodyHighlight" SetSize="64 64" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
                     <LayoutContainer Name="BodyZones" SetSize="56 62" MouseFilter="Ignore"/>
                     <TextureRect Name="HeartIcon" SetSize="23 22" Stretch="KeepAspectCentered"/>

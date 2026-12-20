@@ -13,6 +13,7 @@ using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
 using Content.Shared.EntityEffects;
+using Content.Shared.NPC;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
@@ -27,6 +28,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Rockhill;
 using Content.Shared.StatusEffect;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
@@ -49,6 +51,41 @@ namespace Content.Shared.Weapons.Melee;
 
 public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 {
+    private DamageSpecifier ApplyRockhillTargetedMeleeDamage(EntityUid victim, EntityUid attacker, EntityUid weapon, DamageSpecifier damage, bool ignoreResistances)
+    {
+        if (_netMan.IsClient || !TryComp<RockhillVitalityComponent>(victim, out var target))
+            return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
+
+        RockhillHitZone zone;
+        if (HasComp<ActiveNPCComponent>(attacker) && !HasComp<ActorComponent>(attacker))
+            zone = RollRockhillNpcMeleeZone();
+        else if (TryComp<RockhillVitalityComponent>(attacker, out var source))
+            zone = source.Aim;
+        else
+            return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
+
+        var previous = target.ScopedMeleeZone;
+        var previousClass = target.ScopedBoneAttack;
+        target.ScopedMeleeZone = zone;
+        target.ScopedBoneAttack = TryComp<RockhillBoneStrikeComponent>(weapon, out var strike)
+            ? strike.Class
+            : weapon == attacker ? RockhillBoneAttack.Punch : RockhillBoneAttack.Blunt;
+        try
+        {
+            return ApplyScopedRockhillMeleeDamage(victim, attacker, weapon, target, zone, damage, ignoreResistances);
+        }
+        finally
+        {
+            target.ScopedMeleeZone = previous;
+            target.ScopedBoneAttack = previousClass;
+        }
+    }
+
+    /// <summary>Applies an already scoped Rockhill hit; the server may observe its committed wounds.</summary>
+    protected virtual DamageSpecifier ApplyScopedRockhillMeleeDamage(EntityUid victim, EntityUid attacker,
+        EntityUid weapon, RockhillVitalityComponent anatomy, RockhillHitZone zone, DamageSpecifier damage, bool ignoreResistances) =>
+        Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
+
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private INetManager _netMan = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -285,7 +322,30 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var ev = new GetMeleeAttackRateEvent(uid, component.AttackRate, 1, user);
         RaiseLocalEvent(uid, ref ev);
 
-        return ev.Rate * ev.Multipliers;
+        return ev.Rate * ev.Multipliers * RockhillArmAttackRate(user);
+    }
+
+    private float RockhillArmAttackRate(EntityUid user)
+    {
+        if (!TryComp<RockhillVitalityComponent>(user, out var anatomy) ||
+            !_hands.TryGetHand(user, _hands.GetActiveHand(user), out var hand))
+            return 1f;
+
+        var zone = hand.Value.Location switch
+        {
+            HandLocation.Left => RockhillHitZone.LeftArm,
+            HandLocation.Right => RockhillHitZone.RightArm,
+            _ => (RockhillHitZone?) null,
+        };
+        if (zone is not {} arm)
+            return 1f;
+
+        return anatomy.GetWoundVisual(arm).Severity switch
+        {
+            RockhillWoundSeverity.Moderate => 0.90f,
+            RockhillWoundSeverity.Severe => 0.70f,
+            _ => 1f,
+        };
     }
 
     public FixedPoint2 GetHeavyDamageModifier(EntityUid uid, EntityUid user, MeleeWeaponComponent? component = null)
@@ -573,7 +633,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-        if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
+        var damageResult = ApplyRockhillTargetedMeleeDamage(target.Value, user, meleeUid, modifiedDamage, resistanceBypass);
+        if (!damageResult.Empty)
         {
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
@@ -724,7 +785,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
+            var damageResult = ApplyRockhillTargetedMeleeDamage(entity, user, weapon, modifiedDamage, resistanceBypass);
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {

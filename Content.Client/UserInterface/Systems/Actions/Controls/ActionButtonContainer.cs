@@ -4,6 +4,7 @@ using Content.Shared.Input;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Systems.Actions.Controls;
@@ -13,6 +14,10 @@ public partial class ActionButtonContainer : GridContainer
 {
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IInputManager _input = default!;
+    private bool _hideRockhillDefaults;
+
+    // Only the top bar of screens that actually install Rockhill sets this.
+    internal Control? RockhillRailPanel { get; set; }
 
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionPressed;
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionUnpressed;
@@ -30,6 +35,7 @@ public partial class ActionButtonContainer : GridContainer
 
     public void SetActionData(ActionsSystem system, params EntityUid?[] actionTypes)
     {
+        RefreshRockhillActionVisibility();
         var uniqueCount = Math.Min(system.GetClientActions().Count(), actionTypes.Length + 1);
         var keys = ContentKeyFunctions.GetHotbarBoundKeys();
 
@@ -42,7 +48,10 @@ public partial class ActionButtonContainer : GridContainer
 
             if (!actionTypes.TryGetValue(i, out var action))
                 action = null;
-            ((ActionButton) GetChild(i)).UpdateData(action, system);
+            var button = (ActionButton) GetChild(i);
+            button.UpdateData(action, system);
+            if (RockhillRailPanel != null)
+                UpdateRockhillActionVisibility(button);
         }
 
         for (var i = ChildCount - 1; i >= uniqueCount; i--)
@@ -67,11 +76,42 @@ public partial class ActionButtonContainer : GridContainer
         }
     }
 
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        RefreshRockhillActionVisibility();
+    }
+
+    private void RefreshRockhillActionVisibility()
+    {
+        var hide = RockhillRailPanel?.VisibleInTree == true;
+        if (hide == _hideRockhillDefaults)
+            return;
+
+        _hideRockhillDefaults = hide;
+        foreach (var button in GetButtons())
+            UpdateRockhillActionVisibility(button);
+    }
+
+    private void UpdateRockhillActionVisibility(ActionButton button)
+    {
+        // Keep the original child/index and action object: keyboard and action-menu assignments
+        // do not go through the button's visibility.
+        var prototype = button.Action is { } action &&
+            _entity.TryGetComponent<MetaDataComponent>(action.Owner, out var metadata)
+            ? metadata.EntityPrototype?.ID
+            : null;
+        button.Visible = !_hideRockhillDefaults ||
+            prototype is not ("ActionCombatModeToggle" or "ActionScream" or "ActionRockhillSprint" or "ActionRockhillSneak");
+    }
+
     public void ClearActionData()
     {
         foreach (var button in Children)
         {
             ((ActionButton) button).ClearData();
+            if (RockhillRailPanel != null)
+                button.Visible = true;
         }
     }
 

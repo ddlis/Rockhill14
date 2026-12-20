@@ -96,7 +96,8 @@ namespace Content.Client.Chat.UI
                 return;
             }
 
-            UpdateBubblePosition(args);
+            if (!TryUpdateBubblePosition(args))
+                return;
 
             if (timeLeft <= FadeTime.TotalSeconds)
             {

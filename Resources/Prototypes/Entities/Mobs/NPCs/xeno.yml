@@ -566,11 +566,11 @@
   - type: Tag
     tags:
     - CannotSuicide
-  - type: SolutionManager # Being hit speeds you up so you can escape
+  - type: SolutionManager # Keep the old half-unit dose of clotting agent, without stimulants.
     solutions:
     - SolutionVenomDale
   - type: MeleeChemicalInjector
-    transferAmount: 1
+    transferAmount: 0.5
     solution: melee
     pierceArmor: true
 
@@ -582,7 +582,5 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: Stimulants
-        Quantity: 50
       - ReagentId: TranexamicAcid
         Quantity: 50

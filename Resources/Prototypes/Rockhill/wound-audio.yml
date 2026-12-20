@@ -1,0 +1,53 @@
+- type: soundCollection
+  id: RockhillVolfBite
+  files:
+  - /Audio/Rockhill/volf-bite-1.ogg
+  - /Audio/Rockhill/volf-bite-2.ogg
+  - /Audio/Rockhill/volf-bite-3.ogg
+  - /Audio/Rockhill/volf-bite-4.ogg
+
+- type: soundCollection
+  id: RockhillMalePain
+  files:
+  - /Audio/Rockhill/male-pain-1.wav
+  - /Audio/Rockhill/male-pain-2.wav
+  - /Audio/Rockhill/male-pain-3.wav
+
+- type: soundCollection
+  id: RockhillMalePaincrit
+  files:
+  - /Audio/Rockhill/male-paincrit-1.wav
+  - /Audio/Rockhill/male-paincrit-2.wav
+
+- type: soundCollection
+  id: RockhillMalePainscream
+  files:
+  - /Audio/Rockhill/male-painscream-1.wav
+  - /Audio/Rockhill/male-painscream-2.wav
+  - /Audio/Rockhill/male-painscream-3.wav
+
+- type: soundCollection
+  id: RockhillFemalePain
+  files:
+  - /Audio/Rockhill/female-pain-1.ogg
+  - /Audio/Rockhill/female-pain-2.ogg
+  - /Audio/Rockhill/female-pain-3.ogg
+
+- type: soundCollection
+  id: RockhillFemalePaincrit
+  files:
+  - /Audio/Rockhill/female-paincrit-1.ogg
+  - /Audio/Rockhill/female-paincrit-2.ogg
+  - /Audio/Rockhill/female-paincrit-3.ogg
+
+- type: soundCollection
+  id: RockhillFemalePainscream
+  files:
+  - /Audio/Rockhill/female-painscream-1.ogg
+  - /Audio/Rockhill/female-painscream-2.ogg
+  - /Audio/Rockhill/female-painscream-3.ogg
+  - /Audio/Rockhill/female-painscream-4.ogg
+  - /Audio/Rockhill/female-painscream-5.ogg
+  - /Audio/Rockhill/female-painscream-6.ogg
+  - /Audio/Rockhill/female-painscream-7.ogg
+  - /Audio/Rockhill/female-painscream-8.ogg

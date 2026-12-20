@@ -1,0 +1,11 @@
+Redmoon Keep damage feedback (screen_full.dmi), original art by Redmoon Keep contributors.
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/mob/screen_full.dmi
+Source Git blob: 2d34954ab2225bf54999fa616c7e5244b79f3d64
+GNU AGPL v3.0 per the pinned README for original assets:
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md
+Frames extracted without pixel edits from the original 480x480 DMI atlas (0-based indexes):
+redflash1 and 2 frame 0; redflash3 frame 1; brutedamageoverlay2 through 6 frame 2;
+painflash frame 0. brutedamageoverlay1 is transparent, not copied.
+Rockhill deliberately omits the repeating bright/dark flash frames and fades the authentic peak art
+with a bounded opacity curve; persistent severe pain uses a slow low-opacity pulse and a steady
+faint accessibility treatment rather than the source's high-contrast alternating frames.

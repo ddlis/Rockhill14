@@ -149,6 +149,16 @@ namespace Content.Client.Examine
             if (player == null)
                 return;
 
+            if (ev.InChat)
+            {
+                var target = GetEntity(ev.EntityUid);
+                if (!ev.KnowTarget)
+                    WriteExamineChat(ev.Message);
+                else if (Exists(target) && CanExamine(player.Value, target))
+                    WriteExamineChat(BuildExamineReport(player.Value, target, ev.Message));
+                return;
+            }
+
             // Prevent updating a new tooltip.
             if (ev.Id != 0 && ev.Id != _idCounter)
                 return;
@@ -413,6 +423,22 @@ namespace Content.Client.Examine
                 return;
 
             FormattedMessage message;
+
+            // Keep the explicit context verb and the guidebook's interactive tooltip.
+            if (centeredOnCursor && userOverride == null)
+            {
+                if (!CanExamine(playerEnt.Value, entity))
+                    return;
+
+                CloseTooltip();
+                if (IsClientSide(entity))
+                    WriteExamineChat(BuildExamineReport(playerEnt.Value, entity, GetExamineText(entity, playerEnt)));
+                else
+                    RaiseNetworkEvent(new ExamineSystemMessages.RequestExamineInfoMessage(GetNetEntity(entity), 0, inChat: true));
+
+                RaiseLocalEvent(entity, new ClientExaminedEvent(entity, playerEnt.Value));
+                return;
+            }
 
             OpenTooltip(playerEnt.Value, entity, centeredOnCursor, false);
 

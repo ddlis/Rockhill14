@@ -12,6 +12,8 @@ using Content.Shared.Input;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Rockhill;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Standing;
 using Robust.Shared.Audio;
@@ -60,6 +62,12 @@ public abstract partial class SharedStunSystem
 
         // DoAfter event subscriptions
         SubscribeLocalEvent<KnockedDownComponent, TryStandDoAfterEvent>(OnStandDoAfter);
+        SubscribeLocalEvent<KnockedDownComponent, DoAfterAttemptEvent<TryStandDoAfterEvent>>(
+            (uid, _, attempt) =>
+            {
+                if (!RockhillCanStartStanding(uid))
+                    attempt.Cancel();
+            });
 
         // Crawling
         SubscribeLocalEvent<CrawlerComponent, KnockedDownRefreshEvent>(OnKnockdownRefresh);
@@ -119,6 +127,9 @@ public abstract partial class SharedStunSystem
     private void OnKnockInit(Entity<KnockedDownComponent> entity, ref ComponentInit args)
     {
         // Other systems should handle dropping held items...
+        if (HasComp<RockhillVitalityComponent>(entity))
+            SetAutoStand(entity.Owner);
+
         _standingState.Down(entity, true, false);
         RefreshKnockedMovement(entity);
     }
@@ -148,7 +159,8 @@ public abstract partial class SharedStunSystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
-        entity.Comp.AutoStand = autoStand;
+        // Redmoon resting persists after the reason for falling expires.
+        entity.Comp.AutoStand = autoStand && !HasComp<RockhillVitalityComponent>(entity);
         DirtyField(entity, entity.Comp, nameof(KnockedDownComponent.AutoStand));
     }
 
@@ -250,6 +262,22 @@ public abstract partial class SharedStunSystem
         Alerts.UpdateAlert(entity.Owner, KnockdownAlert, null, entity.Comp.NextUpdate);
     }
 
+    /// <summary>Keep Rockhill's fall in the native prone state until an explicit stand request.</summary>
+    public bool TryRockhillRest(EntityUid uid)
+    {
+        if (!HasComp<RockhillVitalityComponent>(uid) || !_crawlerQuery.HasComp(uid))
+            return false;
+
+        if (TryComp<KnockedDownComponent>(uid, out var knockedDown))
+        {
+            CancelKnockdownDoAfter((uid, knockedDown));
+            return true;
+        }
+
+        Knockdown(uid, null, true, false, false);
+        return true;
+    }
+
     private void HandleToggleKnockdown(ICommonSession? session)
     {
         if (session is not { } playerSession)
@@ -271,6 +299,15 @@ public abstract partial class SharedStunSystem
         if (!Resolve(entity, ref entity.Comp1, false) || !_cfgManager.GetCVar(CCVars.MovementCrawling))
             return;
 
+        if (HasComp<RockhillVitalityComponent>(entity))
+        {
+            if (HasComp<KnockedDownComponent>(entity))
+                TryStanding(entity.Owner);
+            else if (RockhillCanStartStanding(entity.Owner) && !EntityManager.System<SharedGravitySystem>().IsWeightless(entity.Owner))
+                TryRockhillRest(entity.Owner);
+            return;
+        }
+
         if (!Resolve(entity, ref entity.Comp2, false))
         {
             TryKnockdown(entity.Owner, entity.Comp1.DefaultKnockedDuration, true, false, false);
@@ -290,10 +327,22 @@ public abstract partial class SharedStunSystem
         if (!Resolve(entity, ref entity.Comp, false))
             return true;
 
-        if (!KnockdownOver((entity, entity.Comp)))
-            return false;
+        var rockhill = HasComp<RockhillVitalityComponent>(entity);
+        // Repeated input is not a duplicate DoAfter and must never invoke the old stamina push-up.
+        if (rockhill && entity.Comp.DoAfterId.HasValue)
+            return true;
 
-        if (!_crawlerQuery.TryComp(entity, out var crawler) || !_cfgManager.GetCVar(CCVars.MovementCrawling))
+        if (!KnockdownOver((entity, entity.Comp)))
+        {
+            if (rockhill)
+            {
+                var reason = RockhillStandBlocker(entity.Owner) ?? "rockhill-stand-wait";
+                _popup.PopupEntity(Loc.GetString(reason), entity.Owner, entity.Owner, PopupType.SmallCaution);
+            }
+            return false;
+        }
+
+        if (!_crawlerQuery.TryComp(entity, out var crawler) || !rockhill && !_cfgManager.GetCVar(CCVars.MovementCrawling))
         {
             // If we can't crawl then just have us sit back up...
             // In case you're wondering, the KnockdownOverCheck, returns if we're able to move, so if next update is null.
@@ -306,14 +355,19 @@ public abstract partial class SharedStunSystem
         if (!TryStand((entity, entity.Comp)))
             return false;
 
-        var ev = new GetStandUpTimeEvent(crawler.StandTime);
-        RaiseLocalEvent(entity, ref ev);
+        var ev = new GetStandUpTimeEvent(rockhill ? TimeSpan.FromSeconds(2) : crawler.StandTime);
+        if (!rockhill)
+            RaiseLocalEvent(entity, ref ev);
 
         var doAfterArgs = new DoAfterArgs(EntityManager, entity, ev.DoAfterTime, new TryStandDoAfterEvent(), entity, entity)
         {
-            BreakOnDamage = true,
+            // Redmoon's move_after follows the user. Crawling alone does not interrupt it;
+            // inability to stand or a change to the initially held item does.
+            BreakOnDamage = !rockhill,
             DamageThreshold = 5,
-            CancelDuplicate = true,
+            NeedHand = rockhill && _hands.GetActiveItem(entity.Owner) != null,
+            AttemptFrequency = rockhill ? AttemptFrequency.EveryTick : AttemptFrequency.Never,
+            CancelDuplicate = !rockhill,
             RequireCanInteract = false,
             BreakOnHandChange = true
         };
@@ -332,7 +386,30 @@ public abstract partial class SharedStunSystem
         if (entity.Comp.NextUpdate > GameTiming.CurTime)
             return false;
 
-        return Blocker.CanMove(entity);
+        return Blocker.CanMove(entity) && RockhillCanStartStanding(entity.Owner);
+    }
+
+    private bool RockhillCanStartStanding(EntityUid uid) => RockhillStandBlocker(uid) == null;
+
+    private string? RockhillStandBlocker(EntityUid uid)
+    {
+        if (!TryComp<RockhillVitalityComponent>(uid, out var anatomy))
+            return null;
+
+        if (anatomy.BoneCrawl)
+            return "rockhill-stand-legs";
+
+        if (TryComp<PullableComponent>(uid, out var pullable) && pullable.BeingPulled)
+            return "rockhill-stand-pulled";
+
+        if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
+            return "rockhill-stand-buckled";
+
+        if (anatomy.SoftCritical || anatomy.SkeletalParalysis || anatomy.PainShock != RockhillPainShock.None ||
+            HasComp<StunnedComponent>(uid) || !Blocker.CanMove(uid))
+            return "rockhill-stand-wait";
+
+        return null;
     }
 
     /// <summary>
@@ -403,6 +480,12 @@ public abstract partial class SharedStunSystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
+        if (HasComp<RockhillVitalityComponent>(entity))
+        {
+            TryStanding(entity);
+            return;
+        }
+
         // That way if we fail to stand, the game will try to stand for us when we are able to
         SetAutoStand(entity, true);
 
@@ -429,7 +512,7 @@ public abstract partial class SharedStunSystem
             return;
 
         // If we're already trying to stand, or we fail to stand try forcing it
-        if (!TryStanding(entity.Owner))
+        if (!TryStanding(entity.Owner) && !HasComp<RockhillVitalityComponent>(entity))
             ForceStandUp((entity.Owner, entity.Comp));
 
         args.Handled = true;
@@ -625,6 +708,10 @@ public abstract partial class SharedStunSystem
 
     private void OnRefreshKnockedSpeed(Entity<KnockedDownComponent> entity, ref RefreshMovementSpeedModifiersEvent args)
     {
+        // Rockhill already has an anatomy crawl multiplier for these states.
+        if (TryComp<RockhillVitalityComponent>(entity, out var anatomy) && (anatomy.BoneCrawl || anatomy.SoftCritical || anatomy.PainShock == RockhillPainShock.Crawling))
+            return;
+
         args.ModifySpeed(entity.Comp.SpeedModifier);
     }
 

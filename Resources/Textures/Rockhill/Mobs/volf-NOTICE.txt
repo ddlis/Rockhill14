@@ -1,0 +1,9 @@
+Redmoon Keep forest wolf (Volf)
+Source: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/roguetown/mob/monster/vol.dmi
+Source Git blob: 0fe7915566a5b57a55188419f06d595aebd987bf
+Original artwork credited to Redmoon Keep contributors. No artist credit is embedded in the DMI.
+Original states vv, vve, vvd, and bones, with their original pixels and S/N/E/W direction order.
+One frame per direction, as in the source. Repacked into PNG sheets for RobustToolbox.
+License: GNU AGPL v3.0 per pinned Redmoon README for original assets:
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md
+https://www.gnu.org/licenses/agpl-3.0.html

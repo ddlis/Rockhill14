@@ -146,10 +146,10 @@ namespace Content.Shared.ActionBlocker
         /// This only checks if something blocks them from speaking, not if they had the ability to do so in the first place.
         /// </summary>
         /// <param name="uid">The mob to check.</param>
-        public bool CanSpeak(EntityUid uid)
+        public bool CanSpeak(EntityUid uid, bool localWhisper = false)
         {
             // This one is used as broadcast
-            var ev = new SpeakAttemptEvent(uid);
+            var ev = new SpeakAttemptEvent(uid, localWhisper);
             RaiseLocalEvent(uid, ev, true);
 
             return !ev.Cancelled;

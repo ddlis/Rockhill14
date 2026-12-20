@@ -94,6 +94,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
             return;
         }
 
+        CheckSandboxVisibility();
         SandboxButton.OnPressed += SandboxButtonPressed;
     }
 

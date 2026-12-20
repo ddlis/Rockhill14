@@ -1,0 +1,17 @@
+rockhill-right-round = Время раунда: { $time }
+rockhill-right-memory = Личная заметка до выхода из этого тела
+rockhill-right-roundinfo = RoundInfo
+rockhill-right-stats = Stats
+rockhill-right-admin = Admin
+rockhill-right-emotes = Emotes
+rockhill-right-memory-tab = Memory
+rockhill-right-noises = Noises
+rockhill-right-ooc = OOC
+rockhill-right-options = Options
+rockhill-right-controls = Help-Controls
+rockhill-right-rules = Правила
+rockhill-right-ahelp = Связь с админом
+rockhill-right-menu = Меню игры
+rockhill-right-sandbox = Песочница
+rockhill-right-craft = Крафт
+rockhill-right-actions = Действия

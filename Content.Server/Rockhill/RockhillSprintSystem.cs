@@ -62,6 +62,8 @@ public sealed class RockhillSprintSystem : EntitySystem
             return;
 
         args.Handled = true;
+        if (TryComp<RockhillVitalityComponent>(uid, out var anatomy) && (EntityManager.System<StandingStateSystem>().IsDown(uid) || anatomy.SoftCritical || anatomy.BoneCrawl || anatomy.SkeletalParalysis || anatomy.PainShock != RockhillPainShock.None))
+            return;
         if (!comp.Active && (comp.Energy <= 0f || comp.Current <= 0f || HasComp<SleepingComponent>(uid)))
         {
             _popup.PopupEntity(Loc.GetString("rockhill-sprint-too-tired"), uid, uid);

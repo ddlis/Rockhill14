@@ -1,13 +1,8 @@
-﻿<Control xmlns="https://spacestation14.io"
-         xmlns:pllax="clr-namespace:Content.Client.Parallax"
+<Control xmlns="https://spacestation14.io"
+
          xmlns:clog="clr-namespace:Content.Client.Changelog"
          xmlns:system="clr-namespace:System;assembly=System.Runtime">
-    <pllax:ParallaxControl
-        Name="BackgroundParallax"
-        SpeedX="5"
-        SpeedY="20"
-        ScaleX="3"
-        ScaleY="3" />
+    <PanelContainer Name="Backdrop" MouseFilter="Ignore"><TextureRect Name="StartupArt" Margin="20" Stretch="KeepAspectCentered" MouseFilter="Ignore"/></PanelContainer>
     <BoxContainer Name="VBox"
                   Orientation="Vertical"
                   HorizontalAlignment="Center"
@@ -15,8 +10,7 @@
                   HorizontalExpand="True"
                   VerticalExpand="True"
                   SeparationOverride="24">
-        <TextureRect Name="Logo"
-                     Stretch="KeepCentered" />
+        <Label Name="TitleLabel" Text="Rockhill 14" Align="Center" />
         <PanelContainer StyleClasses="BackgroundPanel">
             <BoxContainer Orientation="Vertical"
                           HorizontalAlignment="Center"

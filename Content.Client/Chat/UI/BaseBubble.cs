@@ -5,6 +5,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
 namespace Content.Client.Chat.UI;
@@ -42,7 +43,7 @@ public abstract partial class BaseBubble : Control
     /// <summary>
     ///     Updates positioning and visibility of the bubble.
     /// </summary>
-    protected void UpdateBubblePosition(FrameEventArgs args)
+    protected bool TryUpdateBubblePosition(FrameEventArgs args)
     {
         // Lerp to our new vertical offset if it's been modified.
         if (MathHelper.CloseToPercent(VerticalOffsetAchieved - VerticalOffset, 0, 0.1))
@@ -54,10 +55,14 @@ public abstract partial class BaseBubble : Control
             VerticalOffsetAchieved = MathHelper.Lerp(VerticalOffsetAchieved, VerticalOffset, 10 * args.DeltaSeconds);
         }
 
-        if (!EntityManager.TryGetComponent<TransformComponent>(SenderEntity, out var xform) || xform.MapID != EyeManager.CurrentEye.Position.MapId)
+        var eye = EyeManager.CurrentEye;
+        if (Parent is not { Window: { } window } parent ||
+            !EntityManager.TryGetComponent<TransformComponent>(SenderEntity, out var xform) ||
+            xform.MapID == MapId.Nullspace ||
+            xform.MapID != eye.Position.MapId)
         {
             Modulate = Color.White.WithAlpha(0);
-            return;
+            return false;
         }
 
         var baseOffset = 0f;
@@ -65,10 +70,20 @@ public abstract partial class BaseBubble : Control
         if (EntityManager.TryGetComponent<SpeechComponent>(SenderEntity, out var speech))
             baseOffset = speech.SpeechBubbleOffset;
 
-        var offset = (-EyeManager.CurrentEye.Rotation).ToWorldVec() * -(EntityVerticalOffset + baseOffset);
+        var offset = (-eye.Rotation).ToWorldVec() * -(EntityVerticalOffset + baseOffset);
         var worldPos = TransformSystem.GetWorldPosition(xform) + offset;
 
-        var lowerCenter = EyeManager.WorldToScreen(worldPos) / UIScale;
+        var windowPos = EyeManager.MapToScreen(new MapCoordinates(worldPos, xform.MapID));
+        if (!windowPos.IsValid || windowPos.Window != window.Id)
+        {
+            Modulate = Color.White.WithAlpha(0);
+            return false;
+        }
+
+        // Projection includes the viewport's physical window offset; LayoutContainer
+        // positions its children relative to itself. Convert before dividing for UI scale,
+        // or the dock/split offset gets applied again when the bubble is drawn.
+        var lowerCenter = parent.GetLocalPosition(windowPos) / UIScale;
         var screenPos = lowerCenter - new Vector2(ContentSize.X / 2, ContentSize.Y + VerticalOffsetAchieved);
         // Round to nearest 0.5
         screenPos = (screenPos * 2).Rounded() / 2;
@@ -76,5 +91,6 @@ public abstract partial class BaseBubble : Control
 
         var height = MathF.Ceiling(MathHelper.Clamp(lowerCenter.Y - screenPos.Y, 0, ContentSize.Y));
         SetHeight = height;
+        return true;
     }
 }

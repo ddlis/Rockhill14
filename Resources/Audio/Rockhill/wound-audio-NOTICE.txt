@@ -1,0 +1,10 @@
+Redmoon Keep audio from BlueMoon-Labs/Redmoon-Keep, pinned
+at cc1361073dafc5056d691c789d35d108d947865f. Upstream contributors and
+license are recorded by the Redmoon Keep README (GNU AGPL v3.0).
+crit.ogg: sound/combat/crit.ogg
+volf-bite-N.ogg: sound/vo/mobs/vw/attack (N).ogg
+male-pain* WAV files are mono downmixes of upstream stereo OGGs.
+Volf bite files are lowered by 5.5 dB and use a 100 ms fade-out.
+Other effects in this notice are unchanged.
+{male,female}-{pain,paincrit,painscream}-N: sound/vo/{male,female}/gen/{pain,paincrit,painscream} (N).ogg
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md

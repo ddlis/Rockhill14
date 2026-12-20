@@ -27,6 +27,16 @@ public sealed partial class MenuButton : ContainerButton
     private readonly TextureRect? _buttonIcon;
     private readonly Label? _buttonLabel;
 
+    public string Caption
+    {
+        set
+        {
+            _buttonIcon!.Visible = false;
+            _buttonLabel!.Visible = false;
+            _root.AddChild(new Label { Text = value, ClipText = true, Align = Label.AlignMode.Center });
+        }
+    }
+
     public string AppendStyleClass { set => AddStyleClass(value); }
     public Texture? Icon { get => _buttonIcon!.Texture; set => _buttonIcon!.Texture = value; }
 

@@ -22,6 +22,7 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         IoCManager.InjectDependencies(this);
         RobustXamlLoader.Load(this);
 
+        Chat.InstallRockhillHeader(TopBar);
         AutoscaleMaxResolution = new Vector2i(1080, 770);
 
         SetAnchorPreset(ScreenContainer, LayoutPreset.Wide);
@@ -40,7 +41,7 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         };
 
         ViewportContainer.OnResized += ResizeActionContainer;
-        InstallRockhillDock(WorldAndRail, ViewportContainer, MainViewport);
+        InstallRockhillDock(WorldAndRail, ViewportContainer, MainViewport, Alerts, Actions.ActionsContainer);
     }
 
     private void ResizeActionContainer()

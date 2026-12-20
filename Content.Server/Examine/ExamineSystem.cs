@@ -54,24 +54,26 @@ namespace Content.Server.Examine
                 || !Exists(entity))
             {
                 RaiseNetworkEvent(new ExamineSystemMessages.ExamineInfoResponseMessage(
-                    request.NetEntity, request.Id, _entityNotFoundMessage), channel);
+                    request.NetEntity, request.Id, _entityNotFoundMessage, knowTarget: false, inChat: request.InChat), channel);
                 return;
             }
 
             if (!CanExamine(playerEnt, entity))
             {
                 RaiseNetworkEvent(new ExamineSystemMessages.ExamineInfoResponseMessage(
-                    request.NetEntity, request.Id, _entityOutOfRangeMessage, knowTarget: false), channel);
+                    request.NetEntity, request.Id, _entityOutOfRangeMessage, knowTarget: false, inChat: request.InChat), channel);
                 return;
             }
 
             SortedSet<Verb>? verbs = null;
-            if (request.GetVerbs)
+            if (request.GetVerbs && !request.InChat)
                 verbs = _verbSystem.GetLocalVerbs(entity, playerEnt, typeof(ExamineVerb));
 
             var text = GetExamineText(entity, player.AttachedEntity);
+            if (request.InChat && IsInDetailsRange(playerEnt, entity))
+                AppendRockhillWounds(entity, text);
             RaiseNetworkEvent(new ExamineSystemMessages.ExamineInfoResponseMessage(
-                request.NetEntity, request.Id, text, verbs?.ToList()), channel);
+                request.NetEntity, request.Id, text, verbs?.ToList(), inChat: request.InChat), channel);
         }
     }
 }

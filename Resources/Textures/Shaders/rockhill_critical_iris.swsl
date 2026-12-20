@@ -1,0 +1,23 @@
+light_mode unshaded;
+
+uniform sampler2D passageLower;
+uniform sampler2D passageUpper;
+uniform highp float passageMix;
+uniform highp float strength;
+uniform highp float pressure;
+uniform highp float unconscious;
+uniform highp vec2 viewportScale;
+
+void fragment() {
+    highp vec2 position = (FRAGCOORD.xy * SCREEN_PIXEL_SIZE - vec2(0.5)) * 2.0 * viewportScale;
+    highp float radius = length(position);
+    highp vec2 passageUv = clamp(position * 0.5 + vec2(0.5), vec2(0.0), vec2(1.0));
+    highp float passage = mix(zTextureSpec(passageLower, passageUv).a, zTextureSpec(passageUpper, passageUv).a, passageMix);
+    highp float aperture = mix(1.04, 0.23, pressure) + 0.20 * (1.0 - unconscious);
+    highp float rim = smoothstep(aperture * 0.62, aperture + 0.27, radius);
+    highp float centerVeil = mix(0.20, 0.79, pressure) * mix(0.30, 1.0, unconscious);
+    highp float rimVeil = mix(0.44, 0.98, pressure) * mix(0.70, 1.0, unconscious);
+    highp float dust = rim * (0.19 + 0.41 * pressure + 0.19 * passage);
+    highp vec3 ash = vec3(0.49, 0.51, 0.53) * dust;
+    COLOR = zFromSrgb(vec4(ash, mix(centerVeil, rimVeil, rim) * strength));
+}

@@ -48,13 +48,24 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
         CommandBinds.Unregister<EmotesUIController>();
     }
 
-    private void ToggleEmotesMenu(bool centered)
+    public void OpenNoisesMenu()
+    {
+        if (_menu != null)
+        {
+            _menu.OnClose -= OnWindowClosed;
+            _menu.OnOpen -= OnWindowOpen;
+            CloseMenu();
+        }
+        ToggleEmotesMenu(true, true);
+    }
+
+    private void ToggleEmotesMenu(bool centered, bool vocalOnly = false)
     {
         if (_menu == null)
         {
             // setup window
             var prototypes = _prototypeManager.EnumeratePrototypes<EmotePrototype>();
-            var models = ConvertToButtons(prototypes);
+            var models = ConvertToButtons(prototypes, vocalOnly);
 
             _menu = new SimpleRadialMenu();
             _menu.SetButtons(models);
@@ -132,7 +143,7 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
         _menu = null;
     }
 
-    private IEnumerable<RadialMenuOptionBase> ConvertToButtons(IEnumerable<EmotePrototype> emotePrototypes)
+    private IEnumerable<RadialMenuOptionBase> ConvertToButtons(IEnumerable<EmotePrototype> emotePrototypes, bool vocalOnly)
     {
         var whitelistSystem = EntitySystemManager.GetEntitySystem<EntityWhitelistSystem>();
         var player = _playerManager.LocalSession?.AttachedEntity;
@@ -140,7 +151,7 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
         Dictionary<EmoteCategory, List<RadialMenuOptionBase>> emotesByCategory = new();
         foreach (var emote in emotePrototypes)
         {
-            if (emote.Category == EmoteCategory.Invalid)
+            if (vocalOnly && emote.Category != EmoteCategory.Vocal)
                 continue;
 
             // only valid emotes that have ways to be triggered by chat and player have access / no restriction on
@@ -168,6 +179,9 @@ public sealed partial class EmotesUIController : UIController, IOnStateChanged<G
             };
             list.Add(actionOption);
         }
+
+        if (vocalOnly)
+            return emotesByCategory.GetValueOrDefault(EmoteCategory.Vocal) ?? new List<RadialMenuOptionBase>();
 
         var models = new RadialMenuOptionBase[emotesByCategory.Count];
         var i = 0;

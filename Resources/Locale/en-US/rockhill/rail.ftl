@@ -75,6 +75,7 @@ rockhill-rail-mode-grab-short = GRB
 rockhill-rail-mode-punch-short = PNC
 rockhill-rail-mode-bite-short = BITE
 rockhill-rail-zone-head = Head
+rockhill-rail-zone-neck = Neck
 rockhill-rail-zone-chest = Chest
 rockhill-rail-zone-abdomen = Abdomen
 rockhill-rail-zone-left-arm = Left arm
@@ -101,3 +102,7 @@ rockhill-rail-alt-strong = Strong: favor force. Preview only.
 rockhill-rail-alt-swift = Swift: favor speed. Preview only.
 rockhill-rail-alt-weak = Weak: hold back. Preview only.
 rockhill-rail-alt-special = Special: a situational alternative. Preview only.
+
+rockhill-rail-zone-left-eye = Left eye
+rockhill-rail-zone-right-eye = Right eye
+rockhill-rail-zone-mouth = Mouth

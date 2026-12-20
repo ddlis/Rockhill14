@@ -125,6 +125,7 @@ public sealed partial class AdminUIController : UIController,
             return;
         }
 
+        AdminStatusUpdated(); // Re-evaluate an already logged-in player when the HUD layout changes.
         AdminButton.OnPressed += AdminButtonPressed;
     }
 

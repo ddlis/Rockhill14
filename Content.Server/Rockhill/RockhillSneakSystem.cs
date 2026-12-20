@@ -5,6 +5,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Rockhill;
+using Content.Shared.Standing;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared;
@@ -54,6 +55,8 @@ public sealed class RockhillSneakSystem : EntitySystem
             return;
 
         args.Handled = true;
+        if (TryComp<RockhillVitalityComponent>(uid, out var anatomy) && (EntityManager.System<StandingStateSystem>().IsDown(uid) || anatomy.SoftCritical || anatomy.BoneCrawl || anatomy.SkeletalParalysis || anatomy.PainShock != RockhillPainShock.None))
+            return;
         SetActive(uid, comp, !comp.Active);
         if (!comp.Active)
             return;

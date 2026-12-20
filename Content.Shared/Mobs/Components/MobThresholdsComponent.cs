@@ -11,6 +11,9 @@ namespace Content.Shared.Mobs.Components;
 [Access(typeof(MobThresholdSystem))]
 public sealed partial class MobThresholdsComponent : Component
 {
+    /// <summary>Disables client-side threshold prediction for bodies with a server-side health projection.</summary>
+    public bool AuthoritativeChecks;
+
     [DataField(required: true)]
     public SortedDictionary<FixedPoint2, MobState> Thresholds = new();
 
@@ -59,18 +62,20 @@ public sealed class MobThresholdsComponentState : ComponentState
     public bool ShowOverlays;
 
     public bool AllowRevives;
+    public bool AuthoritativeChecks;
 
     public MobThresholdsComponentState(Dictionary<FixedPoint2, MobState> unsortedThresholds,
         bool triggersAlerts,
         Dictionary<MobState,
         ProtoId<AlertPrototype>> stateAlertDict,
         bool showOverlays,
-        bool allowRevives)
+        bool allowRevives, bool authoritativeChecks)
     {
         UnsortedThresholds = unsortedThresholds;
         TriggersAlerts = triggersAlerts;
         StateAlertDict = stateAlertDict;
         ShowOverlays = showOverlays;
         AllowRevives = allowRevives;
+        AuthoritativeChecks = authoritativeChecks;
     }
 }

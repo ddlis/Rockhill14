@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "size": { "x": 32, "y": 32 },
+  "license": "AGPL-3.0-only",
+  "copyright": "Redmoon Keep contributors. Unmodified frames from icons/roguetown/mob/monster/vol.dmi at cc1361073dafc5056d691c789d35d108d947865f, repacked for RobustToolbox. See ../volf-NOTICE.txt.",
+  "states": [
+    { "name": "vv", "directions": 4 },
+    { "name": "vve", "directions": 4 },
+    { "name": "vvd", "directions": 4 },
+    { "name": "bones" }
+  ]
+}

@@ -49,6 +49,35 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         _controller.RegisterChat(this);
     }
 
+    internal void InstallRockhillHeader(Control header)
+    {
+        header.Orphan();
+        HeaderSlot.AddChild(header);
+        CommandFrame.Visible = true;
+        ChatWindowPanel.PanelOverride = new Robust.Client.Graphics.StyleBoxFlat(Color.FromHex("#090909"));
+        CommandFrame.PanelOverride = RockhillFrame();
+        Contents.StyleBoxOverride = RockhillFrame();
+        Contents.Margin = new Thickness(0);
+        Contents.AddStyleClass("RockhillJournal");
+        ChatInput.Margin = new Thickness(0);
+        ChatInput.PanelOverride = RockhillFrame();
+        ChatInput.Input.AddStyleClass("RockhillJournal");
+        ChatInput.Input.StyleBoxOverride = RockhillFrame();
+        ChatInput.ChannelSelector.StyleBoxOverride = RockhillFrame();
+        ChatInput.FilterButton.StyleBoxOverride = RockhillFrame();
+    }
+
+    private static Robust.Client.Graphics.StyleBoxFlat RockhillFrame() => new()
+    {
+        BackgroundColor = Color.FromHex("#0A0909"),
+        BorderColor = Color.FromHex("#46423F"),
+        BorderThickness = new Thickness(1),
+        ContentMarginLeftOverride = 3,
+        ContentMarginRightOverride = 3,
+        ContentMarginTopOverride = 2,
+        ContentMarginBottomOverride = 2,
+    };
+
     private void OnTextEntered(LineEditEventArgs args)
     {
         _controller.SendMessage(this, SelectedChannel);

@@ -9,6 +9,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Events;
 using Robust.Shared.GameStates;
+using Robust.Shared.Network;
 
 namespace Content.Shared.Mobs.Systems;
 
@@ -18,6 +19,7 @@ public sealed partial class MobThresholdSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private HealthSeveritySystem _severity = default!;
+    [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -40,7 +42,8 @@ public sealed partial class MobThresholdSystem : EntitySystem
             component.TriggersAlerts,
             component.StateAlertDict,
             component.ShowOverlays,
-            component.AllowRevives);
+            component.AllowRevives,
+            component.AuthoritativeChecks);
     }
 
     private void OnHandleState(EntityUid uid, MobThresholdsComponent component, ref ComponentHandleState args)
@@ -50,6 +53,7 @@ public sealed partial class MobThresholdSystem : EntitySystem
         component.Thresholds = new SortedDictionary<FixedPoint2, MobState>(state.UnsortedThresholds);
         component.TriggersAlerts = state.TriggersAlerts;
         component.AllowRevives = state.AllowRevives;
+        component.AuthoritativeChecks = state.AuthoritativeChecks;
     }
 
     #region Public API
@@ -299,6 +303,17 @@ public sealed partial class MobThresholdSystem : EntitySystem
         VerifyThresholds(target, threshold);
     }
 
+    /// <summary>Enables server-only threshold projection for this entity.</summary>
+    public void SetAuthoritativeChecks(EntityUid uid, bool value)
+    {
+        if (!TryComp<MobThresholdsComponent>(uid, out var threshold) || threshold.AuthoritativeChecks == value)
+            return;
+
+        threshold.AuthoritativeChecks = value;
+        Dirty(uid, threshold);
+        VerifyThresholds(uid, threshold);
+    }
+
     /// <summary>
     /// Checks to see if we should change states based on thresholds.
     /// Call this if you change the amount of damagable without triggering a damageChangedEvent or if you change
@@ -336,9 +351,14 @@ public sealed partial class MobThresholdSystem : EntitySystem
     private void CheckThresholds(EntityUid target, MobStateComponent mobStateComponent,
         MobThresholdsComponent thresholdsComponent, DamageableComponent damageableComponent, EntityUid? origin = null)
     {
+        if (thresholdsComponent.AuthoritativeChecks && _net.IsClient)
+            return;
+
+        var metric = new MobThresholdDamageEvent(damageableComponent, _damageable.GetTotalDamage((target, damageableComponent)));
+        RaiseLocalEvent(target, ref metric);
         foreach (var (threshold, mobState) in thresholdsComponent.Thresholds.Reverse())
         {
-            if (_damageable.GetTotalDamage((target, damageableComponent)) < threshold)
+            if (metric.Damage < threshold)
                 continue;
 
             TriggerThreshold(target, mobState, mobStateComponent, thresholdsComponent, origin);
@@ -461,3 +481,7 @@ public sealed partial class MobThresholdSystem : EntitySystem
 [ByRefEvent]
 public readonly record struct MobThresholdChecked(EntityUid Target, MobStateComponent MobState,
     MobThresholdsComponent Threshold, DamageableComponent Damageable);
+
+/// <summary>Optionally projects injury onto the thresholds without modifying recorded damage or healing.</summary>
+[ByRefEvent]
+public record struct MobThresholdDamageEvent(DamageableComponent Damageable, FixedPoint2 Damage);

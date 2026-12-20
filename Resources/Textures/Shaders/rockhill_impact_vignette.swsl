@@ -1,0 +1,19 @@
+light_mode unshaded;
+
+uniform highp float centerAlpha;
+uniform highp float edgeAlpha;
+uniform highp float darken;
+
+void fragment() {
+    highp vec2 position = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp float distance = length((position - vec2(0.5)) * 2.0);
+    highp float edge = smoothstep(0.38, 1.13, distance);
+    highp float alpha = mix(centerAlpha, edgeAlpha, edge);
+
+    if (darken > 0.5) {
+        COLOR = vec4(0.0, 0.0, 0.0, alpha);
+    } else {
+        highp vec4 source = zTexture(UV);
+        COLOR = vec4(source.rgb, source.a * alpha);
+    }
+}

@@ -43,6 +43,12 @@ public sealed partial class OptionsUIController : UIController
         _optionsWindow = UIManager.CreateWindow<OptionsMenu>();
     }
 
+    public void OpenControls()
+    {
+        OpenWindow();
+        _optionsWindow.Tabs.CurrentTab = 2; // Native KeyRebindTab displays the player's current bindings.
+    }
+
     public void OpenWindow()
     {
         EnsureWindow();

@@ -7,3 +7,11 @@ namespace Content.Shared.Body.Events;
 /// <param name="BleedReductionAmount">The amount of bleed reduction that will happen.</param>
 [ByRefEvent]
 public record struct BleedModifierEvent(float BleedAmount, float BleedReductionAmount);
+
+/// <summary>Selects the localized passive clotting rate before general blood modifiers.</summary>
+[ByRefEvent]
+public record struct RockhillClottingEvent(float Reduction);
+
+/// <summary>One living Rockhill Human blood cycle, after the blood loss and oxygen updates.</summary>
+[ByRefEvent]
+public readonly record struct RockhillBloodTickEvent(float Fraction, float DizzyThreshold);

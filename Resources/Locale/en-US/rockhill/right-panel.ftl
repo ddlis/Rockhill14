@@ -1,0 +1,17 @@
+rockhill-right-round = Round time: { $time }
+rockhill-right-memory = Personal note · cleared when you leave this body
+rockhill-right-roundinfo = RoundInfo
+rockhill-right-stats = Stats
+rockhill-right-admin = Admin
+rockhill-right-emotes = Emotes
+rockhill-right-memory-tab = Memory
+rockhill-right-noises = Noises
+rockhill-right-ooc = OOC
+rockhill-right-options = Options
+rockhill-right-controls = Help-Controls
+rockhill-right-rules = Rules
+rockhill-right-ahelp = Admin help
+rockhill-right-menu = Game menu
+rockhill-right-sandbox = Sandbox
+rockhill-right-craft = Crafting
+rockhill-right-actions = Actions

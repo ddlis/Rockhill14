@@ -1,0 +1,63 @@
+- type: entity
+  id: MobRockhillVolf
+  parent: [SimpleMobBase, MobNightVision, BaseMobDestructible]
+  name: forest wolf
+  description: A hungry, persistent wolf of the wilds.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Rockhill/Mobs/volf.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: vv
+    - map: ["enum.DamageStateVisualLayers.BaseUnshaded"]
+      state: vve
+      shader: unshaded
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: vv
+        BaseUnshaded: vve
+      Critical:
+        Base: vvd
+      Dead:
+        Base: vvd
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+    blackboard:
+      VisionRadius: !type:Single
+        9
+      AggroVisionRadius: !type:Single
+        9
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 2.5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      # VOLF_HEALTH in pinned rogueanimals.dm.
+      110: Dead
+  - type: RockhillVolfBite
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    soundHit:
+      collection: RockhillVolfBite
+    damage:
+      types:
+        Blunt: 0
+        Slash: 15

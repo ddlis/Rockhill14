@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client.DamageOverlay;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -25,6 +26,7 @@ namespace Content.Client.Viewport
     public sealed partial class ScalingViewport : Control, IViewportControl
     {
         [Dependency] private IClyde _clyde = default!;
+        [Dependency] private IEyeManager _eyeManager = default!;
         [Dependency] private IEntityManager _entityManager = default!;
         [Dependency] private IInputManager _inputManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -192,12 +194,29 @@ namespace Content.Client.Viewport
 
             ApplySharpnessShader(handle);
 
-            handle.DrawingHandleScreen.DrawTextureRect(_viewport.RenderTarget.Texture, drawBox);
+            handle.DrawingHandleScreen.DrawTextureRect(_viewport.RenderTarget.Texture, GetImpactDrawBox(drawBox));
 
             if (_sharpnessStrength > 0)
                 handle.DrawingHandleScreen.UseShader(null);
 
             _viewport.RenderScreenOverlaysAbove(handle, this, drawBoxGlobal);
+        }
+
+        internal UIBox2 GetImpactDrawBox(UIBox2i box)
+        {
+            // Change only the texture blit: input, HUD, PVS, lights, and other viewports keep the native camera.
+            if (!ReferenceEquals(_eyeManager.MainViewport, this) || _eye == null)
+                return box;
+
+            var shift = _entityManager.System<DamageOverlaySystem>().GetViewportShake(_eye);
+            if (shift == Vector2.Zero || box.Width <= 0 || box.Height <= 0)
+                return box;
+
+            // Symmetric overscan covers the exposed edges and keeps one aspect ratio.
+            var size = (Vector2) box.Size;
+            var scale = 1f + 2f * MathF.Max(MathF.Abs(shift.X) / size.X, MathF.Abs(shift.Y) / size.Y);
+            var padded = size * scale;
+            return UIBox2.FromDimensions((Vector2) box.TopLeft + shift - (padded - size) / 2f, padded);
         }
 
         private void ApplySharpnessShader(IRenderHandle handle)

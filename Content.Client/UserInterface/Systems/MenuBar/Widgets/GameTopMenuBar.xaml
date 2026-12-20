@@ -1,106 +1,40 @@
-﻿<widgets:GameTopMenuBar xmlns="https://spacestation14.io"
-           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-           xmlns:style="clr-namespace:Content.Client.Stylesheets"
-           xmlns:ic="clr-namespace:Robust.Shared.Input;assembly=Robust.Shared"
-           xmlns:is="clr-namespace:Content.Shared.Input;assembly=Content.Shared"
-           xmlns:xe="clr-namespace:Content.Client.UserInterface.XamlExtensions"
-           xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls"
-           xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.MenuBar.Widgets"
-           Name = "MenuButtons"
-           VerticalExpand="False"
-           Orientation="Horizontal"
-           HorizontalAlignment="Stretch"
-           VerticalAlignment="Top"
-           SeparationOverride="5"
->
-    <ui:MenuButton
-        Name="EscapeButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/hamburger.svg.192dpi.png'}"
-        BoundKey = "{x:Static ic:EngineKeyFunctions.EscapeMenu}"
-        ToolTip="{Loc 'game-hud-open-escape-menu-button-tooltip'}"
-        MinSize="70 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonOpenRight}"
-        />
-    <ui:MenuButton
-        Name="GuidebookButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/VerbIcons/information.svg.192dpi.png'}"
-        ToolTip="{Loc 'game-hud-open-guide-menu-button-tooltip'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenGuidebook}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="CharacterButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/character.svg.192dpi.png'}"
-        ToolTip="{Loc 'game-hud-open-character-menu-button-tooltip'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenCharacterMenu}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="EmotesButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/emotes.svg.192dpi.png'}"
-        ToolTip="{Loc 'game-hud-open-emotes-menu-button-tooltip'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenEmotesMenu}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="CraftingButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/hammer.svg.192dpi.png'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenCraftingMenu}"
-        ToolTip="{Loc 'game-hud-open-crafting-menu-button-tooltip'}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="ActionButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/fist.svg.192dpi.png'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenActionsMenu}"
-        ToolTip="{Loc 'game-hud-open-actions-menu-button-tooltip'}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="AdminButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/gavel.svg.192dpi.png'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenAdminMenu}"
-        ToolTip="{Loc 'game-hud-open-admin-menu-button-tooltip'}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="SandboxButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/sandbox.svg.192dpi.png'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenSandboxWindow}"
-        ToolTip="{Loc 'game-hud-open-sandbox-menu-button-tooltip'}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
-        />
-    <ui:MenuButton
-        Name="AHelpButton"
-        Access="Internal"
-        Icon="{xe:Tex '/Textures/Interface/info.svg.192dpi.png'}"
-        BoundKey = "{x:Static is:ContentKeyFunctions.OpenAHelp}"
-        ToolTip="{Loc 'ui-options-function-open-a-help'}"
-        MinSize="42 64"
-        HorizontalExpand="True"
-        AppendStyleClass="{x:Static style:StyleClass.ButtonOpenLeft}"
-        />
+<widgets:GameTopMenuBar xmlns="https://spacestation14.io" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:keys="clr-namespace:Content.Shared.Input;assembly=Content.Shared" xmlns:engine="clr-namespace:Robust.Shared.Input;assembly=Robust.Shared" xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls" xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.MenuBar.Widgets" Orientation="Vertical" SeparationOverride="1" HorizontalExpand="True" VerticalAlignment="Top">
+    <BoxContainer SeparationOverride="1">
+        <Button Name="RoundButton" Text="{Loc 'rockhill-right-roundinfo'}" HorizontalExpand="True" ClipText="True" />
+        <ui:MenuButton Name="CharacterButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenCharacterMenu}" ToolTip="{Loc 'game-hud-open-character-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-stats'}" HorizontalExpand="True" />
+        <BoxContainer HorizontalExpand="True">
+            <ui:MenuButton Name="AdminButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenAdminMenu}" ToolTip="{Loc 'game-hud-open-admin-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-admin'}" HorizontalExpand="True" Visible="False" />
+            <Label Name="LockedAdmin" Text="{Loc 'rockhill-right-admin'}" HorizontalExpand="True" Align="Center" FontColorOverride="#77736B" />
+        </BoxContainer>
+        <ui:MenuButton Name="EmotesButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenEmotesMenu}" ToolTip="{Loc 'game-hud-open-emotes-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-emotes'}" HorizontalExpand="True" />
+    </BoxContainer>
+    <BoxContainer SeparationOverride="1">
+        <Button Name="MemoryButton" Text="{Loc 'rockhill-right-memory-tab'}" HorizontalExpand="True" ClipText="True" />
+        <Button Name="NoisesButton" Text="{Loc 'rockhill-right-noises'}" HorizontalExpand="True" ClipText="True" />
+        <Button Name="OocButton" Text="{Loc 'rockhill-right-ooc'}" HorizontalExpand="True" ClipText="True" />
+        <Button Name="OptionsButton" Text="{Loc 'rockhill-right-options'}" HorizontalExpand="True" ClipText="True" />
+    </BoxContainer>
+    <BoxContainer Name="Details" Orientation="Vertical" Visible="False" SeparationOverride="1">
+        <Label Name="RoundDetails" Visible="False" ClipText="True" />
+        <BoxContainer Name="NotePane" Orientation="Vertical" Visible="False">
+            <Label Text="{Loc 'rockhill-right-memory'}" />
+            <LineEdit Name="Notes" />
+        </BoxContainer>
+        <BoxContainer Name="OocPane" Orientation="Vertical" Visible="False" SeparationOverride="1">
+            <BoxContainer SeparationOverride="1">
+                <Button Name="HelpControls" Text="{Loc 'rockhill-right-controls'}" HorizontalExpand="True" ClipText="True" />
+                <Button Name="Rules" Text="{Loc 'rockhill-right-rules'}" HorizontalExpand="True" ClipText="True" />
+                <ui:MenuButton Name="GuidebookButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenGuidebook}" ToolTip="{Loc 'game-hud-open-guide-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'guidebook-window-title'}" HorizontalExpand="True" />
+            </BoxContainer>
+            <BoxContainer SeparationOverride="1">
+                <ui:MenuButton Name="AHelpButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenAHelp}" ToolTip="{Loc 'ui-options-function-open-a-help'}" Access="Internal" Caption="{Loc 'rockhill-right-ahelp'}" HorizontalExpand="True" />
+                <ui:MenuButton Name="EscapeButton" BoundKey="{x:Static engine:EngineKeyFunctions.EscapeMenu}" ToolTip="{Loc 'game-hud-open-escape-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-menu'}" HorizontalExpand="True" />
+                <ui:MenuButton Name="SandboxButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenSandboxWindow}" ToolTip="{Loc 'game-hud-open-sandbox-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-sandbox'}" HorizontalExpand="True" Visible="False" />
+            </BoxContainer>
+            <BoxContainer SeparationOverride="1">
+                <ui:MenuButton Name="CraftingButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenCraftingMenu}" ToolTip="{Loc 'game-hud-open-crafting-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-craft'}" HorizontalExpand="True" />
+                <ui:MenuButton Name="ActionButton" BoundKey="{x:Static keys:ContentKeyFunctions.OpenActionsMenu}" ToolTip="{Loc 'game-hud-open-actions-menu-button-tooltip'}" Access="Internal" Caption="{Loc 'rockhill-right-actions'}" HorizontalExpand="True" />
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
 </widgets:GameTopMenuBar>

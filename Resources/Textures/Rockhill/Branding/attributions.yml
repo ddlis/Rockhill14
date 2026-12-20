@@ -1,0 +1,4 @@
+- files: ["redmoon-startup.png"]
+  license: "AGPL-3.0"
+  copyright: "Redmoon Keep contributors; first frame extracted from the original DMI."
+  source: "https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/default_title.dmi"

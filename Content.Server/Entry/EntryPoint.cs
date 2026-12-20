@@ -97,6 +97,7 @@ namespace Content.Server.Entry
             Dependencies.BuildGraph();
             Dependencies.InjectDependencies(this);
 
+            _cfg.OverrideDefault(Robust.Shared.CVars.GameHostName, "Rockhill 14");
             LoadConfigPresets(_cfg, _res, _log.GetSawmill("configpreset"));
 
             var aczProvider = new ContentMagicAczProvider(Dependencies);

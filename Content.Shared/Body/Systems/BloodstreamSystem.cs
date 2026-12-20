@@ -19,9 +19,11 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Rejuvenate;
+using Content.Shared.Rockhill;
 using Content.Shared.StatusEffectNew;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -33,6 +35,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPuddleSystem _puddle = default!;
@@ -51,7 +54,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var query = EntityQueryEnumerator<BloodstreamComponent>();
         while (query.MoveNext(out var uid, out var bloodstream))
         {
-            if (curTime < bloodstream.NextUpdate)
+            // The wound ledger and transient blood-collapse rolls are server-owned.
+            if (bloodstream.RockhillBloodCycle && _net.IsClient || curTime < bloodstream.NextUpdate)
                 continue;
 
             bloodstream.NextUpdate += bloodstream.AdjustedUpdateInterval;
@@ -59,6 +63,12 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
             if (!_solutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution))
                 continue;
+
+            if (bloodstream.RockhillBloodCycle)
+            {
+                TickRockhillBlood((uid, bloodstream));
+                continue;
+            }
 
             // Blood level regulation. Must be alive.
             if (!_mobStateSystem.IsDead(uid))
@@ -196,7 +206,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // The incoming state from the server raises a DamageDealtEvent as well.
         // But the changes to the bloodstream have also been dirtied,
         // so we prevent applying them twice.
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || ent.Comp.RockhillBloodCycle && _net.IsClient)
             return;
 
         if (!args.AnyPositive)
@@ -210,6 +220,27 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // but we only want to consider the dealt damage when causing bleeding
         var damage = DamageSpecifier.GetPositive(args.Damage);
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
+        // A Rockhill bruise does not create an open wound. Preserve the ordinary native
+        // bleed coefficients, including blunt bleeding, for non-Rockhill bodies.
+        if (HasComp<RockhillVitalityComponent>(ent))
+            bloodloss.DamageDict.Remove("Blunt");
+
+        var localizedRockhillWound = ent.Comp.RockhillBloodCycle
+            && TryComp<RockhillVitalityComponent>(ent, out var anatomy) && anatomy.ScopedMeleeZone != null;
+        if (localizedRockhillWound)
+        {
+            ApplyRockhillWoundRate(damage, bloodloss, "Slash");
+            ApplyRockhillWoundRate(damage, bloodloss, "Piercing");
+        }
+
+        var arterialBleeding = 0f;
+        if (args.Origin is { } source)
+        {
+            var modify = new ModifyInflictedBleedingEvent(ent, damage, bloodloss);
+            RaiseLocalEvent(source, ref modify);
+            bloodloss = modify.Bleeding;
+            arterialBleeding = modify.ArterialBleeding;
+        }
 
         if (bloodloss.Empty)
             return;
@@ -218,7 +249,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         var oldBleedAmount = ent.Comp.BleedAmount;
         var total = bloodloss.GetTotal();
         var totalFloat = total.Float();
-        TryModifyBleedAmount(ent.AsNullable(), totalFloat);
+        TryModifyBleedAmount(ent.AsNullable(), totalFloat, bloodloss, arterialChange: arterialBleeding);
 
         // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
         // The crit chance is currently the bleed rate modifier divided by 25.
@@ -226,7 +257,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         // Use both the receiver and the damage causing entity for the seed so that we have different results for multiple attacks in the same tick
         var prob = Math.Clamp(totalFloat / 25, 0, 1);
-        if (totalFloat > 0 && SharedRandomExtensions.PredictedProb(_timing, prob, GetNetEntity(ent), GetNetEntity(args.Origin)))
+        if (!localizedRockhillWound && totalFloat > 0 && SharedRandomExtensions.PredictedProb(_timing, prob, GetNetEntity(ent), GetNetEntity(args.Origin)))
         {
             TryBleedOut(ent.AsNullable(), total / 5);
             _audio.PlayPredicted(ent.Comp.InstantBloodSound, ent, args.Origin);
@@ -468,14 +499,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (entity.Comp.BleedAmount <= 0)
             return;
 
-        var ev = new BleedModifierEvent(entity.Comp.BleedAmount, entity.Comp.BleedReductionAmount);
+        var clotting = new RockhillClottingEvent(entity.Comp.BleedReductionAmount);
+        if (entity.Comp.RockhillBloodCycle)
+            RaiseLocalEvent(entity, ref clotting);
+
+        var ev = new BleedModifierEvent(entity.Comp.BleedAmount, clotting.Reduction);
         RaiseLocalEvent(entity, ref ev);
 
-        // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
-        TryBleedOut(entity.AsNullable(), ev.BleedAmount);
+        // Keep native solution capacity and convert the source's 560-unit rates by volume fraction.
+        var volumeScale = entity.Comp.RockhillBloodCycle ? RockhillVolumeScale(entity.Comp) : 1f;
+        TryBleedOut(entity.AsNullable(), ev.BleedAmount * volumeScale);
 
-        // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
-        TryModifyBleedAmount(entity.AsNullable(), -ev.BleedReductionAmount);
+        // Natural clotting cannot close an arterial wound.
+        TryModifyBleedAmount(entity.AsNullable(), -ev.BleedReductionAmount, passiveClotting: true);
     }
 
     /// <summary>
@@ -512,15 +548,37 @@ public sealed partial class BloodstreamSystem : EntitySystem
     /// <summary>
     /// Tries to make an entity bleed more or less.
     /// </summary>
-    public bool TryModifyBleedAmount(Entity<BloodstreamComponent?> ent, float amount)
+    public bool TryModifyBleedAmount(Entity<BloodstreamComponent?> ent, float amount, DamageSpecifier? injuryBleed = null,
+        float arterialChange = 0f, bool passiveClotting = false, bool localClosure = false)
     {
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return false;
 
-        ent.Comp.BleedAmount += amount;
-        ent.Comp.BleedAmount = Math.Clamp(ent.Comp.BleedAmount, 0, ent.Comp.MaxBleedAmount);
+        var previous = ent.Comp.BleedAmount;
+        var previousArterial = ent.Comp.ArterialBleedAmount;
+        var ordinary = MathF.Max(0f, previous - previousArterial);
+        var artery = previousArterial;
+        if (ent.Comp.RockhillBloodCycle)
+        {
+            // Explicit treatment can lower serious bleeding; passive clot and cauterizing
+            // ambient Heat must not erase it. Local wound closure removes the matching bucket.
+            if (!passiveClotting && !localClosure && injuryBleed == null && amount < -ordinary)
+                artery = MathF.Max(0f, artery + amount + ordinary);
+            artery = Math.Clamp(artery + arterialChange, 0f, MaxRockhillArterialBleeding);
+        }
 
+        ent.Comp.BleedAmount = Math.Clamp(ordinary + amount, 0f, ent.Comp.MaxBleedAmount) + artery;
+        ent.Comp.ArterialBleedAmount = artery;
+        if (artery != previousArterial)
+            DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.ArterialBleedAmount));
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BleedAmount));
+
+        if (ent.Comp.BleedAmount != previous || artery != previousArterial || injuryBleed != null && amount > 0f)
+        {
+            var changed = new BleedRateChangedEvent(previous, ent.Comp.BleedAmount, injuryBleed,
+                previousArterial, artery, passiveClotting);
+            RaiseLocalEvent(ent, ref changed);
+        }
 
         if (ent.Comp.BleedAmount == 0)
             _alertsSystem.ClearAlert(ent.Owner, ent.Comp.BleedingAlert);

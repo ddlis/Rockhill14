@@ -62,6 +62,14 @@ public sealed partial class BloodstreamComponent : Component
     [DataField, AutoNetworkedField]
     public float BleedAmount;
 
+    /// <summary>Severe open wounds included in <see cref="BleedAmount"/> but not in passive clotting.</summary>
+    [AutoNetworkedField]
+    public float ArterialBleedAmount;
+
+    /// <summary>Use the opt-in Rockhill Human blood cycle.</summary>
+    [AutoNetworkedField]
+    public bool RockhillBloodCycle;
+
     /// <summary>
     /// How much should bleeding be reduced every update interval?
     /// </summary>

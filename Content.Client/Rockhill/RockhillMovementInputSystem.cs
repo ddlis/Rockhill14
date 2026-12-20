@@ -167,6 +167,12 @@ public sealed partial class RockhillMovementInputSystem : EntitySystem
             Cancel();
     }
 
+    public void SelectHitZone(RockhillHitZone zone)
+    {
+        if (_player.LocalEntity is {} actor && HasComp<RockhillVitalityComponent>(actor))
+            RaiseNetworkEvent(new RockhillSelectHitZoneEvent(zone));
+    }
+
     private void Trigger(bool sprint)
     {
         var id = sprint ? "ActionRockhillSprint" : "ActionRockhillSneak";

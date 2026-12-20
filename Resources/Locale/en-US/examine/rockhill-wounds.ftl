@@ -1,0 +1,16 @@
+rockhill-examine-injury-1 = They look slightly wounded.
+rockhill-examine-injury-2 = They look wounded.
+rockhill-examine-injury-3 = They look severely wounded.
+rockhill-examine-injury-4 = They look gravely wounded.
+rockhill-examine-bleed-1 = slight
+rockhill-examine-bleed-2 = noticeable
+rockhill-examine-bleed-3 = heavy
+rockhill-examine-bleed-4 = profuse
+rockhill-examine-zone-head = head
+rockhill-examine-zone-chest = chest
+rockhill-examine-zone-rightarm = right arm
+rockhill-examine-zone-leftarm = left arm
+rockhill-examine-zone-rightleg = right leg
+rockhill-examine-zone-leftleg = left leg
+rockhill-examine-bleeding = Visible bleeding: { $severity }.
+rockhill-examine-bleeding-located = Visible bleeding ({ $zones }): { $severity }.

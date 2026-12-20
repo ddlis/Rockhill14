@@ -4,6 +4,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Rockhill;
 using Content.Shared.StatusEffectNew;
 
 namespace Content.Shared.Damage.Systems;
@@ -35,7 +36,11 @@ public sealed partial class SlowOnDamageSystem : EntitySystem
         if (!TryComp<DamageableComponent>(uid, out var damage))
             return;
 
-        var totalDamage = _damage.GetTotalDamage((uid, damage));
+        // Rockhill humans already apply local movement consequences from their leg wounds.
+        // Keep native systemic slowdown and its clothing/status modifiers, but measure actual HP loss.
+        var totalDamage = TryComp<RockhillVitalityComponent>(uid, out var vitality)
+            ? (FixedPoint2) 100 - vitality.Health
+            : _damage.GetTotalDamage((uid, damage));
 
         if (totalDamage == FixedPoint2.Zero)
             return;
