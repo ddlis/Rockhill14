@@ -359,7 +359,7 @@ public abstract partial class SharedStunSystem
         if (!rockhill)
             RaiseLocalEvent(entity, ref ev);
 
-        var doAfterArgs = new DoAfterArgs(EntityManager, entity, ev.DoAfterTime, new TryStandDoAfterEvent(), entity, entity)
+        var doAfterArgs = new DoAfterArgs(EntityManager, entity, ev.DoAfterTime, new TryStandDoAfterEvent { RockhillDots = rockhill }, entity, entity)
         {
             // Redmoon's move_after follows the user. Crawling alone does not interrupt it;
             // inability to stand or a change to the initially held item does.
@@ -708,8 +708,9 @@ public abstract partial class SharedStunSystem
 
     private void OnRefreshKnockedSpeed(Entity<KnockedDownComponent> entity, ref RefreshMovementSpeedModifiersEvent args)
     {
-        // Rockhill already has an anatomy crawl multiplier for these states.
-        if (TryComp<RockhillVitalityComponent>(entity, out var anatomy) && (anatomy.BoneCrawl || anatomy.SoftCritical || anatomy.PainShock == RockhillPainShock.Crawling))
+        // Living Rockhill pawns use the single native crawl profile, not vanilla ×0.4 on top.
+        if (_standingState.IsDown(entity.Owner) && TryComp<RockhillVitalityComponent>(entity, out var anatomy) &&
+            (anatomy.SoftCritical || EntityManager.System<Content.Shared.Mobs.Systems.MobStateSystem>().IsAlive(entity.Owner)))
             return;
 
         args.ModifySpeed(entity.Comp.SpeedModifier);

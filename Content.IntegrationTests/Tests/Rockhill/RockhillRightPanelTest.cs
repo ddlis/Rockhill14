@@ -1,4 +1,9 @@
 using System.Linq;
+using System.Collections.Generic;
+using Content.Client.Alerts;
+using Content.Client.UserInterface.Systems.Alerts.Controls;
+using Content.Client.UserInterface.Systems.Alerts.Widgets;
+using Content.Shared.Alert;
 using System.Numerics;
 using System.Reflection;
 using Robust.Client.Graphics;
@@ -82,9 +87,147 @@ public sealed class RockhillRightPanelTest : InteractionTest
         });
     }
 
+    [TestCase(true, false, true, false, "immob")]
+    [TestCase(true, false, true, true, null)]
+    [TestCase(true, true, true, true, "immob")]
+    [TestCase(true, false, false, false, null)]
+    [TestCase(false, true, true, false, null)]
+    public void GripStatusUsesOnlyTheNativeImmobSlot(bool alive, bool otherLock, bool gripLock, bool stunned, string? frame)
+    {
+        Assert.That(AlertsUI.RockhillImmobFrame(alive, otherLock, gripLock, stunned), Is.EqualTo(frame));
+    }
+
+    [Test]
+    public async Task RockhillStatusSpritesUseNativeSeverityAndSinglePlacement()
+    {
+        await RunTicks(6);
+        await Client.WaitAssertion(() =>
+        {
+            var ui = Client.ResolveDependency<IUserInterfaceManager>();
+            var screen = (InGameScreen) ui.ActiveScreen!;
+            var alerts = screen.GetWidget<AlertsUI>()!;
+            var system = CEntMan.System<ClientAlertsSystem>();
+            var stats = CEntMan.GetComponent<RockhillCharacterStatsComponent>(CPlayer);
+            stats.HungerTier = RockhillNutritionTier.Moderate;
+            stats.ThirstTier = RockhillNutritionTier.Severe;
+            stats.ExhaustionMovementLocked = true;
+            var dictionary = new Dictionary<AlertKey, AlertState>();
+            foreach (var (id, severity) in new (string, short?)[] { ("Bleed", 8), ("Knockdown", null), ("Stun", null), ("Peckish", null), ("HumanCrit", null), ("LowOxygen", null) })
+            {
+                Assert.That(system.TryGet(id, out var prototype), Is.True, id);
+                dictionary.Add(prototype!.AlertKey, new AlertState { Type = id, Severity = severity });
+            }
+            alerts.SyncControls(system, system.AlertOrder, dictionary);
+            var survival = alerts.RockhillSurvival!;
+            var controls = alerts.RockhillConditions!.Children.OfType<AlertControl>().ToArray();
+            Assert.That(survival.GetPositionInParent(), Is.Zero, "Survival displays before any remaining actions in the viewport's upper-left stack.");
+            var parent = (BoxContainer) survival.Parent!;
+            parent.Measure(new Vector2(600, 300));
+            parent.Arrange(UIBox2.FromDimensions(parent.Position, parent.DesiredSize));
+            var bleed = survival.Children.OfType<AlertControl>().Single();
+            Assert.That(survival.Position.Y, Is.LessThanOrEqualTo(10f));
+            Assert.That(bleed.Size.X, Is.EqualTo(55.25f).Within(1f));
+            Assert.That(bleed.Size.Y, Is.EqualTo(68f));
+            Assert.That(survival.Children.OfType<TextureRect>().Single(c => c.Name == "RockhillHunger").Size,
+                Is.EqualTo(new Vector2(55.25f, 68)));
+            Assert.That(bleed.RockhillIcon, Is.EqualTo("bleed3"));
+            Assert.That(survival.Children.OfType<TextureRect>().Single(c => c.Name == "RockhillHunger").ToolTip, Is.EqualTo(Loc.GetString("rockhill-status-hunger2")));
+            Assert.That(survival.Children.OfType<TextureRect>().Single(c => c.Name == "RockhillThirst").ToolTip, Is.EqualTo(Loc.GetString("rockhill-status-thirst3")));
+            var conditions = alerts.RockhillConditions!;
+            var immobilized = conditions.Children.OfType<TextureRect>().Single(c => c.Name == "RockhillImmobilized");
+            Assert.That(immobilized.Visible, Is.True);
+            Assert.That(immobilized.ToolTip, Is.EqualTo(Loc.GetString("rockhill-status-immob")));
+            conditions.Measure(new Vector2(600, 300));
+            conditions.Arrange(UIBox2.FromDimensions(conditions.Position, conditions.DesiredSize));
+            Assert.That(controls.Select(c => c.Size), Is.All.EqualTo(new Vector2(56, 56)));
+            Assert.That(controls.Select(c => c.RockhillIcon), Is.EquivalentTo(new[] { "knockdown", "stun" }));
+            Assert.That(alerts.AlertContainer.Children.OfType<AlertControl>().Where(c => c.Visible).Select(c => c.Alert.ID),
+                Is.EqualTo(new[] { "LowOxygen" }));
+            Assert.That(system.TryGet("HumanDead", out var deadAlert), Is.True);
+            dictionary.Remove(deadAlert!.AlertKey);
+            dictionary.Add(deadAlert.AlertKey, new AlertState { Type = "HumanDead" });
+            alerts.SyncControls(system, system.AlertOrder, dictionary);
+            var stock = alerts.AlertContainer.Children.OfType<AlertControl>().ToArray();
+            Assert.That(stock.Single(c => c.Alert.ID == "HumanDead").Visible, Is.False);
+            Assert.That(stock.Single(c => c.Alert.ID == "LowOxygen").Visible, Is.True);
+            string? clicked = null;
+            alerts.AlertPressed += (_, id) => clicked = id.Id;
+            Click(bleed);
+            Assert.That(clicked, Is.EqualTo("Bleed"));
+            stats.HungerTier = RockhillNutritionTier.None;
+            stats.ThirstTier = RockhillNutritionTier.None;
+            stats.ExhaustionMovementLocked = false;
+            alerts.SyncControls(system, system.AlertOrder, new Dictionary<AlertKey, AlertState>());
+            Assert.That(survival.Children.OfType<AlertControl>(), Is.Empty);
+            Assert.That(immobilized.Visible, Is.False);
+            Assert.That(survival.Children.OfType<TextureRect>().Single(c => c.Name == "RockhillHunger").Visible, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SelfInspectionSeverityStylesUseFontSizesAndWrap()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var anatomy = new RockhillVitalityComponent();
+            const RockhillHitZone zone = RockhillHitZone.LeftLeg;
+            var ui = Client.ResolveDependency<IUserInterfaceManager>();
+            var output = ((InGameScreen) ui.ActiveScreen!).ChatBox.FindControl<OutputPanel>("Contents");
+            output.ForceRunStyleUpdate();
+            var tags = Client.ResolveDependency<MarkupTagManager>();
+            foreach (var (tier, size, color) in new[]
+            {
+                (RockhillWoundSeverity.Minor, 11, "#f3d66c"),
+                (RockhillWoundSeverity.Moderate, 14, "#ff7770"),
+                (RockhillWoundSeverity.Severe, 19, "#d4a2ff"),
+            })
+            {
+                anatomy.ExaminationInjuries = ((ulong) tier * 5) << ((int) zone * 4);
+                var report = Content.Client.UserInterface.Systems.Rockhill.RockhillRail.BuildSelfInjuryReport(anatomy, zone);
+                var markup = report.ToMarkup().ToLowerInvariant();
+                Assert.That(markup.Split($"[font size={size}]").Length, Is.EqualTo(3));
+                var bruteColor = tier == RockhillWoundSeverity.Severe ? "#b884e7" : color;
+                var colors = report.Where(n => n.Name == "color" && n.Value.ColorValue.HasValue).Select(n => n.Value.ColorValue!.Value).ToArray();
+                Assert.That(colors, Is.EqualTo(new[] { Color.FromHex(bruteColor), Color.FromHex(color) }));
+                Assert.That(report.ToString(), Does.Contain(Loc.GetString($"rockhill-self-brute-{tier.ToString().ToLowerInvariant()}")));
+                Assert.That(report.ToString(), Does.Contain(Loc.GetString($"rockhill-self-burn-{tier.ToString().ToLowerInvariant()}")));
+                var node = report.First(n => n.Name == "font");
+                var context = new MarkupDrawingContext(output);
+                var handler = tags.GetMarkupTagHandler("font")!;
+                handler.PushDrawContext(node, context);
+                Assert.That(((VectorFont) context.Font.Peek()).Size, Is.EqualTo(size));
+                handler.PopDrawContext(node, context);
+
+                var label = new RichTextLabel();
+                ui.StateRoot.AddChild(label);
+                try
+                {
+                    label.ForceRunStyleUpdate();
+                    label.SetMessage(report, tagsAllowed: null);
+                    label.Measure(new Vector2(800, 500));
+                    Assert.That(label.DesiredSize.Y, Is.Positive);
+                    var wideHeight = label.DesiredSize.Y;
+                    label.Measure(new Vector2(100, 500));
+                    Assert.That(label.DesiredSize.Y, Is.GreaterThan(wideHeight));
+                }
+                finally
+                {
+                    label.Dispose();
+                }
+            }
+        });
+    }
+
     [Test]
     public async Task SelfInspectionUsesActualRailControls()
     {
+        await Server.WaitPost(() =>
+        {
+            var anatomy = SEntMan.GetComponent<RockhillVitalityComponent>(SPlayer);
+            anatomy.Fractures = 1 << (int) RockhillHitZone.LeftLeg;
+            anatomy.Dislocations = 1 << (int) RockhillHitZone.RightArm;
+            SEntMan.Dirty(SPlayer, anatomy);
+        });
         await RunTicks(6);
         await Client.WaitAssertion(() =>
         {
@@ -101,16 +244,25 @@ public sealed class RockhillRightPanelTest : InteractionTest
             var right = zones.Single(c => c.Name == "BodyZone_right-eye");
 
             Click(heart);
-            Assert.That(chat.History.Count, Is.EqualTo(before), "Left heart is not self-inspection.");
+            Assert.That(chat.History.Count, Is.EqualTo(before + 1), "Left heart should inspect.");
+            Assert.That(chat.History[^1].Msg.Message, Does.Contain(Loc.GetString("rockhill-self-fracture")));
+            Assert.That(chat.History[^1].Msg.Message, Does.Contain(Loc.GetString("rockhill-self-dislocation")));
+            var marks = rail.FindControl<Content.Client.UserInterface.Systems.Rockhill.RockhillWoundMarks>("BodyWounds");
+            var portrait = rail.FindControl<TextureRect>("BodyIcon");
+            Assert.That(marks.Position, Is.EqualTo(portrait.Position));
+            Assert.That(marks.Size, Is.EqualTo(portrait.Size));
+            Assert.That(marks.ExamOpacityAt(RockhillHitZone.LeftLeg), Is.EqualTo(255));
+            Assert.That(marks.ExamOpacityAt(RockhillHitZone.RightArm), Is.EqualTo(255));
+            Assert.That(marks.ExamOpacityAt(RockhillHitZone.RightLeg), Is.Zero);
             Click(left);
-            Assert.That(chat.History.Count, Is.EqualTo(before), "Left body click selects even without combat mode.");
+            Assert.That(chat.History.Count, Is.EqualTo(before + 1), "Left body click selects even without combat mode.");
             Click(right, EngineKeyFunctions.UIRightClick);
-            Assert.That(chat.History.Count, Is.EqualTo(before + 1));
+            Assert.That(chat.History.Count, Is.EqualTo(before + 2));
             Assert.That(chat.History[^1].Msg.Channel, Is.EqualTo(ChatChannel.Visual));
             Assert.That(chat.History[^1].Msg.Message, Does.Contain(Loc.GetString("rockhill-rail-zone-right-eye")));
             Assert.That(chat.History[^1].Msg.Message, Does.Not.Contain(Loc.GetString("rockhill-rail-zone-left-eye")));
             Click(heart, EngineKeyFunctions.UIRightClick);
-            Assert.That(chat.History.Count, Is.EqualTo(before + 2));
+            Assert.That(chat.History.Count, Is.EqualTo(before + 3));
             Assert.That(chat.History[^1].Msg.Message, Does.Contain(Loc.GetString("rockhill-self-injuries")));
         });
         await RunTicks(6);

@@ -1,4 +1,10 @@
+using Content.Client.DamageOverlay;
+using Content.Client.Rockhill;
+using Content.Client.Viewport;
 using Content.Shared.CCVar;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Rockhill;
+using Robust.Client.Player;
 using Content.Shared.Chat;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -11,6 +17,7 @@ namespace Content.Client.Chat.UI
     public abstract partial class SpeechBubble : BaseBubble
     {
         [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private IPlayerManager _player = default!;
 
         public enum SpeechType : byte
         {
@@ -98,6 +105,27 @@ namespace Content.Client.Chat.UI
 
             if (!TryUpdateBubblePosition(args))
                 return;
+
+            // Keep the chat message but do not point at a character hidden by the directional view.
+            if (EyeManager.MainViewport is ScalingViewport main && main.Window == Window &&
+                EntityManager.System<RockhillVisionOverlaySystem>().IsActorHidden(SenderEntity, main))
+            {
+                Modulate = Color.White.WithAlpha(0);
+                return;
+            }
+
+            // Chat retains the message; only hide floating speech that would cover the local Dying art.
+            if (_player.LocalEntity is {} player &&
+                EntityManager.TryGetComponent<MobStateComponent>(player, out var state) &&
+                EntityManager.TryGetComponent<RockhillVitalityComponent>(player, out var body) &&
+                RockhillCriticalOverlay.Describe(state.CurrentState, body).Dying &&
+                EyeManager.MainViewport is ScalingViewport viewport && viewport.Window == Window &&
+                RockhillCriticalOverlay.BubbleOverlapsDyingArt(viewport.GetDrawBox().Translated(viewport.GlobalPixelPosition),
+                    ProjectedPixelBounds))
+            {
+                Modulate = Color.White.WithAlpha(0);
+                return;
+            }
 
             if (timeLeft <= FadeTime.TotalSeconds)
             {

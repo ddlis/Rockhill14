@@ -208,6 +208,20 @@ public sealed partial class DestructibleSystem : SharedDestructibleSystem
     /// behaviors applied to the entity.
     /// </remarks>
     /// <param name="entity">The entity, component tuple to target.</param>
+    /// <summary>Removes automatic threshold gibbing; explicit gib calls and other damage effects are unchanged.</summary>
+    public void RemoveDamageGibBehavior(EntityUid uid)
+    {
+        if (!TryComp<DestructibleComponent>(uid, out var destructible))
+            return;
+
+        for (var i = destructible.Thresholds.Count - 1; i >= 0; i--)
+        {
+            var behaviors = destructible.Thresholds[i].Behaviors;
+            if (behaviors.RemoveAll(behavior => behavior is GibBehavior) > 0 && behaviors.Count == 0)
+                destructible.Thresholds.RemoveAt(i);
+        }
+    }
+
     private void AddOverkillThreshold(Entity<DestructibleComponent> entity)
     {
         if (!entity.Comp.GenerateOverkillThreshold)

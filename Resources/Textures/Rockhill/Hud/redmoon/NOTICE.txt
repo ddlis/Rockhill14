@@ -28,6 +28,8 @@ mode-feint-stone.png: original FEINT HUD compositing, inherited roguehud.dmi sta
 
 alt-*.png: original Redmoon alternate intent buttons. Plain sprites use pinned roguehud.dmi rmbfeint, rmbdef, rmbguard, rmbaimed, rmbstrong, rmbswift, rmbweak and rmbspecial; -selected tiles composite the original rmbintent base and corresponding _x overlay. All source pixels match Azure Peak. Same CC BY-SA 3.0 terms and attribution as above.
 
+def2-selected-0 through def2-selected-3.png: four unscaled 32x32 frames of the original def1n combined defense HUD state from the same pinned roguehud.dmi (Redmoon uses INTENT_DODGE = 1 and def[d_intent]n). Rockhill displays only the lower 32x16 DODGE row, with native 30,1,1,1 decisecond timing. Same inherited CC BY-SA 3.0 attribution as above.
+
 combat1.png: first frame of the original active combat state at the same pinned roguehud.dmi source. Exported at its native 32x32 resolution; the existing combat0.png was checked against the corresponding inactive state in the same atlas. Same inherited CC BY-SA 3.0 attribution as above.
 
 wounds/: exact 64x64 frames from icons/mob/roguehud64.dmi at BlueMoon-Labs/Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f (blob 9b9acf14d9c59884dbd12d3beaffe2db60f15f5d). Male and female mw-/fw- regional wound states, and all m-/f- regional -bleed frames for head, chest, arms and legs. Frame delays retain the atlas's 5 deciseconds followed by 1 per remaining frame. As in the original, the precise neck target uses the head overlay; there is no separate native Neck wound or bleed sprite. The unlocalized warning crops an existing chest animation droplet and places it outside the body without identifying a wound site. f_neck.png is the native female aim state, not a wound overlay. Derived PNGs retain the source pixels and alpha and are credited to the Rogue/Blackstone, Azure Peak and Redmoon contributors under CC BY-SA 3.0 (see original atlas credit above). Source: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/mob/roguehud64.dmi
@@ -35,3 +37,20 @@ wounds/: exact 64x64 frames from icons/mob/roguehud64.dmi at BlueMoon-Labs/Redmo
 m_l_eye.png, m_r_eye.png, f_l_eye.png, f_r_eye.png: the four original 64x64 aim overlays for the individual eyes, extracted unchanged from the same pinned roguehud64.dmi (blob 9b9acf14d9c59884dbd12d3beaffe2db60f15f5d). Same inherited CC BY-SA 3.0 attribution as above.
 
 m_mouth.png and f_mouth.png: original 64x64 mouth aim frames from the same pinned roguehud64.dmi (blob 9b9acf14d9c59884dbd12d3beaffe2db60f15f5d), under the same CC BY-SA 3.0 attribution above.
+
+Status HUD: original unmodified 32x32 cells (bleed1-3, hunger1-3, thirst1-3, knockdown, stun) from modular_redmoon/icons/screen_alert.dmi at commit cc1361073dafc5056d691c789d35d108d947865f.
+Status HUD immobilized: same pinned atlas and terms; original immob cell.
+
+For compact top-left slots, the bleed/hunger/thirst exports now omit six fully transparent columns on the right (26x32); all visible source pixels and scale are unchanged.
+
+World progress: unmodified 32x32 prog_bar_0 through prog_bar_100 cells from icons/effects/progessbar.dmi at the same pinned Redmoon commit and inherited CC BY-SA 3.0 terms. The atlas has no _fail states.
+
+Item-mode HUD: original instrike, insmash, inuse and the first intentselected cells from icons/mob/roguehud.dmi at pinned Redmoon cc1361073dafc5056d691c789d35d108d947865f, under the inherited CC BY-SA 3.0 terms above.
+
+item-modes/ingrab.png, item-modes/inmove.png and item-modes/intackle.png: exact 32x32 original frames from the same pinned icons/mob/roguehud.dmi (CC BY-SA 3.0, credits above); the menu shows the bottom 32x16 pixels, as with other item mode labels.
+
+Held-grip HUD cells: mode-pulling.png matches all 20 single-frame zone/grip states of the pinned roguehudgrabs.dmi exactly (32x32 RGBA), so the same frame is reused for both hands and all stages.
+
+RUN and SNEAK active frames: exact native sprint1 (4 frames; delays 1.5,1,1.5,1 deciseconds) and sneak1 (6; 5,1,1,1,1,1), same pinned inherited roguehud.dmi and CC BY-SA 3.0 terms. Rockhill uses the upper RUN and lower SNEAK halves of the uncropped 32x32 exports. The SNEAK HUD holds the first red frame in place of the native unlit opening frame. RUN uses the three native red frames plus the sprint-pulse/ PNGs derived by premultiplied RGBA interpolation between adjacent red frames (including the loop boundary), under the same CC BY-SA 3.0 terms. Original PNG exports are unchanged.
+
+m_skull.png and f_skull.png: original 64x64 SKULL targeting highlight frames from the same pinned roguehud64.dmi, under the inherited terms above.

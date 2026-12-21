@@ -22,15 +22,17 @@ public sealed partial class RockhillVitalitySystem
     private static bool IsCranial(RockhillHitZone zone) =>
         zone is RockhillHitZone.Head or RockhillHitZone.Neck or RockhillHitZone.Jaw;
 
-    internal static float BoneCriticalChance(float zoneFraction, float postArmor, bool brittle, bool cranial) =>
+    internal static float BoneCriticalChance(float zoneFraction, float postArmor, bool brittle, bool cranial,
+        bool strong = false, bool preciseSkull = false) =>
         Math.Clamp(MathF.Round(Math.Clamp(zoneFraction, 0f, 1f) * 20f + postArmor / 3f,
-            MidpointRounding.AwayFromZero) + (brittle ? cranial ? 20f : 10f : 0f), 0f, 100f) / 100f;
+            MidpointRounding.AwayFromZero) + (brittle ? cranial ? 20f : 10f : 0f) +
+            (strong ? 10f : 0f) + (preciseSkull ? 5f : 0f), 0f, 100f) / 100f;
 
     private static bool IsBoneDisabled(RockhillVitalityComponent anatomy, RockhillHitZone zone, TimeSpan now) =>
         anatomy.BoneInjuries.TryGetValue(zone, out var wound) &&
         (wound.Fracture > 0f || wound.Dislocation > 0f && wound.DisabledUntil > now);
 
-    private bool HasBoneCriticalGuard(EntityUid uid, RockhillHitZone zone, RockhillBoneAttack attack)
+    internal bool HasBoneCriticalGuard(EntityUid uid, RockhillHitZone zone, RockhillBoneAttack attack)
     {
         var slots = _boneInventory.GetSlotEnumerator(uid, SlotFlags.WITHOUT_POCKET);
         while (slots.MoveNext(out var slot))
@@ -45,6 +47,9 @@ public sealed partial class RockhillVitalitySystem
     private void TryInjureBone(EntityUid uid, RockhillVitalityComponent anatomy, RockhillHitZone zone,
         RockhillBoneAttack attack, DamageSpecifier damage, int constitution, TimeSpan now)
     {
+        if (anatomy.ScopedMeleeZone == RockhillHitZone.Stomach || zone == RockhillHitZone.Stomach)
+            return; // Redmoon excludes the precise abdomen from the torso rib roll.
+
         ProtoId<DamageTypePrototype> damageType;
         switch (attack)
         {
@@ -65,14 +70,19 @@ public sealed partial class RockhillVitalitySystem
             return;
 
         var cranial = IsCranial(zone);
+        // Native SKULL aim favors the same cranial fracture, never a separate body part or KO.
+        var preciseSkull = zone == RockhillHitZone.Head && anatomy.ScopedMeleeZone == RockhillHitZone.Skull &&
+                           attack != RockhillBoneAttack.Twist;
         var local = cranial
             ? TotalPhysical(anatomy, RockhillHitZone.Head) + TotalPhysical(anatomy, RockhillHitZone.Neck) +
               TotalPhysical(anatomy, RockhillHitZone.Jaw)
-            : TotalPhysical(anatomy, zone);
+            : zone == RockhillHitZone.Chest
+                ? (LocalTotal(anatomy, zone, Brute) + LocalTotal(anatomy, zone, Burn)).Float()
+                : TotalPhysical(anatomy, zone);
         var capacity = (cranial || zone == RockhillHitZone.Chest ? 200f : 100f) * MathF.Max(0.1f, constitution / 10f);
         var fraction = local / capacity;
         var minimum = attack == RockhillBoneAttack.Twist && cranial ? 1f :
-            zone == RockhillHitZone.Jaw ? 0.6f : cranial ? 0.9f : 0f;
+            zone == RockhillHitZone.Jaw ? 0.6f : preciseSkull ? 0.8f : cranial ? 0.9f : 0f;
         if (fraction < minimum || attack == RockhillBoneAttack.Twist && zone == RockhillHitZone.Chest)
             return;
 
@@ -85,7 +95,9 @@ public sealed partial class RockhillVitalitySystem
             zone is RockhillHitZone.Neck or RockhillHitZone.LeftArm or RockhillHitZone.RightArm or RockhillHitZone.LeftLeg or RockhillHitZone.RightLeg;
         fracture &= wound.Fracture <= 0f;
         dislocate &= wound.Dislocation <= 0f;
-        if ((!fracture && !dislocate) || !_painRandom.Prob(BoneCriticalChance(fraction, actual, brittle, cranial)))
+        var criticalChance = BoneCriticalChance(fraction, actual, brittle, cranial, anatomy.ScopedStrongStrike, preciseSkull) *
+            anatomy.ScopedLocalizedCriticalMultiplier;
+        if ((!fracture && !dislocate) || !_painRandom.Prob(criticalChance))
             return;
 
         // BYOND shuffles candidates and applies only the first viable critical wound.
@@ -103,6 +115,7 @@ public sealed partial class RockhillVitalitySystem
             if (zone == RockhillHitZone.Chest && _mobState.IsAlive(uid))
                 EntityManager.System<SharedStunSystem>().TryUpdateStunDuration(uid, ArterialSlowDuration);
             _painPopup.PopupEntity(Loc.GetString("rockhill-bone-break"), uid, uid);
+            _woundAudio.PlayFracture(uid, zone);
         }
         else
         {
@@ -115,6 +128,7 @@ public sealed partial class RockhillVitalitySystem
             if (anatomy.NextBoneHeal <= now)
                 anatomy.NextBoneHeal = now + BoneLifeInterval;
             _painPopup.PopupEntity(Loc.GetString("rockhill-bone-dislocation"), uid, uid);
+            _woundAudio.PlayDislocation(uid);
         }
 
         anatomy.BoneInjuries[zone] = wound;
@@ -158,7 +172,11 @@ public sealed partial class RockhillVitalitySystem
             _movement.RefreshMovementSpeedModifiers(uid);
         }
 
-        if (anatomy.BoneInjuries.Count == 0 && anatomy.LocalArterialBleeding.Count == 0 && !anatomy.BoneCrawl)
+        // Track a tissue-disabled leg even while a cane permits standing. Hunger and thirst
+        // can also change effective CON between hits, so revisit wounded legs after stat changes.
+        if (anatomy.BoneInjuries.Count == 0 && anatomy.LocalArterialBleeding.Count == 0 && !anatomy.BoneCrawl &&
+            !anatomy.ImpairedLeg && !anatomy.LocalDamage.ContainsKey(RockhillHitZone.LeftLeg) &&
+            !anatomy.LocalDamage.ContainsKey(RockhillHitZone.RightLeg))
             return;
 
         var recovered = false;
@@ -191,6 +209,10 @@ public sealed partial class RockhillVitalitySystem
             Dirty(uid, anatomy);
     }
 
+    private static bool IsLegFunctionDisabled(RockhillVitalityComponent anatomy, RockhillHitZone leg, float capacity, TimeSpan now) =>
+        TotalPhysical(anatomy, leg) >= capacity || IsBoneDisabled(anatomy, leg, now) ||
+        IsArteriallyImpaired(anatomy, leg, now);
+
     private void RefreshBoneState(EntityUid uid, RockhillVitalityComponent anatomy, TimeSpan now)
     {
         byte fractures = 0;
@@ -205,26 +227,28 @@ public sealed partial class RockhillVitalitySystem
 
         // The pinned artery datum temporarily disables its actual body part, just as
         // dislocation does. In a leg this is a conscious crawl, not blood-based criticality.
-        var leftLeg = IsBoneDisabled(anatomy, RockhillHitZone.LeftLeg, now) ||
-            IsArteriallyImpaired(anatomy, RockhillHitZone.LeftLeg, now);
-        var rightLeg = IsBoneDisabled(anatomy, RockhillHitZone.RightLeg, now) ||
-            IsArteriallyImpaired(anatomy, RockhillHitZone.RightLeg, now);
-        var leftArm = IsBoneDisabled(anatomy, RockhillHitZone.LeftArm, now) ||
-            IsArteriallyImpaired(anatomy, RockhillHitZone.LeftArm, now);
-        var rightArm = IsBoneDisabled(anatomy, RockhillHitZone.RightArm, now) ||
-            IsArteriallyImpaired(anatomy, RockhillHitZone.RightArm, now);
+        var constitution = CompOrNull<RockhillCharacterStatsComponent>(uid)?.EffectiveConstitution ?? 10;
+        var legCapacity = 100f * MathF.Max(0.1f, constitution / 10f);
+        var leftTissue = TotalPhysical(anatomy, RockhillHitZone.LeftLeg) >= legCapacity;
+        var rightTissue = TotalPhysical(anatomy, RockhillHitZone.RightLeg) >= legCapacity;
+        var tissueImpaired = leftTissue || rightTissue;
+        var leftLeg = IsLegFunctionDisabled(anatomy, RockhillHitZone.LeftLeg, legCapacity, now);
+        var rightLeg = IsLegFunctionDisabled(anatomy, RockhillHitZone.RightLeg, legCapacity, now);
+        var leftArm = IsArmDisabled(uid, anatomy, RockhillHitZone.LeftArm, now);
+        var rightArm = IsArmDisabled(uid, anatomy, RockhillHitZone.RightArm, now);
         var canSupport = leftLeg != rightLeg && HasWorkingCaneHand(uid, leftArm, rightArm);
         var crawl = (leftLeg || rightLeg) && !canSupport;
         var noLimbs = leftLeg && rightLeg && leftArm && rightArm;
         var paralyzed = (fractures & ((1 << (int) RockhillHitZone.Head) | (1 << (int) RockhillHitZone.Neck))) != 0 ||
             (dislocations & (1 << (int) RockhillHitZone.Neck)) != 0;
         if (anatomy.Fractures == fractures && anatomy.Dislocations == dislocations && anatomy.BoneCrawl == crawl &&
-            anatomy.NoWorkingLimbs == noLimbs && anatomy.SkeletalParalysis == paralyzed)
+            anatomy.NoWorkingLimbs == noLimbs && anatomy.SkeletalParalysis == paralyzed && anatomy.ImpairedLeg == tissueImpaired)
             return;
 
         anatomy.Fractures = fractures;
         anatomy.Dislocations = dislocations;
         anatomy.BoneCrawl = crawl;
+        anatomy.ImpairedLeg = tissueImpaired;
         anatomy.NoWorkingLimbs = noLimbs;
         anatomy.SkeletalParalysis = paralyzed;
         Dirty(uid, anatomy);

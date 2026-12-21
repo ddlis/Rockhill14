@@ -1,0 +1,12 @@
+rockhill-status-bleed1 = Кровотечение
+rockhill-status-bleed2 = Заметное кровотечение
+rockhill-status-bleed3 = Сильное кровотечение
+rockhill-status-hunger1 = Лёгкий голод
+rockhill-status-hunger2 = Голод
+rockhill-status-hunger3 = Сильный голод
+rockhill-status-thirst1 = Лёгкая жажда
+rockhill-status-thirst2 = Жажда
+rockhill-status-thirst3 = Сильная жажда
+rockhill-status-knockdown = Сбит с ног
+rockhill-status-stun = Оглушён
+rockhill-status-immob = Обездвижен

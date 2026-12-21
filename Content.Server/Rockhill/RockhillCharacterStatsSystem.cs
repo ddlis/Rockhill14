@@ -11,7 +11,18 @@ public sealed class RockhillCharacterStatsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeNetworkEvent<RockhillSelectStrongIntentEvent>(OnStrongIntent);
         SubscribeLocalEvent<RockhillCharacterStatsComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
+    }
+
+    private void OnStrongIntent(RockhillSelectStrongIntentEvent message, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not {} actor || GetNetEntity(actor) != message.Actor ||
+            !TryComp<RockhillCharacterStatsComponent>(actor, out var stats) || stats.StrongIntentSelected == message.Enabled)
+            return;
+
+        stats.StrongIntentSelected = message.Enabled;
+        Dirty(actor, stats);
     }
 
     private void OnGetVerbs(EntityUid uid, RockhillCharacterStatsComponent stats, GetVerbsEvent<Verb> args)

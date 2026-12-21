@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "license": "AGPL-3.0-only AND CC-BY-SA-3.0",
+  "copyright": "Original mace and mace_greyscale sprites by Rogue/Redmoon Keep contributors, from BlueMoon-Labs/Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f; exact DMI cells repacked.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    }
+  ]
+}

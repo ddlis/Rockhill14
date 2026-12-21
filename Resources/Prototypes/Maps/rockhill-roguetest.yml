@@ -1,0 +1,16 @@
+- type: gameMap
+  id: RockhillRogueTest
+  mapName: Redmoon Roguetest
+  mapPath: /Maps/Rockhill/roguetest.yml
+  minPlayers: 0
+  maxRandomOffset: 0
+  randomRotation: false
+  stations:
+    RockhillRogueTest:
+      stationProto: TestStation
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: Redmoon Roguetest
+      - type: StationJobs
+        availableJobs:
+          Passenger: [-1, -1]

@@ -258,14 +258,15 @@ public abstract partial class SharedWieldableSystem : EntitySystem
         }
 
         // Is it.. actually in one of their hands?
-        if (!_hands.IsHolding((user, hands), wieldable, out _))
+        if (!_hands.IsHolding((user, hands), wieldable, out var primaryHand))
         {
             if (!quiet)
                 _popup.PopupEntity(Loc.GetString("wieldable-component-not-in-hands", ("item", wieldable.Owner)), user, user);
             return false;
         }
 
-        if (_hands.CountFreeableHands((user, hands), except: wieldable.Owner) < wieldable.Comp.FreeHandsRequired)
+        if (!_hands.IsRockhillHandUsable((user, hands), primaryHand) ||
+            _hands.CountFreeableHands((user, hands), except: wieldable.Owner) < wieldable.Comp.FreeHandsRequired)
         {
             if (!quiet)
             {

@@ -31,7 +31,18 @@ public sealed class RockhillRailTest : GameTest
         Assert.That(frame.Texture!.Width, Is.EqualTo(160));
         Assert.That(frame.Texture.Height, Is.EqualTo(480));
         Assert.That(rail.FindControl<TextureRect>("BodyIcon").Texture?.Width, Is.EqualTo(64));
-        Assert.That(rail.FindControl<LayoutContainer>("BodyZones").Children.Count(), Is.EqualTo(13));
+        string[] nativeTargets =
+        [
+            "head", "chest", "neck", "abdomen", "groin", "left-arm", "right-arm", "left-leg", "right-leg",
+            "left-eye", "right-eye", "mouth", "skull", "left-hand", "right-hand", "left-foot", "right-foot",
+        ];
+        var bodyZones = rail.FindControl<LayoutContainer>("BodyZones");
+        Assert.That(bodyZones.Children.OfType<ContainerButton>().Select(c => c.Name),
+            Is.EquivalentTo(nativeTargets.Select(zone => $"BodyZone_{zone}")));
+        Assert.That(RockhillRail.BodyTargetFor("left-hand"), Is.EqualTo(RockhillHitZone.LeftHand));
+        Assert.That(RockhillRail.BodyTargetFor("right-hand"), Is.EqualTo(RockhillHitZone.RightHand));
+        Assert.That(RockhillRail.BodyTargetFor("left-foot"), Is.EqualTo(RockhillHitZone.LeftFoot));
+        Assert.That(RockhillRail.BodyTargetFor("right-foot"), Is.EqualTo(RockhillHitZone.RightFoot));
         Assert.That(rail.FindControl<Button>("InventoryFallback").Visible, Is.True);
         Assert.That(rail.DesiredSize.X, Is.GreaterThanOrEqualTo(160f));
         Assert.That(rail.DesiredSize.Y, Is.GreaterThanOrEqualTo(480f));

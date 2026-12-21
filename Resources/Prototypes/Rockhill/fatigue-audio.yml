@@ -1,0 +1,6 @@
+- type: soundCollection
+  id: RockhillFemaleFatigue
+  files:
+  - /Audio/Rockhill/fatigue-female.ogg
+  - /Audio/Rockhill/fatigue-female-2.ogg
+  - /Audio/Rockhill/fatigue-female-3.ogg

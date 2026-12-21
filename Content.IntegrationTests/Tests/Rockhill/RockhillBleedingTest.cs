@@ -1,4 +1,6 @@
+using Content.Client.UserInterface.Systems.Rockhill;
 using Content.IntegrationTests.Tests.Interaction;
+using Robust.Shared.Localization;
 using Content.Shared.Alert;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -57,6 +59,62 @@ public sealed class RockhillBleedingTest : InteractionTest
             Assert.That(anatomy.IsBleedingAt(RockhillHitZone.RightArm), Is.True);
             Assert.That(anatomy.IsBleedingAt(RockhillHitZone.LeftArm), Is.False);
             Assert.That(anatomy.LocalBleeding, Is.Empty, "No raw rate ledger is sent to the client.");
+        });
+    }
+
+    [Test]
+    public async Task ArteryRuptureReportReplicatesOnlyTheActualZones()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var anatomy = SEntMan.GetComponent<RockhillVitalityComponent>(SPlayer);
+            var bloodstream = Server.System<BloodstreamSystem>();
+            Apply(SPlayer, "Slash", 5, RockhillHitZone.LeftArm);
+            Apply(SPlayer, "Slash", 5, RockhillHitZone.RightArm);
+            foreach (var zone in new[] { RockhillHitZone.RightArm, RockhillHitZone.RightLeg })
+            {
+                anatomy.ScopedMeleeZone = zone;
+                try
+                {
+                    Assert.That(bloodstream.TryModifyBleedAmount(SPlayer, 0f, arterialChange: 20f), Is.True);
+                }
+                finally
+                {
+                    anatomy.ScopedMeleeZone = null;
+                }
+            }
+            Assert.That(anatomy.HasArterialBleedingAt(RockhillHitZone.RightArm), Is.True);
+            Assert.That(anatomy.HasArterialBleedingAt(RockhillHitZone.RightLeg), Is.True);
+            Assert.That(anatomy.HasArterialBleedingAt(RockhillHitZone.LeftArm), Is.False);
+        });
+        await RunTicks(8);
+        await Client.WaitAssertion(() =>
+        {
+            var anatomy = CEntMan.GetComponent<RockhillVitalityComponent>(CPlayer);
+            var rupture = Loc.GetString("rockhill-self-artery-rupture");
+            var ordinary = Loc.GetString("rockhill-self-bleeding");
+            Assert.That(anatomy.LocalArterialBleeding, Is.Empty, "No raw artery ledger is sent to clients.");
+            foreach (var zone in new[] { RockhillHitZone.RightArm, RockhillHitZone.RightLeg })
+            {
+                var report = RockhillRail.BuildSelfInjuryReport(anatomy, zone);
+                Assert.That(report.ToString(), Does.Contain(rupture).And.Contain(ordinary));
+                Assert.That(report.ToMarkup(), Does.Contain($"[bold]{rupture}[/bold]"));
+            }
+            var ordinaryReport = RockhillRail.BuildSelfInjuryReport(anatomy, RockhillHitZone.LeftArm).ToString();
+            Assert.That(ordinaryReport, Does.Contain(ordinary).And.Not.Contain(rupture));
+            var full = RockhillRail.BuildSelfInjuryReport(anatomy).ToString();
+            Assert.That(full.Split(rupture).Length, Is.EqualTo(3));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var bloodstream = Server.System<BloodstreamSystem>();
+            Assert.That(bloodstream.TryModifyBleedAmount(SPlayer, 0f, arterialChange: -40f), Is.True);
+        });
+        await RunTicks(8);
+        await Client.WaitAssertion(() =>
+        {
+            var anatomy = CEntMan.GetComponent<RockhillVitalityComponent>(CPlayer);
+            Assert.That(anatomy.ArterialBleedingZones, Is.Zero);
         });
     }
 

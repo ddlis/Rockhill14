@@ -41,6 +41,7 @@ public sealed partial class DamageOverlaySystem : SharedDamageOverlaySystem
     private TimeSpan? _deathStarted;
     private EntityUid? _deathAudio;
     internal bool RockhillGameOverIsShowing => _gameOver.Parent != null;
+    internal bool RockhillGameOverUsesReducedFade => _gameOver.ReduceFade;
     private readonly RockhillImpactPresentation _impact = new();
     internal RockhillImpactPresentation RockhillImpact => _impact;
 
@@ -62,6 +63,7 @@ public sealed partial class DamageOverlaySystem : SharedDamageOverlaySystem
         if (_player.LocalEntity != entity)
             return;
 
+        ResetSurrenderControl();
         _overlay.ResetForOwner();
         ResetGameOver();
         _lastGameOverOwner = null;
@@ -72,6 +74,7 @@ public sealed partial class DamageOverlaySystem : SharedDamageOverlaySystem
     [SubscribeLocalEvent]
     private void OnPlayerAttached(Entity<DamageOverlayComponent> ent, ref LocalPlayerAttachedEvent args)
     {
+        ResetSurrenderControl();
         _overlay.ResetForOwner();
         _overlayManager.AddOverlay(_overlay);
         if (!_overlayManager.HasOverlay<RockhillCriticalOverlay>())
@@ -81,6 +84,7 @@ public sealed partial class DamageOverlaySystem : SharedDamageOverlaySystem
     [SubscribeLocalEvent]
     private void OnPlayerDetached(LocalPlayerDetachedEvent args)
     {
+        ResetSurrenderControl();
         _overlay.ResetForOwner();
         ResetGameOver();
         _lastGameOverOwner = null;
@@ -120,12 +124,13 @@ public sealed partial class DamageOverlaySystem : SharedDamageOverlaySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+        UpdateSurrenderControl();
         if (_deathStarted is not { } start)
             return;
 
         _gameOver.Elapsed = (_timing.RealTime - start).TotalSeconds;
-        _gameOver.ReduceAnimation = _config.GetCVar(CCVars.ReducedMotion) || _config.GetCVar(CCVars.DisableFlashEffect);
-        if (_gameOver.Elapsed >= RockhillGameOverScreen.EndAt(_gameOver.ReduceAnimation))
+        _gameOver.ReduceFade = _config.GetCVar(CCVars.ReducedMotion) || _config.GetCVar(CCVars.DisableFlashEffect);
+        if (_gameOver.Elapsed >= RockhillGameOverScreen.EndAt(_gameOver.ReduceFade))
         {
             ResetGameOver();
             return;

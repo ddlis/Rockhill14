@@ -1,0 +1,29 @@
+# Values keep existing SS14 reagent units. Rockhill applies native normalized decay on its mob tick.
+- type: satiation
+  id: RockhillHumanHunger
+  baseChangeRate: 0
+  maximumValue: 200
+  thresholds:
+    Overfed: 200
+    Okay: 100
+    Peckish: 70
+    Starving: 20
+    Dead: 0
+  startingValueMinimum: 100
+  startingValueMaximum: 180
+  alertCategory: Hunger
+
+- type: satiation
+  id: RockhillHumanThirst
+  baseChangeRate: 0
+  maximumValue: 600
+  thresholds:
+    Overhydrated: 600
+    Okay: 360
+    Thirsty: 210
+    Parched: 60
+    Dead: 0
+  # Rockhill characters start hydrated; don't force a thirst penalty at spawn.
+  startingValueMinimum: 360
+  startingValueMaximum: 450
+  alertCategory: Thirst

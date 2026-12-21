@@ -48,6 +48,63 @@ public sealed class RockhillPainTest : InteractionTest
     }
 
     [Test]
+    public async Task LocalizedDamageReplicatesIndependentBruteAndBurnExamTiers()
+    {
+        const RockhillHitZone zone = RockhillHitZone.LeftLeg;
+        byte pain = 0;
+        foreach (var (amount, tier) in new[]
+        {
+            (10f, RockhillWoundSeverity.Minor),
+            (20f, RockhillWoundSeverity.Moderate),
+            (25f, RockhillWoundSeverity.Severe),
+        })
+        {
+            await Server.WaitAssertion(() =>
+            {
+                Apply(SPlayer, "Slash", amount, zone);
+                var anatomy = SEntMan.GetComponent<RockhillVitalityComponent>(SPlayer);
+                Assert.That(anatomy.GetExaminationInjury(zone), Is.EqualTo((tier, RockhillWoundSeverity.None)));
+                Assert.That(anatomy.PainPercent, Is.GreaterThan(pain));
+                pain = anatomy.PainPercent;
+            });
+            await RunTicks(3);
+            await Client.WaitAssertion(() =>
+            {
+                var anatomy = CEntMan.GetComponent<RockhillVitalityComponent>(CPlayer);
+                Assert.That(anatomy.GetExaminationInjury(zone), Is.EqualTo((tier, RockhillWoundSeverity.None)));
+                Assert.That(anatomy.GetExaminationInjury(RockhillHitZone.RightLeg), Is.EqualTo(default((RockhillWoundSeverity, RockhillWoundSeverity))));
+            });
+        }
+
+        foreach (var (amount, tier) in new[]
+        {
+            (10f, RockhillWoundSeverity.Minor),
+            (20f, RockhillWoundSeverity.Moderate),
+            (45f, RockhillWoundSeverity.Severe),
+        })
+        {
+            await Server.WaitPost(() => Apply(SPlayer, "Heat", amount, zone));
+            await RunTicks(3);
+            await Client.WaitAssertion(() =>
+                Assert.That(CEntMan.GetComponent<RockhillVitalityComponent>(CPlayer).GetExaminationInjury(zone),
+                    Is.EqualTo((RockhillWoundSeverity.Severe, tier))));
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            var anatomy = SEntMan.GetComponent<RockhillVitalityComponent>(SPlayer);
+            var totalPain = anatomy.PainPercent;
+            Apply(SPlayer, "Heat", -75f);
+            Apply(SPlayer, "Slash", -45f);
+            Assert.That(anatomy.PainPercent, Is.LessThan(totalPain));
+        });
+        await RunTicks(3);
+        await Client.WaitAssertion(() =>
+            Assert.That(CEntMan.GetComponent<RockhillVitalityComponent>(CPlayer).GetExaminationInjury(zone),
+                Is.EqualTo((RockhillWoundSeverity.Minor, RockhillWoundSeverity.None))));
+    }
+
+    [Test]
     public async Task PeriodicWoundPainStunsAtSourceThresholdThenLeavesConsciousVictimProne()
     {
         await AddAtmosphere();

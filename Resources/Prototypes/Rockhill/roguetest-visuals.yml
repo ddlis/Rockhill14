@@ -1,0 +1,522 @@
+# Only source-verified Redmoon tiles and visual props for the Roguetest map.
+
+- type: entity
+  abstract: true
+  id: RockhillRogueTestScenery
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Sprite
+    drawdepth: Objects
+
+- type: entity
+  abstract: true
+  id: RockhillRogueTestDenseScenery
+  parent: RockhillRogueTestScenery
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.36,-0.36,0.36,0.36"
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+
+- type: tile
+  id: RockhillRogueTestTileCarpet
+  name: tiles-rockhill-roguetest-carpet
+  sprite: /Textures/Rockhill/Roguetest/tiles/carpet.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileCobble
+  name: tiles-rockhill-roguetest-cobble
+  sprite: /Textures/Rockhill/Roguetest/tiles/cobble.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileCobble2
+  name: tiles-rockhill-roguetest-cobble2
+  sprite: /Textures/Rockhill/Roguetest/tiles/cobble2.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileCobble3
+  name: tiles-rockhill-roguetest-cobble3
+  sprite: /Textures/Rockhill/Roguetest/tiles/cobble3.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileDirt
+  name: tiles-rockhill-roguetest-dirt
+  sprite: /Textures/Rockhill/Roguetest/tiles/dirt.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileRoad
+  name: tiles-rockhill-roguetest-road
+  sprite: /Textures/Rockhill/Roguetest/tiles/road.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileBlocks
+  name: tiles-rockhill-roguetest-blocks
+  sprite: /Textures/Rockhill/Roguetest/tiles/blocks.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetLeft
+  name: tiles-rockhill-roguetest-lord-carpet-left
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-left.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetCenter
+  name: tiles-rockhill-roguetest-lord-carpet-center
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-center.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetRight
+  name: tiles-rockhill-roguetest-lord-carpet-right
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-right.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileDirtNorth
+  name: tiles-rockhill-roguetest-dirt
+  sprite: /Textures/Rockhill/Roguetest/tiles/dirtNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileRoadNorth
+  name: tiles-rockhill-roguetest-road
+  sprite: /Textures/Rockhill/Roguetest/tiles/roadNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileBlocksNorth
+  name: tiles-rockhill-roguetest-blocks
+  sprite: /Textures/Rockhill/Roguetest/tiles/blocksNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetLeftNorth
+  name: tiles-rockhill-roguetest-lord-carpet-left
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-leftNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetCenterNorth
+  name: tiles-rockhill-roguetest-lord-carpet-center
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-centerNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetRightNorth
+  name: tiles-rockhill-roguetest-lord-carpet-right
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-rightNorth.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileDirtEast
+  name: tiles-rockhill-roguetest-dirt
+  sprite: /Textures/Rockhill/Roguetest/tiles/dirtEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileRoadEast
+  name: tiles-rockhill-roguetest-road
+  sprite: /Textures/Rockhill/Roguetest/tiles/roadEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileBlocksEast
+  name: tiles-rockhill-roguetest-blocks
+  sprite: /Textures/Rockhill/Roguetest/tiles/blocksEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetLeftEast
+  name: tiles-rockhill-roguetest-lord-carpet-left
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-leftEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetCenterEast
+  name: tiles-rockhill-roguetest-lord-carpet-center
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-centerEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetRightEast
+  name: tiles-rockhill-roguetest-lord-carpet-right
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-rightEast.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileDirtWest
+  name: tiles-rockhill-roguetest-dirt
+  sprite: /Textures/Rockhill/Roguetest/tiles/dirtWest.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileRoadWest
+  name: tiles-rockhill-roguetest-road
+  sprite: /Textures/Rockhill/Roguetest/tiles/roadWest.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileBlocksWest
+  name: tiles-rockhill-roguetest-blocks
+  sprite: /Textures/Rockhill/Roguetest/tiles/blocksWest.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetLeftWest
+  name: tiles-rockhill-roguetest-lord-carpet-left
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-leftWest.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetCenterWest
+  name: tiles-rockhill-roguetest-lord-carpet-center
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-centerWest.png
+  baseTurf: Plating
+
+- type: tile
+  id: RockhillRogueTestTileLordCarpetRightWest
+  name: tiles-rockhill-roguetest-lord-carpet-right
+  sprite: /Textures/Rockhill/Roguetest/tiles/lord-carpet-rightWest.png
+  baseTurf: Plating
+
+- type: entity
+  id: RockhillRogueTestWallStone
+  parent: BaseWall
+  name: Redmoon stone wall
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/wall-stone.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Roguetest/wall-stone.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestWallMossStone
+  parent: BaseWall
+  name: Redmoon mossy stone wall
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/wall-moss-stone.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Roguetest/wall-moss-stone.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestWallBedrock
+  parent: BaseWall
+  name: Redmoon bedrock
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/wall-bedrock.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Roguetest/wall-bedrock.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestWallBlank
+  parent: BaseWall
+  name: Redmoon map boundary
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/wall-blank.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Roguetest/wall-blank.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropTableWood
+  parent: RockhillRogueTestDenseScenery
+  name: wooden table
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/tablewood.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropTableWood2
+  parent: RockhillRogueTestDenseScenery
+  name: wooden table
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/tablewood2.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropChest
+  parent: RockhillRogueTestDenseScenery
+  name: wooden chest
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/chest.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropBrazier
+  parent: RockhillRogueTestDenseScenery
+  name: stone brazier
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/brazier.rsi
+    state: icon
+  - type: PointLight
+    enabled: true
+    radius: 5
+    energy: 2.25
+    color: "#F9AD80"
+    castShadows: true
+
+- type: entity
+  id: RockhillRogueTestPropAnvil
+  parent: RockhillRogueTestDenseScenery
+  name: anvil
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/anvil.rsi
+    state: icon
+    offset: "0.03125,0"
+
+- type: entity
+  id: RockhillRogueTestPropForge
+  parent: RockhillRogueTestDenseScenery
+  name: forge
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/forge.rsi
+    state: icon
+    offset: "0.03125,0"
+  - type: PointLight
+    enabled: true
+    radius: 5
+    energy: 2.0
+    color: "#F9AD80"
+    castShadows: true
+
+- type: entity
+  id: RockhillRogueTestPropSmelter
+  parent: RockhillRogueTestDenseScenery
+  name: cave smelter
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/smelter.rsi
+    state: icon
+    offset: "0.03125,0"
+  - type: PointLight
+    enabled: true
+    radius: 5
+    energy: 2.0
+    color: "#F9AD80"
+    castShadows: true
+
+- type: entity
+  id: RockhillRogueTestPropGreatSmelter
+  parent: RockhillRogueTestDenseScenery
+  name: great smelter
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/great-smelter.rsi
+    state: icon
+    offset: "0.03125,0"
+  - type: PointLight
+    enabled: true
+    radius: 5
+    energy: 2.0
+    color: "#F9AD80"
+    castShadows: true
+
+- type: entity
+  id: RockhillRogueTestPropWaterBarrel
+  parent: RockhillRogueTestDenseScenery
+  name: water barrel
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/water-barrel.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropBeerBarrel
+  parent: RockhillRogueTestDenseScenery
+  name: beer barrel
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/beer-barrel.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropTrainingDummy
+  parent: RockhillRogueTestDenseScenery
+  name: training dummy
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/training-dummy.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropClock
+  parent: RockhillRogueTestScenery
+  name: clock
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/clock.rsi
+    state: icon
+    offset: "0,0.5"
+
+- type: entity
+  id: RockhillRogueTestPropGrindwheel
+  parent: RockhillRogueTestDenseScenery
+  name: grindwheel
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/grindwheel.rsi
+    state: icon
+    offset: "0.03125,0"
+
+- type: entity
+  id: RockhillRogueTestPropStatue1
+  parent: RockhillRogueTestDenseScenery
+  name: statue
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/statue-1.rsi
+    state: icon
+    offset: "0.0625,0.5625"
+
+- type: entity
+  id: RockhillRogueTestPropStatue2
+  parent: RockhillRogueTestDenseScenery
+  name: statue
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/statue-2.rsi
+    state: icon
+    offset: "0.0625,0.5625"
+
+- type: entity
+  id: RockhillRogueTestPropStatue4
+  parent: RockhillRogueTestDenseScenery
+  name: statue
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/statue-4.rsi
+    state: icon
+    offset: "0.0625,0.5625"
+
+- type: entity
+  id: RockhillRogueTestPropStatue5
+  parent: RockhillRogueTestDenseScenery
+  name: statue
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/statue-5.rsi
+    state: icon
+    offset: "0.0625,0.5625"
+
+- type: entity
+  id: RockhillRogueTestPropTree
+  parent: RockhillRogueTestDenseScenery
+  name: tree
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/tree.rsi
+    state: icon
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestPropWiseTree
+  parent: RockhillRogueTestDenseScenery
+  name: wise tree
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/wise-tree.rsi
+    state: icon
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestPropGuillotine
+  parent: RockhillRogueTestDenseScenery
+  name: guillotine
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/guillotine.rsi
+    state: icon
+    offset: "0,0.5"
+
+- type: entity
+  id: RockhillRogueTestPropAtm
+  parent: RockhillRogueTestScenery
+  name: bank terminal
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/atm.rsi
+    state: icon
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestPropMail
+  parent: RockhillRogueTestScenery
+  name: mail chute
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/mail.rsi
+    state: icon
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestPropScomm
+  parent: RockhillRogueTestScenery
+  name: communication fixture
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/scomm.rsi
+    state: icon
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestPropSteward
+  parent: RockhillRogueTestDenseScenery
+  name: steward fixture
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/steward.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropVendor
+  parent: RockhillRogueTestDenseScenery
+  name: merchant fixture
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/vendor.rsi
+    state: icon
+
+- type: entity
+  id: RockhillRogueTestPropThrone
+  parent: RockhillRogueTestScenery
+  name: throne
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/throne.rsi
+    state: icon
+    offset: "0,1"

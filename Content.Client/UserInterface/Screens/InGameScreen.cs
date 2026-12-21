@@ -21,12 +21,27 @@ public abstract class InGameScreen : UIScreen
     public abstract void SetChatSize(Vector2 size);
 
     protected static void InstallRockhillDock(LayoutContainer host, LayoutContainer world, MainViewport viewport,
-        AlertsUI alerts, ActionButtonContainer actions)
+        AlertsUI alerts, ActionButtonContainer actions, BoxContainer topLeft)
     {
         var rail = new RockhillRail();
         rail.DockTo(host, world, viewport.Viewport);
         var panel = rail.FindControl<ScrollContainer>("RailPanel");
         alerts.RockhillRailPanel = panel;
+        var survival = new BoxContainer
+        {
+            Name = "RockhillSurvivalStatuses",
+            HorizontalAlignment = HAlignment.Left,
+            Margin = new Thickness(-4, -4, 0, 4),
+        };
+        topLeft.AddChild(survival);
+        survival.SetPositionInParent(0);
+        var conditions = new BoxContainer { Name = "RockhillConditionStatuses" };
+        world.AddChild(conditions);
+        LayoutContainer.SetAnchorAndMarginPreset(conditions, LayoutContainer.LayoutPreset.BottomRight, margin: 10);
+        LayoutContainer.SetGrowHorizontal(conditions, LayoutContainer.GrowDirection.Begin);
+        LayoutContainer.SetGrowVertical(conditions, LayoutContainer.GrowDirection.Begin);
+        alerts.RockhillSurvival = survival;
+        alerts.RockhillConditions = conditions;
         actions.RockhillRailPanel = panel;
     }
 }

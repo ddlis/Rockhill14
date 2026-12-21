@@ -1,0 +1,59 @@
+- type: entity
+  id: RockhillIronMace
+  parent: BaseItem
+  name: iron mace
+  description: A plain iron mace. A second hand gives its blows more weight.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Weapons/iron_mace.rsi
+    state: icon
+  - type: Item
+    sprite: Rockhill/Weapons/iron_mace.rsi
+    size: Large
+  - type: Wieldable
+    wieldedInhandPrefix: null
+    wieldSound: null
+    useDelayOnWield: false
+  - type: RockhillWeaponReach
+    length: Normal
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: RockhillWeaponCondition
+    maxIntegrity: 200
+    nativeMinimumStrength: 7
+    nativeDefense: 2
+    nativeBalance: -1
+  - type: MeleeWeapon
+    altDisarm: false
+    bluntStaminaDamageFactor: 0
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 20
+    soundHit:
+      collection: RockhillIronMaceHit
+    soundSwing:
+      collection: RockhillIronMaceSwing
+  - type: RockhillItemModes
+    oneHand: [Strike]
+    twoHand: [Strike, Smash]
+    sectorSmash: true
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 10
+
+- type: soundCollection
+  id: RockhillIronMaceHit
+  files:
+  - /Audio/Rockhill/iron-mace-hit-1.ogg
+  - /Audio/Rockhill/iron-mace-hit-2.ogg
+  - /Audio/Rockhill/iron-mace-hit-3.ogg
+
+- type: soundCollection
+  id: RockhillIronMaceSwing
+  files:
+  - /Audio/Rockhill/iron-mace-swing-1.ogg
+  - /Audio/Rockhill/iron-mace-swing-2.ogg
+  - /Audio/Rockhill/iron-mace-swing-3.ogg

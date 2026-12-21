@@ -6,6 +6,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using System.Numerics;
+using Content.Client.Rockhill;
 using Robust.Client.Utility;
 
 namespace Content.Client.StatusIcon;
@@ -45,9 +46,13 @@ public sealed partial class StatusIconOverlay : Overlay
         var scaleMatrix = Matrix3Helpers.CreateScale(new Vector2(1, 1));
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
 
+        var vision = _entity.System<RockhillVisionOverlaySystem>();
         var query = _entity.AllEntityQueryEnumerator<StatusIconComponent, SpriteComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var comp, out var sprite, out var xform, out var meta))
         {
+            if (vision.IsActorHiddenInWorld(uid, args.Viewport))
+                continue;
+
             if (xform.MapID != args.MapId || !sprite.Visible)
                 continue;
 

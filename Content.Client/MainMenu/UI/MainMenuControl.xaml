@@ -1,61 +1,30 @@
 <Control xmlns="https://spacestation14.io"
-
-         xmlns:clog="clr-namespace:Content.Client.Changelog"
-         xmlns:system="clr-namespace:System;assembly=System.Runtime">
-    <PanelContainer Name="Backdrop" MouseFilter="Ignore"><TextureRect Name="StartupArt" Margin="20" Stretch="KeepAspectCentered" MouseFilter="Ignore"/></PanelContainer>
-    <BoxContainer Name="VBox"
-                  Orientation="Vertical"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  HorizontalExpand="True"
-                  VerticalExpand="True"
-                  SeparationOverride="24">
-        <Label Name="TitleLabel" Text="Rockhill 14" Align="Center" />
-        <PanelContainer StyleClasses="BackgroundPanel">
-            <BoxContainer Orientation="Vertical"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          HorizontalExpand="True"
-                          VerticalExpand="True"
-                          StyleIdentifier="mainMenuVBox"
-                          MinWidth="320"
-                          Margin="0 4 0 12">
-                <GridContainer Columns="2" Margin="0 4">
-                    <Label Text="{Loc 'main-menu-username-label'}" />
-                    <LineEdit Name="UsernameBox"
-                              Access="Public"
-                              PlaceHolder="{Loc 'main-menu-username-text'}"
-                              HorizontalExpand="True" />
-                    <Label Text="{Loc 'main-menu-address-label'}" />
-                    <LineEdit Name="AddressBox"
-                              Access="Public"
-                              Text="localhost"
-                              PlaceHolder="server address:port"
-                              HorizontalExpand="True" />
+         xmlns:clog="clr-namespace:Content.Client.Changelog">
+    <PanelContainer Name="Backdrop" MouseFilter="Ignore">
+        <TextureRect Name="StartupArt" Margin="20" Stretch="KeepAspectCentered" MouseFilter="Ignore"/>
+    </PanelContainer>
+    <BoxContainer Name="VBox" Orientation="Vertical"
+                  HorizontalAlignment="Center" VerticalAlignment="Center">
+        <PanelContainer Name="EntryPanel" StyleClasses="RockhillEntryPanel">
+            <BoxContainer Orientation="Vertical" MinWidth="296" SeparationOverride="6">
+                <Label Name="TitleLabel" Text="Rockhill 14" Align="Center" />
+                <PanelContainer StyleClasses="RockhillEntryRule" MinHeight="1" Margin="16 0 16 6" MouseFilter="Ignore" />
+                <GridContainer Columns="2" HorizontalExpand="True">
+                    <Label Text="{Loc 'main-menu-username-label'}" StyleClasses="RockhillEntryCaption" Margin="0 0 8 2" />
+                    <LineEdit Name="UsernameBox" Access="Public" StyleIdentifier="rockhillEntryField"
+                              PlaceHolder="{Loc 'main-menu-username-text'}" HorizontalExpand="True" />
+                    <Label Text="{Loc 'main-menu-address-label'}" StyleClasses="RockhillEntryCaption" Margin="0 0 8 0" />
+                    <LineEdit Name="AddressBox" Access="Public" StyleIdentifier="rockhillEntryField"
+                              Text="localhost" PlaceHolder="server address:port" HorizontalExpand="True" />
                 </GridContainer>
-                <Button Name="DirectConnectButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-direct-connect-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenLeft"
-                        StyleIdentifier="mainMenu" />
-                <clog:ChangelogButton
-                    Name="ChangelogButton"
-                    StyleIdentifier="mainMenu"
-                    StyleClasses="OpenBoth"
-                    Access="Public" />
-                <Button Name="OptionsButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-options-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenBoth"
-                        StyleIdentifier="mainMenu" />
-                <Button Name="QuitButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-quit-button'}"
-                        TextAlign="Center"
-                        StyleIdentifier="mainMenu"
-                        StyleClasses="negative OpenRight" />
+                <Button Name="DirectConnectButton" Access="Public" StyleIdentifier="mainMenu"
+                        StyleClasses="RockhillEntryPrimary" Text="{Loc 'main-menu-direct-connect-button'}"
+                        TextAlign="Center" Margin="0 4 0 2" MinHeight="32" />
+                <clog:ChangelogButton Name="ChangelogButton" Access="Public" StyleIdentifier="mainMenu" TextAlign="Center" />
+                <Button Name="OptionsButton" Access="Public" StyleIdentifier="mainMenu"
+                        Text="{Loc 'main-menu-options-button'}" TextAlign="Center" />
+                <Button Name="QuitButton" Access="Public" StyleIdentifier="mainMenu"
+                        Text="{Loc 'main-menu-quit-button'}" TextAlign="Center" />
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

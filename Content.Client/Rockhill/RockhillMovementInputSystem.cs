@@ -167,15 +167,48 @@ public sealed partial class RockhillMovementInputSystem : EntitySystem
             Cancel();
     }
 
+    public void SelectDodge(bool enabled)
+    {
+        if (_player.LocalEntity is {} actor && HasComp<RockhillCharacterStatsComponent>(actor))
+            RaiseNetworkEvent(new RockhillSelectDodgeEvent(GetNetEntity(actor), enabled));
+    }
+
+    public void SelectStrongIntent(bool enabled)
+    {
+        if (_player.LocalEntity is {} actor && HasComp<RockhillCharacterStatsComponent>(actor))
+            RaiseNetworkEvent(new RockhillSelectStrongIntentEvent(GetNetEntity(actor), enabled));
+    }
+
     public void SelectHitZone(RockhillHitZone zone)
     {
         if (_player.LocalEntity is {} actor && HasComp<RockhillVitalityComponent>(actor))
             RaiseNetworkEvent(new RockhillSelectHitZoneEvent(zone));
     }
 
+    private const string SprintAction = "ActionRockhillSprint";
+    private const string SneakAction = "ActionRockhillSneak";
+
+    public void ToggleMovementMode(bool sprint) => Trigger(sprint);
+
+    public (bool Sprint, bool Sneak) GetMovementToggles()
+    {
+        var run = false;
+        var sneak = false;
+        foreach (var action in _actions.GetClientActions())
+        {
+            switch (MetaData(action.Owner).EntityPrototype?.ID)
+            {
+                case SprintAction: run = action.Comp.Toggled; break;
+                case SneakAction: sneak = action.Comp.Toggled; break;
+            }
+        }
+
+        return (run, sneak);
+    }
+
     private void Trigger(bool sprint)
     {
-        var id = sprint ? "ActionRockhillSprint" : "ActionRockhillSneak";
+        var id = sprint ? SprintAction : SneakAction;
         foreach (var action in _actions.GetClientActions())
         {
             if (MetaData(action.Owner).EntityPrototype?.ID != id)

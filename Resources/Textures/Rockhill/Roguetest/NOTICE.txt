@@ -1,0 +1,34 @@
+Roguetest visual palette
+=======================
+Exact selected DMI frames from BlueMoon-Labs/Redmoon-Keep at commit
+cc1361073dafc5056d691c789d35d108d947865f, for the source map:
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/_maps/map_files/roguetest/roguetest.dmm
+
+See source-palette.tsv for each prototype, upstream atlas and state.
+The PNG exports preserve original RGBA pixels, DMI frame size and, for the
+animated scenery, authored timing, with BYOND deciseconds converted to RSI seconds.
+Multi-direction terrain frames are available as explicit variants. Geometry and
+visual positioning are adapted to Rockhill/Robust; scenery blocking uses ordinary
+Rockhill collision and decorative objects do not implement the source machines.
+Turf autotiling/neighbor overlays, dynamic lord-colour overlays, lighting/game
+rules, and invisible trigger or landmark sprites are not included in this palette.
+
+Credits: upstream Rogue/Blackstone, SS13 and Redmoon contributors; individual
+artists are not identified by the upstream atlas files. License follows the pinned
+source terms for each file: inherited icons are CC BY-SA 3.0 unless indicated;
+Redmoon-original assets are AGPL-3.0 unless indicated. The explicitly proprietary
+Infrared Baron atlas and any separately restricted art were not imported.
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license
+https://creativecommons.org/licenses/by-sa/3.0/
+https://www.gnu.org/licenses/agpl-3.0.html
+
+Maploaded fire art: rogue lighting Initialize calls seton(TRUE), then update_icon
+selects base_state1. Brazier/forge/furnaces retain source tint #f9ad80; BYOND
+range 8 and power 1 are adapted to Robust's falloff as radius 5 and energy
+2–2.25 with shadows. No heat, fire spread, time limits or interactions were
+ported. Neither map ambient nor the stock torch/candle was altered.
+
+Bedrock: Redmoon uses roguewall.dmi:rockyashbed only as its mapping icon. Mineral
+Initialize selects runtime atlas cwall.dmi. We compose the four original
+fully-adjacent runtime quadrants (1-f through 4-f) into the unmarked material
+frame for Rockhill; no adjacency-dependent edge blending is added.

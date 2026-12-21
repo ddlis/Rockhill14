@@ -148,6 +148,13 @@ public sealed partial class DamageOverlay : Overlay
                 heavyImpact *= 0.42f;
 
             targetShade = MathF.Max(targetShade, heavyImpact);
+            if (State == MobState.Alive && _entityManager.TryGetComponent<RockhillCharacterStatsComponent>(
+                    _playerManager.LocalEntity, out var stats))
+            {
+                var left = (float) (stats.ExhaustionPulseUntil - _timing.CurTime).TotalSeconds;
+                var reduced = _config.GetCVar(CCVars.DisableFlashEffect) || _config.GetCVar(CCVars.ReducedMotion);
+                targetShade = MathF.Max(targetShade, Math.Clamp(left, 0f, 1f) * (reduced ? 0.18f : 0.65f));
+            }
         }
         // Blood volume and head trauma are distinct from the physiological oxygen channel.
         var rockhillRim = MathF.Max(concussion, loss.Rim);

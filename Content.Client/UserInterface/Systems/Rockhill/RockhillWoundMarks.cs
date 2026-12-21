@@ -33,13 +33,34 @@ public sealed class RockhillWoundMarks : Control
     private bool _showUnlocalized;
     private bool _useFemale;
     private double _elapsed;
+    private float _examRemaining;
+    private ushort _examRegions;
+
+    internal void BeginSelfExam(RockhillVitalityComponent anatomy)
+    {
+        _examRegions = 0;
+        foreach (var zone in Enum.GetValues<RockhillHitZone>())
+        {
+            if (anatomy.GetWoundOpacity(zone) == 0 && !anatomy.HasFracture(zone) &&
+                !anatomy.HasDislocation(zone) && !anatomy.IsBleedingAt(zone) &&
+                anatomy.GetWoundVisual(zone).Severity == RockhillWoundSeverity.None)
+                continue;
+            // The six original silhouettes group the precise face sites on the head.
+            var region = zone == RockhillHitZone.Stomach ? RockhillHitZone.Chest :
+                zone >= RockhillHitZone.Neck ? RockhillHitZone.Head : zone;
+            _examRegions |= (ushort) (1 << (int) region);
+        }
+        _examRemaining = _examRegions != 0 ? 1.2f : 0f;
+    }
+
+    internal int ExamOpacityAt(RockhillHitZone zone) =>
+        (_examRegions & (1 << (int) zone)) != 0 ? (int) (255 * Math.Clamp(_examRemaining / 0.45f, 0f, 1f)) : 0;
 
     public RockhillWoundMarks()
     {
         Name = "BodyWounds";
         MouseFilter = MouseFilterMode.Ignore;
         RectClipContent = true;
-        Visible = false;
 
         var resources = IoCManager.Resolve<IResourceCache>();
         _male = Load(resources, 'm');
@@ -80,16 +101,13 @@ public sealed class RockhillWoundMarks : Control
 
         _bleedingZones = currentBleeding;
         _showUnlocalized = unlocalized;
-        var any = currentBleeding != 0 || unlocalized;
         for (var i = 0; i < _wounds.Length; i++)
         {
             var zone = (RockhillHitZone) i;
             _wounds[i] = vitality?.GetWoundVisual(zone) ?? default;
             _opacity[i] = vitality?.GetWoundOpacity(zone) ?? 0;
-            any |= _opacity[i] != 0;
         }
 
-        Visible = any;
     }
 
     internal RockhillWoundVisual WoundAt(RockhillHitZone zone) =>
@@ -106,6 +124,7 @@ public sealed class RockhillWoundMarks : Control
 
     internal bool DisplaysBleedingAt(RockhillHitZone zone) => zone switch
     {
+        RockhillHitZone.Chest => HasBleed(RockhillHitZone.Chest) || HasBleed(RockhillHitZone.Stomach),
         RockhillHitZone.Head => HasBleed(RockhillHitZone.Head) || HasBleed(RockhillHitZone.Neck) ||
             HasBleed(RockhillHitZone.LeftEye) || HasBleed(RockhillHitZone.RightEye),
         RockhillHitZone.Neck => false,
@@ -130,6 +149,7 @@ public sealed class RockhillWoundMarks : Control
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        _examRemaining = Math.Max(0f, _examRemaining - args.DeltaSeconds);
         // 0.8 s and 0.9 s loops both divide 7.2 s.
         _elapsed = (_elapsed + args.DeltaSeconds) % 7.2d;
     }
@@ -140,7 +160,7 @@ public sealed class RockhillWoundMarks : Control
         for (var i = 0; i < Regions.Length; i++)
         {
             var zone = Regions[i].Zone;
-            var alpha = DisplayOpacityAt(zone);
+            var alpha = Math.Max(DisplayOpacityAt(zone), ExamOpacityAt(zone));
             if (alpha > 0 && art[i].Wound is { } wound)
                 handle.DrawTextureRect(wound, PixelSizeBox, new Color(1f, 1f, 1f, alpha / 255f));
 

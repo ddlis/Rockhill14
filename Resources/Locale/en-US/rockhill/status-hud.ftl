@@ -1,0 +1,12 @@
+rockhill-status-bleed1 = Bleeding
+rockhill-status-bleed2 = Bleeding steadily
+rockhill-status-bleed3 = Heavy bleeding
+rockhill-status-hunger1 = Peckish
+rockhill-status-hunger2 = Hungry
+rockhill-status-hunger3 = Starving
+rockhill-status-thirst1 = Slightly thirsty
+rockhill-status-thirst2 = Thirsty
+rockhill-status-thirst3 = Parched
+rockhill-status-knockdown = Knocked down
+rockhill-status-stun = Stunned
+rockhill-status-immob = Immobilized

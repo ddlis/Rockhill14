@@ -8,6 +8,7 @@ using Content.Shared.Emag.Systems;
 using Content.Shared.Metabolism;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
+using Content.Shared.Rockhill;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -141,7 +142,8 @@ public sealed partial class BedSystem : EntitySystem
 
             foreach (var healedEntity in strapComponent.BuckledEntities)
             {
-                if (_mobStateSystem.IsDead(healedEntity))
+                if (_mobStateSystem.IsDead(healedEntity) ||
+                    TryComp<RockhillCharacterStatsComponent>(healedEntity, out var stats) && stats.NoWater)
                     continue;
 
                 var damage = bedComponent.Damage;

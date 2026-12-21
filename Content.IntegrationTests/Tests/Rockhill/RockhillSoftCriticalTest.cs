@@ -21,6 +21,9 @@ using Content.Shared.Rockhill;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffectNew;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -71,8 +74,6 @@ public sealed class RockhillSoftCriticalTest : InteractionTest
             Assert.That(view.Opacity, Is.LessThan(1f));
             Assert.That(view.Hint, Is.EqualTo("rockhill-critical-crawl-and-whisper"));
             Assert.That(Client.ResolveDependency<IOverlayManager>().HasOverlay<RockhillCriticalOverlay>(), Is.True);
-            Assert.That(RockhillCriticalOverlay.Frames(TimeSpan.FromSeconds(0.7), reduced: true), Is.EqualTo((0, 0)));
-            Assert.That(RockhillCriticalOverlay.Frames(TimeSpan.FromSeconds(0.7), reduced: false), Is.EqualTo((3, 2)));
         });
 
         await Server.WaitAssertion(() =>
@@ -286,6 +287,7 @@ public sealed class RockhillSoftCriticalTest : InteractionTest
             var overlays = Client.System<DamageOverlaySystem>();
             overlays.FrameUpdate(0f);
             Assert.That(overlays.RockhillGameOverIsShowing, Is.True);
+            Assert.That(overlays.RockhillGameOverUsesReducedFade, Is.True);
         });
         await RunTicks(16);
         await Client.WaitAssertion(() => Assert.That(DeathSounds(CEntMan), Is.EqualTo(new[] { cue })));
@@ -318,6 +320,123 @@ public sealed class RockhillSoftCriticalTest : InteractionTest
     }
 
     [Test]
+    public void DyingAndStandaloneUnconsciousHideOnlyTheUnconsciousSubtitle()
+    {
+        var anatomy = new RockhillVitalityComponent();
+        var unconscious = RockhillCriticalOverlay.Describe(MobState.Critical, anatomy);
+        Assert.That(unconscious.Dying, Is.False);
+        Assert.That(RockhillCriticalOverlay.ShouldShowHint(unconscious.Hint), Is.False);
+
+        anatomy.Health = FixedPoint2.Zero;
+        var dying = RockhillCriticalOverlay.Describe(MobState.Critical, anatomy);
+        Assert.That(dying.Dying, Is.True);
+        Assert.That(RockhillCriticalOverlay.ShouldShowHint(dying.Hint), Is.False);
+
+        Assert.That(RockhillCriticalOverlay.ShouldShowHint("rockhill-critical-crawl-and-whisper"), Is.True);
+        Assert.That(RockhillCriticalOverlay.ShouldShowHint("rockhill-critical-whisper-only"), Is.True);
+    }
+
+    [Test]
+    public void SurrenderDialogCentersInGameplayNotInTheHudAndClampsOnResize()
+    {
+        var screen = new Vector2(1080, 720);
+        var pixelOrigin = new Vector2(16, 24);
+        var panel = new Vector2(240, 120);
+        var viewport = new UIBox2i(16, 24, 1216, 824);
+        var position = DamageOverlaySystem.SurrenderDialogPosition(screen, pixelOrigin, 1.25f, viewport, panel);
+        Assert.That(position.X + panel.X / 2f, Is.EqualTo(480f));
+        Assert.That(position.Y, Is.GreaterThan(320f));
+
+        var clamped = DamageOverlaySystem.SurrenderDialogPosition(new Vector2(250, 160),
+            pixelOrigin, 1.25f, viewport, panel);
+        Assert.That(clamped, Is.EqualTo(new Vector2(10, 40)));
+    }
+
+    [Test]
+    public async Task SurrenderDialogDoesNothingUntilConfirmed()
+    {
+        await Server.WaitAssertion(() => Apply(SPlayer, "Poison", 100));
+        await RunTicks(8);
+
+        await Client.WaitAssertion(() => OpenAndClickSurrender("RockhillSurrenderStay"));
+        await RunTicks(8);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<MobStateComponent>(SPlayer).CurrentState, Is.EqualTo(MobState.Critical)));
+
+        await Client.WaitAssertion(() => OpenAndClickSurrender("RockhillSurrenderConfirm"));
+        await RunTicks(8);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<MobStateComponent>(SPlayer).CurrentState, Is.EqualTo(MobState.Dead)));
+    }
+
+    private void OpenAndClickSurrender(string name)
+    {
+        var overlays = Client.System<DamageOverlaySystem>();
+        typeof(DamageOverlaySystem).GetMethod("OpenSurrenderDialog", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.Invoke(overlays, null);
+        var ui = Client.ResolveDependency<Robust.Client.UserInterface.IUserInterfaceManager>();
+        var modal = ui.RootControl.ModalRoot.Children.Single(c => c.Name == "RockhillSurrenderDialog");
+        Assert.That(modal.DesiredSize.X, Is.GreaterThan(0f), "The opened popup must be measured before positioning.");
+        var origin = Robust.Client.UserInterface.Controls.PopupContainer.GetPopupOrigin(modal);
+        Assert.That(origin.X, Is.EqualTo(Math.Max(0f, ui.RootControl.ModalRoot.Size.X - modal.DesiredSize.X) / 2f));
+        var button = modal.Children.Single().Children.Single().Children.Last().Children
+            .OfType<Robust.Client.UserInterface.Controls.Button>().Single(c => c.Name == name);
+        button.Measure(new Vector2(120, 40));
+        button.Arrange(UIBox2.FromDimensions(button.Position, new Vector2(120, 40)));
+        var pos = new Robust.Shared.Map.ScreenCoordinates(button.GlobalPixelPosition + Vector2.One, button.ScreenCoordinates.Window);
+        foreach (var (method, state) in new[]
+                 {
+                     ("KeyBindDown", Robust.Shared.Input.BoundKeyState.Down),
+                     ("KeyBindUp", Robust.Shared.Input.BoundKeyState.Up),
+                 })
+        {
+            var input = new Robust.Client.UserInterface.GUIBoundKeyEventArgs(Robust.Shared.Input.EngineKeyFunctions.UIClick,
+                state, pos, true, Vector2.One, Vector2.One);
+            typeof(Robust.Client.UserInterface.Controls.BaseButton).GetMethod(method, System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance)!.Invoke(button, new object[] { input });
+        }
+
+        Assert.That(modal.Parent, Is.Null);
+    }
+
+    [Test]
+    public async Task SurrenderRejectsNotDyingWrongOwnerAndStaleEpisode()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var owner = SEntMan.GetComponent<Robust.Shared.Player.ActorComponent>(SPlayer).PlayerSession;
+            var system = Server.System<Content.Server.Rockhill.RockhillSurrenderSystem>();
+            var anatomy = SEntMan.GetComponent<RockhillVitalityComponent>(SPlayer);
+
+            Assert.That(system.TrySurrender(owner, SPlayer, anatomy.SurrenderEpisode), Is.False);
+            Apply(SPlayer, "Asphyxiation", 76);
+            Assert.That(SEntMan.GetComponent<MobStateComponent>(SPlayer).CurrentState, Is.EqualTo(MobState.Critical));
+            Assert.That(anatomy.IsDying, Is.False);
+            Assert.That(system.TrySurrender(owner, SPlayer, anatomy.SurrenderEpisode), Is.False);
+
+            Apply(SPlayer, "Poison", 100);
+            var first = anatomy.SurrenderEpisode;
+            Assert.That(first, Is.Not.Zero);
+            var other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetCoordinates(TargetCoords));
+            Apply(other, "Poison", 100);
+            var otherEpisode = SEntMan.GetComponent<RockhillVitalityComponent>(other).SurrenderEpisode;
+            Assert.That(otherEpisode, Is.Not.Zero);
+            Assert.That(system.TrySurrender(owner, other, otherEpisode), Is.False);
+
+            Apply(SPlayer, "Poison", -100);
+            Assert.That(anatomy.SurrenderEpisode, Is.Zero, "Losing the Dying marker invalidates the dialog while still critical.");
+            Apply(SPlayer, "Poison", 100);
+            var current = anatomy.SurrenderEpisode;
+            Assert.That(current, Is.Not.Zero.And.Not.EqualTo(first));
+            Assert.That(system.TrySurrender(owner, SPlayer, first), Is.False);
+            Assert.That(SEntMan.GetComponent<MobStateComponent>(SPlayer).CurrentState, Is.EqualTo(MobState.Critical));
+            Assert.That(system.TrySurrender(owner, SPlayer, current), Is.True);
+            Assert.That(SEntMan.GetComponent<MobStateComponent>(SPlayer).CurrentState, Is.EqualTo(MobState.Dead));
+            Assert.That(system.TrySurrender(owner, SPlayer, current), Is.False);
+        });
+    }
+
+    [Test]
     public void DeathCardKeepsOriginalTimingAndAspectRatio()
     {
         Assert.That(RockhillGameOverScreen.FrameAt(0d, false).Opacity, Is.Zero);
@@ -327,6 +446,8 @@ public sealed class RockhillSoftCriticalTest : InteractionTest
         Assert.That(RockhillGameOverScreen.FrameAt(11.5d, false).Opacity, Is.EqualTo(0.5f));
         Assert.That(RockhillGameOverScreen.FrameAt(13d, false).Opacity, Is.Zero);
         Assert.That(RockhillGameOverScreen.FrameAt(0.06d, false).Frame, Is.EqualTo(1));
+        Assert.That(RockhillGameOverScreen.FrameAt(0.06d, true), Is.EqualTo((0.06f, 1)));
+        Assert.That(RockhillGameOverScreen.FrameAt(0.11d, true), Is.EqualTo((0.11f, 0)));
         Assert.That(RockhillGameOverScreen.FrameAt(0d, true), Is.EqualTo((0f, 0)));
         Assert.That(RockhillGameOverScreen.FrameAt(0.5d, true), Is.EqualTo((0.5f, 0)));
         Assert.That(RockhillGameOverScreen.FrameAt(1d, true), Is.EqualTo((1f, 0)));
@@ -342,6 +463,126 @@ public sealed class RockhillSoftCriticalTest : InteractionTest
         var unconscious = RockhillCriticalOverlay.ArtBounds(viewport, dying: false);
         Assert.That(dying.Width, Is.EqualTo(unconscious.Width * 1.2f).Within(0.001f));
         Assert.That(dying.Center, Is.EqualTo(unconscious.Center));
+    }
+
+    [Test]
+    public async Task DyingAssetsKeepTheirNativeColorPulseAndNecraBobsInTheRaster()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var resources = Client.ResolveDependency<IResourceCache>();
+            Image<Rgba32> ReadArt(string name)
+            {
+                using var file = resources.ContentFileRead(RockhillCriticalOverlay.ArtPath + name + ".png");
+                return Image.Load<Rgba32>(file);
+            }
+
+            static int VisibleTop(Image<Rgba32> frame)
+            {
+                for (var y = 0; y < frame.Height; y++)
+                for (var x = 0; x < frame.Width; x++)
+                    if (frame[x, y].A > 0)
+                        return y;
+                return -1;
+            }
+
+            using var white = ReadArt("dying-0");
+            using var red = ReadArt("dying-3");
+            using var low = ReadArt("zeth-0");
+            using var high = ReadArt("zeth-2");
+            var p = Enumerable.Range(0, white.Width).First(x => white[x, 235].A > 0);
+            Assert.That(white[p, 235], Is.EqualTo(new Rgba32(255, 255, 255, 255)));
+            Assert.That(red[p, 235], Is.EqualTo(new Rgba32(255, 0, 0, 255)));
+            Assert.That(VisibleTop(low), Is.EqualTo(189));
+            Assert.That(VisibleTop(high), Is.EqualTo(187));
+        });
+    }
+
+    [Test]
+    public void DyingCyclesRestartAndWhiteRedPulseIsContinuous()
+    {
+        var clock = new RockhillDyingClock();
+        var actor = new EntityUid(17);
+        static TimeSpan Sec(double n) => TimeSpan.FromSeconds(n);
+        Assert.That(clock.Advance(actor, Sec(42.15)), Is.EqualTo(TimeSpan.Zero));
+        var viewport = new UIBox2i(260, 32, 1100, 512);
+        var box = RockhillCriticalOverlay.ArtBounds(viewport, dying: true);
+        Robust.Shared.Maths.Color Pulse(double seconds) =>
+            RockhillCriticalOverlay.SampleDyingArt(viewport, box, Sec(seconds)).TitleColor;
+        Assert.That(Pulse(0), Is.EqualTo(Robust.Shared.Maths.Color.White));
+        Assert.That(Pulse(.45).G, Is.EqualTo(.5f).Within(.0001f));
+        Assert.That(Pulse(.9), Is.EqualTo(Robust.Shared.Maths.Color.Red));
+        Assert.That(Pulse(1.35).B, Is.EqualTo(.5f).Within(.0001f));
+        Assert.That(Pulse(1.8), Is.EqualTo(Pulse(0)));
+        Assert.That(Pulse(.201).G, Is.LessThan(Pulse(.200).G).And.GreaterThan(Pulse(.200).G - .01f));
+        Assert.That(Pulse(1.799).G, Is.EqualTo(Pulse(1.801).G).Within(.0001f));
+        Assert.That(clock.Advance(actor, Sec(42.85)).TotalSeconds, Is.EqualTo(.7).Within(.000001));
+        clock.Advance(null, Sec(43));
+        Assert.That(clock.Advance(actor, Sec(47)), Is.EqualTo(TimeSpan.Zero));
+        Assert.That(clock.Advance(new EntityUid(18), Sec(48)), Is.EqualTo(TimeSpan.Zero));
+    }
+
+    [Test]
+    public async Task DyingDrawSampleStillAnimatesWithBothClientAccessibilityOptionsOn()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var config = Client.ResolveDependency<IConfigurationManager>();
+            var reduced = config.GetCVar(CCVars.ReducedMotion);
+            var noFlash = config.GetCVar(CCVars.DisableFlashEffect);
+            try
+            {
+                config.SetCVar(CCVars.ReducedMotion, true);
+                config.SetCVar(CCVars.DisableFlashEffect, true);
+                Assert.That(config.GetCVar(CCVars.ReducedMotion), Is.True);
+                Assert.That(config.GetCVar(CCVars.DisableFlashEffect), Is.True);
+                var viewport = new UIBox2i(260, 32, 1100, 512);
+                var box = RockhillCriticalOverlay.ArtBounds(viewport, dying: true);
+                var first = RockhillCriticalOverlay.SampleDyingArt(viewport, box, TimeSpan.Zero);
+                var later = RockhillCriticalOverlay.SampleDyingArt(viewport, box, TimeSpan.FromSeconds(.75));
+                Assert.That(first.TitleColor.G, Is.EqualTo(1f));
+                Assert.That(later.TitleColor.G, Is.GreaterThan(0f).And.LessThan(.1f));
+                Assert.That(later.TitleColor.A, Is.EqualTo(1f));
+                Assert.That(later.IconBounds.Top, Is.LessThan(first.IconBounds.Top - 5f));
+            }
+            finally
+            {
+                config.SetCVar(CCVars.ReducedMotion, reduced);
+                config.SetCVar(CCVars.DisableFlashEffect, noFlash);
+            }
+        });
+    }
+
+    [Test]
+    public void NecraFloatsVisiblyAboveTitleAndReservesOnlyTheArtRegionFromFloatingChat()
+    {
+        var bounds = new UIBox2i(260, 32, 1100, 512);
+        var title = RockhillCriticalOverlay.ArtBounds(bounds, dying: true);
+        UIBox2 Bob(double seconds) =>
+            RockhillCriticalOverlay.FloatingNecraArtBounds(bounds, title, TimeSpan.FromSeconds(seconds));
+        var low = Bob(0);
+        var mid = Bob(.4);
+        var high = Bob(.8);
+        Assert.That(low.Top - high.Top, Is.GreaterThanOrEqualTo(7.9f));
+        Assert.That(mid.Top, Is.LessThan(low.Top).And.GreaterThan(high.Top));
+        Assert.That(Bob(1.6), Is.EqualTo(low));
+        Assert.That(Bob(.401).Top, Is.LessThan(Bob(.400).Top).And.GreaterThan(Bob(.400).Top - .1f));
+        Assert.That(Bob(1.2).Top, Is.EqualTo(mid.Top).Within(.001f));
+        Assert.That(Bob(1.201).Top, Is.GreaterThan(Bob(1.200).Top).And.LessThan(Bob(1.200).Top + .1f));
+        Assert.That(Bob(1.599).Top, Is.EqualTo(Bob(1.601).Top).Within(.001f));
+        Assert.That(low.Top + low.Height * (221f / 480f), Is.LessThan(title.Top + title.Height * (235f / 480f)));
+
+        static UIBox2 Near(Vector2 point) => UIBox2.FromDimensions(point - new Vector2(25, 5), new Vector2(50, 10));
+        var necra = high.TopLeft + high.Size * new Vector2(239f / 480f, 200f / 480f);
+        var dying = title.TopLeft + title.Size * new Vector2(242f / 480f, 244f / 480f);
+        Assert.That(RockhillCriticalOverlay.BubbleOverlapsDyingArt(bounds, Near(necra)), Is.True);
+        Assert.That(RockhillCriticalOverlay.BubbleOverlapsDyingArt(bounds, Near(dying)), Is.True);
+        Assert.That(RockhillCriticalOverlay.BubbleOverlapsDyingArt(bounds, Near(necra + new Vector2(200, 0))), Is.False);
+
+        var tiny = new UIBox2i(20, 15, 500, 105);
+        var tinyTitle = RockhillCriticalOverlay.ArtBounds(tiny, dying: true);
+        var tinyHigh = RockhillCriticalOverlay.FloatingNecraArtBounds(tiny, tinyTitle, TimeSpan.FromSeconds(.8));
+        Assert.That(tinyHigh.Top + tinyHigh.Height * (187f / 480f), Is.GreaterThanOrEqualTo(tiny.Top + 3.99f));
     }
 
     [Test]

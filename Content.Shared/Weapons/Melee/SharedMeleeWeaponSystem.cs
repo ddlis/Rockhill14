@@ -35,6 +35,7 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Item;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -51,7 +52,17 @@ namespace Content.Shared.Weapons.Melee;
 
 public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 {
-    private DamageSpecifier ApplyRockhillTargetedMeleeDamage(EntityUid victim, EntityUid attacker, EntityUid weapon, DamageSpecifier damage, bool ignoreResistances)
+    private bool TryRockhillDodge(EntityUid victim, EntityUid attacker, DamageSpecifier damage)
+    {
+        if (_netMan.IsClient || damage.GetTotal() <= FixedPoint2.Zero || !HasComp<RockhillCharacterStatsComponent>(victim))
+            return false;
+        var dodge = new RockhillIncomingMeleeEvent(attacker);
+        RaiseLocalEvent(victim, dodge);
+        return dodge.Dodged;
+    }
+
+    private DamageSpecifier ApplyRockhillTargetedMeleeDamage(EntityUid victim, EntityUid attacker, EntityUid weapon,
+        DamageSpecifier damage, bool ignoreResistances, bool strongStrike = false, bool rockhillSweep = false, RockhillBoneAttack? itemModeClass = null)
     {
         if (_netMan.IsClient || !TryComp<RockhillVitalityComponent>(victim, out var target))
             return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
@@ -60,16 +71,20 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (HasComp<ActiveNPCComponent>(attacker) && !HasComp<ActorComponent>(attacker))
             zone = RollRockhillNpcMeleeZone();
         else if (TryComp<RockhillVitalityComponent>(attacker, out var source))
-            zone = source.Aim;
+            zone = rockhillSweep ? SelectRockhillSweepZone(source.Aim, _random.NextFloat()) : source.Aim;
         else
             return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
 
         var previous = target.ScopedMeleeZone;
         var previousClass = target.ScopedBoneAttack;
+        var previousStrong = target.ScopedStrongStrike;
+        var previousSweep = target.ScopedRockhillSweep;
         target.ScopedMeleeZone = zone;
-        target.ScopedBoneAttack = TryComp<RockhillBoneStrikeComponent>(weapon, out var strike)
+        target.ScopedStrongStrike = strongStrike;
+        target.ScopedRockhillSweep = rockhillSweep;
+        target.ScopedBoneAttack = itemModeClass ?? (TryComp<RockhillBoneStrikeComponent>(weapon, out var strike)
             ? strike.Class
-            : weapon == attacker ? RockhillBoneAttack.Punch : RockhillBoneAttack.Blunt;
+            : weapon == attacker ? RockhillBoneAttack.Punch : RockhillBoneAttack.Blunt);
         try
         {
             return ApplyScopedRockhillMeleeDamage(victim, attacker, weapon, target, zone, damage, ignoreResistances);
@@ -78,6 +93,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         {
             target.ScopedMeleeZone = previous;
             target.ScopedBoneAttack = previousClass;
+            target.ScopedStrongStrike = previousStrong;
+            target.ScopedRockhillSweep = previousSweep;
         }
     }
 
@@ -137,6 +154,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         SubscribeAllEvent<HeavyAttackEvent>(OnHeavyAttack);
         SubscribeAllEvent<LightAttackEvent>(OnLightAttack);
+        InitializeRockhillItemModes();
+        InitializeRockhillHandIntents();
         SubscribeAllEvent<DisarmAttackEvent>(OnDisarmAttack);
         SubscribeAllEvent<StopAttackEvent>(OnStopAttack);
 
@@ -274,12 +293,17 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return;
         }
 
+        // Rockhill empty-hand LMB against a mob must come through the authoritative intent route.
+        if (_rockhillHandIntents.RoutesMobClick(user, GetEntity(msg.Target)) ||
+            _rockhillHandIntents.TryGetActiveGripAction(user, out _, out _))
+            return;
+
         AttemptAttack(user, weaponUid, weapon, msg, args.SenderSession);
     }
 
     private void OnHeavyAttack(HeavyAttackEvent msg, EntitySessionEventArgs args)
     {
-        if (args.SenderSession.AttachedEntity is not {} user)
+        if (args.SenderSession.AttachedEntity is not {} user || HasRockhillActiveGrip(user))
             return;
 
         if (!TryGetWeapon(user, out var weaponUid, out var weapon) ||
@@ -293,7 +317,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
     private void OnDisarmAttack(DisarmAttackEvent msg, EntitySessionEventArgs args)
     {
-        if (args.SenderSession.AttachedEntity is not {} user)
+        if (args.SenderSession.AttachedEntity is not {} user || HasRockhillActiveGrip(user))
             return;
 
         if (TryGetWeapon(user, out var weaponUid, out var weapon))
@@ -448,14 +472,23 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     /// Called when a windup is finished and an attack is tried.
     /// </summary>
     /// <returns>True if attack successful</returns>
-    private bool AttemptAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon, AttackEvent attack, ICommonSession? session)
+    private bool AttemptAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon, AttackEvent attack, ICommonSession? session, bool finishedItemWindup = false, bool rockhillBareIntent = false, bool finishedSectorSmash = false)
     {
         var curTime = Timing.CurTime;
 
         if (weapon.NextAttack > curTime)
             return false;
 
-        if (!CombatMode.IsInCombatMode(user))
+        if (!_hands.CanUseActiveHandForRockhillWorldAction(user))
+            return false;
+
+        if (!rockhillBareIntent && !CombatMode.IsInCombatMode(user))
+            return false;
+
+        // A delayed ordinary melee request must not override the current bare-hand mode.
+        if (!rockhillBareIntent && (attack is LightAttackEvent
+                ? SuppressRockhillBareFallbackLight(user, weaponUid)
+                : SuppressRockhillBareSecondary(user, weaponUid)))
             return false;
 
         EntityUid? target = null;
@@ -470,6 +503,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
                 if (!Blocker.CanAttack(user, target, (weaponUid, weapon)))
                     return false;
+
+                if (target is { } aimedTarget && !CanRockhillReachAimedZone(user, weaponUid, aimedTarget))
+                {
+                    PopupSystem.PopupEntity(Loc.GetString("rockhill-melee-cant-reach-zone"), user, user);
+                    return false;
+                }
 
                 // Can't self-attack if you're the weapon
                 if (weaponUid == target)
@@ -491,6 +530,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     return false;
                 break;
         }
+
+        if (attack is HeavyAttackEvent heavyRequest && UsesRockhillSectorSmash(user, weaponUid))
+            return BeginRockhillSectorSmash(user, weaponUid, weapon, heavyRequest.Coordinates);
+
+        var itemMode = attack is LightAttackEvent ? ResolveRockhillLightMode(user, weaponUid) : null;
+        if (!finishedItemWindup && itemMode == RockhillItemMode.Smash)
+            return BeginRockhillItemWindup(user, weaponUid, weapon, target, session);
 
         // Windup time checked elsewhere.
         var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
@@ -531,13 +577,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // Attack confirmed
         for (var i = 0; i < swings; i++)
         {
-            string animation;
+            string? animation;
 
             switch (attack)
             {
                 case LightAttackEvent light:
-                    DoLightAttack(user, light, weaponUid, weapon, session);
-                    animation = weapon.Animation;
+                    DoLightAttack(user, light, weaponUid, weapon, session, itemMode, finishedItemWindup || rockhillBareIntent,
+                        sectorSmash: finishedSectorSmash);
+                    animation = finishedItemWindup ? weapon.WideAnimation : weapon.Animation;
                     break;
                 case DisarmAttackEvent disarm:
                     if (!DoDisarm(user, disarm, weaponUid, weapon, session))
@@ -555,7 +602,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     throw new NotImplementedException();
             }
 
-            DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)), weapon.Range, animation);
+            DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)), weapon.Range, rockhillBareIntent ? null : animation, predicted: !finishedItemWindup && !rockhillBareIntent);
         }
 
         var attackEv = new MeleeAttackEvent(weaponUid);
@@ -568,10 +615,23 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
     protected abstract bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session);
 
-    protected virtual void DoLightAttack(EntityUid user, LightAttackEvent ev, EntityUid meleeUid, MeleeWeaponComponent component, ICommonSession? session)
+    protected virtual void DoLightAttack(EntityUid user, LightAttackEvent ev, EntityUid meleeUid, MeleeWeaponComponent component, ICommonSession? session,
+        RockhillItemMode? itemMode = null, bool authoritativeFeedback = false, bool sectorSmash = false)
     {
+        // The initiating client did not predict this strike. Send one real swing to everyone.
+        if (authoritativeFeedback)
+            _audio.PlayPvs(component.SwingSound, user);
+
         // If I do not come back later to fix Light Attacks being Heavy Attacks you can throw me in the spider pit -Errant
-        var damage = GetDamage(meleeUid, user, component) * GetHeavyDamageModifier(meleeUid, user, component);
+        var damage = GetDamage(meleeUid, user, component);
+        if (!sectorSmash)
+            damage *= GetHeavyDamageModifier(meleeUid, user, component);
+        var stats = CompOrNull<RockhillCharacterStatsComponent>(user);
+        var strong = !sectorSmash && meleeUid != user && HasComp<ItemComponent>(meleeUid) && stats?.StrongIntentSelected == true;
+        if (strong && stats!.EffectiveStrength < 20)
+            damage *= 1.1f; // Only the incremental Redmoon +1 Strength; ordinary melee stays unchanged.
+        if (itemMode == RockhillItemMode.Smash)
+            damage = RockhillSmashDamage(damage);
         var target = GetEntity(ev.Target);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
 
@@ -600,14 +660,18 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
             var missEvent = new MeleeHitEvent(new HashSet<EntityUid>(), user, meleeUid, damage, null);
             RaiseLocalEvent(meleeUid, missEvent);
-            _meleeSound.PlaySwingSound(user, meleeUid, component);
+            if (!authoritativeFeedback)
+                _meleeSound.PlaySwingSound(user, meleeUid, component);
             return;
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
         // Raise event before doing damage so we can cancel damage if the event is handled
-        var hitEvent = new MeleeHitEvent(new HashSet<EntityUid> { target.Value }, user, meleeUid, damage, null);
+        var hitEvent = new MeleeHitEvent(new HashSet<EntityUid> { target.Value }, user, meleeUid, damage, null)
+        {
+            RockhillStrongStrike = strong,
+        };
         RaiseLocalEvent(meleeUid, hitEvent);
 
         if (hitEvent.Handled)
@@ -633,7 +697,20 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-        var damageResult = ApplyRockhillTargetedMeleeDamage(target.Value, user, meleeUid, modifiedDamage, resistanceBypass);
+        if (TryRockhillDodge(target.Value, user, modifiedDamage))
+        {
+            if (!authoritativeFeedback)
+                _meleeSound.PlaySwingSound(user, meleeUid, component);
+            return;
+        }
+
+        var modeClass = itemMode switch
+        {
+            RockhillItemMode.Strike => RockhillBoneAttack.Blunt,
+            RockhillItemMode.Smash => RockhillBoneAttack.Smash,
+            _ => (RockhillBoneAttack?) null,
+        };
+        var damageResult = ApplyRockhillTargetedMeleeDamage(target.Value, user, meleeUid, modifiedDamage, resistanceBypass, strong, itemModeClass: modeClass);
         if (!damageResult.Empty)
         {
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
@@ -657,13 +734,19 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         }
 
-        _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
+        if (authoritativeFeedback)
+        {
+            if (damageResult.GetTotal() > FixedPoint2.Zero)
+                _audio.PlayPvs(hitEvent.HitSoundOverride ?? component.HitSound, targetXform.Coordinates);
+        }
+        else
+            _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
 
         if (!TerminatingOrDeleted(target.Value))
         {
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
-                DoDamageEffect(targets, user, targetXform);
+                DoDamageEffect(targets, authoritativeFeedback ? null : user, targetXform);
                 ResetUndamagedSwingsCount((meleeUid, component));
             }
             else
@@ -692,6 +775,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var damage = GetDamage(meleeUid, user, component);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
         var entities = GetEntitySet(ev.Entities);
+        var rockhillSweep = IsRockhillItemSweep(user, meleeUid);
 
         if (entities.Count == 0)
         {
@@ -785,7 +869,18 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = ApplyRockhillTargetedMeleeDamage(entity, user, weapon, modifiedDamage, resistanceBypass);
+            if (rockhillSweep)
+                modifiedDamage *= RockhillSweepDamageMultiplier;
+
+            if (TryRockhillDodge(entity, user, modifiedDamage))
+            {
+                filteredTargets.Add(entity);
+                entities.Remove(entity);
+                continue;
+            }
+
+            var damageResult = ApplyRockhillTargetedMeleeDamage(entity, user, weapon, modifiedDamage, resistanceBypass,
+                rockhillSweep: rockhillSweep);
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
@@ -1002,10 +1097,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return true;
         }
 
-        if (_random.Prob(chance))
-        {
+        var missed = _random.Prob(chance);
+        var shoveSpent = new RockhillShoveSpentEvent(missed);
+        RaiseLocalEvent(user, ref shoveSpent);
+        if (missed)
             return false;
-        }
 
         var eventArgs = new DisarmedEvent(target.Value, user, 1 - chance);
         RaiseLocalEvent(target.Value, ref eventArgs);
@@ -1049,7 +1145,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         return true;
     }
 
-    private void DoLungeAnimation(EntityUid user, EntityUid weapon, Angle angle, MapCoordinates coordinates, float length, string? animation)
+    private void DoLungeAnimation(EntityUid user, EntityUid weapon, Angle angle, MapCoordinates coordinates, float length, string? animation, bool predicted = true)
     {
         // TODO: Assert that offset eyes are still okay.
         if (!TryComp(user, out TransformComponent? userXform))
@@ -1070,7 +1166,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (localPos.Length() > visualLength)
             localPos = localPos.Normalized() * visualLength;
 
-        DoLunge(user, weapon, angle, localPos, animation);
+        DoLunge(user, weapon, angle, localPos, animation, predicted);
     }
 
     public abstract void DoLunge(EntityUid user, EntityUid weapon, Angle angle, Vector2 localPos, string? animation, bool predicted = true);

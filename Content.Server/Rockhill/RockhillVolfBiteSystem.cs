@@ -1,4 +1,4 @@
-using Content.Shared.Body.Events;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -16,11 +16,11 @@ public sealed class RockhillVolfBiteSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private RockhillVitalitySystem _vitality = default!;
+    [Dependency] private BloodstreamSystem _blood = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<RockhillVolfBiteComponent, MeleeHitEvent>(OnMeleeHit);
-        SubscribeLocalEvent<RockhillVolfBiteComponent, ModifyInflictedBleedingEvent>(OnInflictBleeding);
     }
 
     private void OnMeleeHit(EntityUid uid, RockhillVolfBiteComponent component, MeleeHitEvent args)
@@ -33,24 +33,38 @@ public sealed class RockhillVolfBiteSystem : EntitySystem
         args.BonusDamage += new DamageSpecifier { DamageDict = { ["Slash"] = additional } };
     }
 
-    private void OnInflictBleeding(EntityUid uid, RockhillVolfBiteComponent component, ref ModifyInflictedBleedingEvent args)
+    // Call only after the native bite's damage and localized ledger have both been committed.
+    internal void ApplyCommittedArterialWound(EntityUid victim, RockhillVitalityComponent anatomy,
+        RockhillHitZone aim, DamageSpecifier dealt)
     {
-        if (!args.Damage.DamageDict.TryGetValue("Slash", out var injury) || injury <= FixedPoint2.Zero)
+        if (!dealt.DamageDict.TryGetValue("Slash", out var injury) || injury < FixedPoint2.New(1))
             return;
 
-        if (!TryComp<RockhillVitalityComponent>(args.Victim, out var anatomy) || anatomy.ScopedMeleeZone is not { } aim)
-            return;
-
-        var zone = _vitality.ResolveZone(args.Victim, aim);
+        var zone = _vitality.ResolveZone(victim, aim);
         if (anatomy.LocalArterialBleeding.ContainsKey(zone))
             return;
 
-        var actual = injury.Float();
-        var constitution = TryComp<RockhillCharacterStatsComponent>(args.Victim, out var stats) ? stats.Constitution : 10;
-        var capacity = (zone is RockhillHitZone.Head or RockhillHitZone.Neck or RockhillHitZone.Chest ? 200f : 100f)
-            * Math.Max(0.1f, constitution / 10f);
-        var local = MathF.Max(actual, RockhillVitalitySystem.TotalPhysical(anatomy, zone));
-        args.ArterialBleeding = ArterialRate(zone, actual, local / capacity, _random.NextFloat());
+        var constitution = TryComp<RockhillCharacterStatsComponent>(victim, out var stats) ? stats.EffectiveConstitution : 10;
+        var fraction = CommittedBodypartFraction(anatomy, zone, constitution);
+        var rate = ArterialRate(zone, injury.Float(), fraction, _random.NextFloat());
+        if (rate > 0f)
+            _blood.TryModifyBleedAmount(victim, 0f, arterialChange: rate);
+    }
+
+    internal static float CommittedBodypartFraction(RockhillVitalityComponent anatomy, RockhillHitZone zone, int constitution)
+    {
+        // The native get_bodypart/check_zone maps neck, jaw and eyes onto the head's shared damage.
+        var head = zone is RockhillHitZone.Head or RockhillHitZone.Neck or RockhillHitZone.Jaw or
+            RockhillHitZone.LeftEye or RockhillHitZone.RightEye;
+        var damage = head
+            ? RockhillVitalitySystem.TotalPhysical(anatomy, RockhillHitZone.Head) +
+              RockhillVitalitySystem.TotalPhysical(anatomy, RockhillHitZone.Neck) +
+              RockhillVitalitySystem.TotalPhysical(anatomy, RockhillHitZone.Jaw) +
+              RockhillVitalitySystem.TotalPhysical(anatomy, RockhillHitZone.LeftEye) +
+              RockhillVitalitySystem.TotalPhysical(anatomy, RockhillHitZone.RightEye)
+            : RockhillVitalitySystem.TotalPhysical(anatomy, zone);
+        var capacity = (head || zone == RockhillHitZone.Chest ? 200f : 100f) * Math.Max(0.1f, constitution / 10f);
+        return damage / capacity;
     }
 
     internal static float ArterialRate(RockhillHitZone zone, float actual, float localFraction, float roll)

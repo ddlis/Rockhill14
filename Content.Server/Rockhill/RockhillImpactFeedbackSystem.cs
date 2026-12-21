@@ -31,7 +31,7 @@ public sealed class RockhillImpactFeedbackSystem : EntitySystem
 
         var trauma = Positive(delta, "Blunt") + Positive(delta, "Slash") + Positive(delta, "Piercing");
         var burn = Positive(delta, "Heat") + Positive(delta, "Shock") + Positive(delta, "Cold") + Positive(delta, "Caustic");
-        var constitution = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.Constitution : 10;
+        var constitution = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.EffectiveConstitution : 10;
         var (flash, shake) = Classify(trauma, burn, constitution);
         if (flash == 0)
             return;

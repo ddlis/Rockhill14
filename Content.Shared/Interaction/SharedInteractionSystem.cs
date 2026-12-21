@@ -10,6 +10,7 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
 using Content.Shared.Input;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
@@ -22,6 +23,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Players.RateLimiting;
 using Content.Shared.Popups;
+using Content.Shared.Rockhill;
 using Content.Shared.Storage;
 using Content.Shared.Strip;
 using Content.Shared.Tag;
@@ -72,6 +74,7 @@ namespace Content.Shared.Interaction
         [Dependency] private SharedPlayerRateLimitManager _rateLimit = default!;
         [Dependency] private TagSystem _tagSystem = default!;
         [Dependency] private UseDelaySystem _useDelay = default!;
+        [Dependency] private RockhillHandIntentSystem _rockhillHandIntents = default!;
 
         [Dependency] private EntityQuery<IgnoreUIRangeComponent> _ignoreUiRangeQuery = default!;
         [Dependency] private EntityQuery<FixturesComponent> _fixtureQuery = default!;
@@ -267,6 +270,9 @@ namespace Content.Shared.Interaction
                 return true;
             }
 
+            if (IsRockhillHumanoidControlTarget(userEntity.Value, uid))
+                return true; // Rockhill humanoids use an explicit Grab, not the stock Ctrl-click pull shortcut.
+
             //is this user trying to pull themself?
             if (userEntity.Value == uid)
                 return false;
@@ -332,10 +338,19 @@ namespace Content.Shared.Interaction
                 return true;
             }
 
+            if (IgnoreLocalControlUse(userEntity.Value, uid))
+                return true;
+
             UserInteraction(userEntity.Value, coords, !Deleted(uid) ? uid : null, checkAccess: ShouldCheckAccess(userEntity.Value));
 
             return false;
         }
+
+        public bool IsRockhillHumanoidControlTarget(EntityUid user, EntityUid? target) =>
+            HasComp<RockhillVitalityComponent>(user) && HasComp<RockhillHandIntentStateComponent>(user) &&
+            HasComp<HumanoidProfileComponent>(target);
+
+        protected virtual bool IgnoreLocalControlUse(EntityUid user, EntityUid target) => false;
 
         private bool ShouldCheckAccess(EntityUid user)
         {
@@ -352,6 +367,10 @@ namespace Content.Shared.Interaction
         /// <returns></returns>
         public bool CombatModeCanHandInteract(EntityUid user, EntityUid? target)
         {
+            if (_rockhillHandIntents.RoutesMobClick(user, target) ||
+                _rockhillHandIntents.TryGetActiveGripAction(user, out _, out _))
+                return true;
+
             // Always allow attack in these cases
             if (target == null || !_handsQuery.TryComp(user, out var hands) || _hands.GetActiveItem((user, hands)) is not null)
                 return false;
@@ -447,13 +466,35 @@ namespace Content.Shared.Interaction
                 ? !checkAccess || InRangeUnobstructed(user, coordinates)
                 : !checkAccess || InRangeUnobstructed(user, target.Value); // permits interactions with wall mounted entities
 
+            if (!_hands.CanUseActiveHandForRockhillWorldAction(user) &&
+                (target == null || target != _hands.GetActiveItem(user)))
+                return;
+
+            if (_rockhillHandIntents.TryGetActiveGripAction(user, out _, out _))
+            {
+                if (inRangeUnobstructed && _actionBlockerSystem.CanComplexInteract(user))
+                    _rockhillHandIntents.DispatchGripWorldUse(user, target, coordinates);
+                return;
+            }
+
             // empty-hand interactions
             // combat mode hand interactions will always be true here -- since
             // they check this earlier before returning in
             if (!TryGetUsedEntity(user, out var used, checkCanUse))
             {
                 if (inRangeUnobstructed && target != null)
-                    InteractHand(user, target.Value);
+                {
+                    if (_rockhillHandIntents.RoutesMobClick(user, target))
+                    {
+                        if (_actionBlockerSystem.CanComplexInteract(user) && IsAccessible(user, target.Value) &&
+                            InRangeUnobstructed(user, target.Value))
+                            _rockhillHandIntents.Dispatch(user, target.Value);
+                    }
+                    else
+                    {
+                        InteractHand(user, target.Value);
+                    }
+                }
 
                 return;
             }

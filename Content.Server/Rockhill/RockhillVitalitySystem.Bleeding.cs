@@ -47,6 +47,7 @@ public sealed partial class RockhillVitalitySystem
 
         var localRates = 0f;
         var localClot = 0f;
+        args.AdditionalWoundBleed = TickAbdominalBleeding(anatomy);
         foreach (var rates in anatomy.LocalBleeding.Values)
         {
             foreach (var state in rates.Values)
@@ -213,6 +214,7 @@ public sealed partial class RockhillVitalitySystem
     private static bool RefreshBleedingVisuals(RockhillVitalityComponent anatomy, float actualRate)
     {
         ushort zones = 0;
+        ushort arteryZones = 0;
         var known = 0f;
         foreach (var (zone, rates) in anatomy.LocalBleeding)
         {
@@ -226,12 +228,17 @@ public sealed partial class RockhillVitalitySystem
         {
             known += artery.Rate;
             if (artery.Rate > BleedEpsilon && actualRate > BleedEpsilon)
-                zones |= (ushort) (1 << (int) zone);
+                arteryZones |= (ushort) (1 << (int) zone);
         }
 
         var unknown = actualRate - known > BleedEpsilon;
-        var changed = anatomy.BleedingZones != zones || anatomy.HasUnlocalizedBleeding != unknown;
+        zones |= arteryZones;
+        if (anatomy.AbdominalBleedRate > BleedEpsilon)
+            zones |= (ushort) (1 << (int) RockhillHitZone.Stomach);
+        var changed = anatomy.BleedingZones != zones || anatomy.ArterialBleedingZones != arteryZones ||
+            anatomy.HasUnlocalizedBleeding != unknown;
         anatomy.BleedingZones = zones;
+        anatomy.ArterialBleedingZones = arteryZones;
         anatomy.HasUnlocalizedBleeding = unknown;
         return changed;
     }

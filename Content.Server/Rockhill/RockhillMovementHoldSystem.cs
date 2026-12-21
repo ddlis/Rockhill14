@@ -35,6 +35,13 @@ public sealed class RockhillMovementHoldSystem : EntitySystem
             SetHeld(uid, sprint, false);
     }
 
+    /// <summary>A disabled mode no longer belongs to a previously held key.</summary>
+    internal void ForgetHeldMode(EntityUid uid, bool sprint)
+    {
+        if (TryComp<RockhillHeldKeyComponent>(uid, out var held) && held.Sprint == sprint)
+            held.Sprint = null;
+    }
+
     public void SetHeld(EntityUid uid, bool sprint, bool pressed)
     {
         if (!pressed)
@@ -59,14 +66,17 @@ public sealed class RockhillMovementHoldSystem : EntitySystem
         else
             return;
 
-        if (action is not {} id)
+        // Holding the key must not take ownership of a mode already toggled on by the player.
+        if (active || action is not {} id)
             return;
         var tracker = EnsureComp<RockhillHeldKeyComponent>(uid);
         if (tracker.Sprint == sprint)
             return;
 
         // Route keydown through the same ownership, cooldown and action-blocker checks as the HUD.
-        if (active || _actions.TryPerformInstantAction(uid, id))
+        if (_actions.TryPerformInstantAction(uid, id) && (sprint
+                ? CompOrNull<RockhillSprintComponent>(uid)?.Active == true
+                : CompOrNull<RockhillSneakComponent>(uid)?.Active == true))
             tracker.Sprint = sprint;
     }
 }

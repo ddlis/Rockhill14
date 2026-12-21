@@ -317,6 +317,35 @@ public sealed class RockhillVolfTest : InteractionTest
     }
 
     [Test]
+    public void NativeArteryChanceUsesCommittedWoundAndSharesTheHeadBodypart()
+    {
+        var anatomy = new RockhillVitalityComponent();
+        void Blunt(RockhillHitZone zone, int points) =>
+            anatomy.LocalDamage[zone] = new DamageSpecifier { DamageDict = { ["Blunt"] = points } };
+
+        Blunt(RockhillHitZone.LeftLeg, 22);
+        var before = RockhillVolfBiteSystem.CommittedBodypartFraction(anatomy, RockhillHitZone.LeftLeg, 10);
+        Blunt(RockhillHitZone.LeftLeg, 40); // Existing 22 + newly committed 18.
+        var after = RockhillVolfBiteSystem.CommittedBodypartFraction(anatomy, RockhillHitZone.LeftLeg, 10);
+        Assert.That(before, Is.EqualTo(.22f).Within(.0001f));
+        Assert.That(after, Is.EqualTo(.40f).Within(.0001f));
+        Assert.That(RockhillVolfBiteSystem.ArterialRate(RockhillHitZone.LeftLeg, 18f, before, .12f), Is.Zero);
+        Assert.That(RockhillVolfBiteSystem.ArterialRate(RockhillHitZone.LeftLeg, 18f, after, .12f), Is.EqualTo(20f));
+
+        Blunt(RockhillHitZone.Head, 40);
+        Blunt(RockhillHitZone.Neck, 18);
+        Blunt(RockhillHitZone.Jaw, 8);
+        Blunt(RockhillHitZone.LeftEye, 4);
+        Blunt(RockhillHitZone.Chest, 18);
+        var neck = RockhillVolfBiteSystem.CommittedBodypartFraction(anatomy, RockhillHitZone.Neck, 10);
+        var head = RockhillVolfBiteSystem.CommittedBodypartFraction(anatomy, RockhillHitZone.Head, 10);
+        Assert.That(neck, Is.EqualTo(.35f).Within(.0001f));
+        Assert.That(head, Is.EqualTo(neck));
+        Assert.That(RockhillVolfBiteSystem.CommittedBodypartFraction(anatomy, RockhillHitZone.Chest, 10), Is.EqualTo(.09f).Within(.0001f));
+        Assert.That(RockhillVolfBiteSystem.ArterialRate(RockhillHitZone.Neck, 18f, neck, .12f), Is.EqualTo(50f));
+    }
+
+    [Test]
     public void BiteUsesCutSeverityAndChanceFromPostArmorDamage()
     {
         Assert.That(BloodstreamSystem.RockhillWoundRate(7f, false), Is.EqualTo((0.2f, 0.1f)));

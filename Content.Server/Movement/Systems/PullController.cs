@@ -110,8 +110,8 @@ public sealed partial class PullController : VirtualController
             return false;
         }
 
-        if (!_pullerQuery.TryComp(player, out var pullerComp))
-            return false;
+        if (!_pullerQuery.TryComp(player, out var pullerComp) || pullerComp.RockhillGrapple)
+            return false; // Managed grips move only through the validated contextual action.
 
         var pulled = pullerComp.Pulling;
 
@@ -156,6 +156,19 @@ public sealed partial class PullController : VirtualController
         moving.MovingTo = coords;
         return false;
     }
+
+    internal bool TryMoveRockhillGrapple(EntityUid holder, EntityUid target, EntityCoordinates destination)
+    {
+        if (!_pullerQuery.TryComp(holder, out var puller) || !puller.RockhillGrapple || puller.Pulling != target ||
+            _container.IsEntityInContainer(holder) ||
+            TryComp<ConveyedComponent>(target, out var conveyed) && conveyed.Conveying)
+            return false;
+
+        EnsureComp<PullMovingComponent>(target).MovingTo = destination;
+        return true;
+    }
+
+    internal void StopRockhillGrappleMove(EntityUid target) => RemCompDeferred<PullMovingComponent>(target);
 
     private void OnPullerMove(EntityUid uid, ActivePullerComponent component, ref MoveEvent args)
     {

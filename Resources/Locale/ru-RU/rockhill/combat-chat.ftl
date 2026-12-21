@@ -23,3 +23,12 @@ rockhill-combat-zone-right-leg = правая нога
 
 rockhill-combat-zone-left-eye = левый глаз
 rockhill-combat-zone-right-eye = правый глаз
+
+rockhill-combat-zone-stomach = живот
+rockhill-combat-wound-abdominal-rupture = тяжёлая открытая рана живота
+
+rockhill-combat-zone-skull = череп
+rockhill-combat-skull-fracture-1 = Череп с жутким треском разлетается!
+rockhill-combat-skull-fracture-2 = Голова разбита!
+rockhill-combat-skull-fracture-3 = Череп сломан!
+rockhill-combat-skull-fracture-4 = Череп проламывается!

@@ -1,0 +1,10 @@
+tiles-rockhill-roguetest-blocks = Redmoon stone blocks
+tiles-rockhill-roguetest-carpet = Redmoon carpet
+tiles-rockhill-roguetest-cobble = Redmoon cobblestones
+tiles-rockhill-roguetest-cobble2 = Redmoon cobblestones
+tiles-rockhill-roguetest-cobble3 = Redmoon cobblestones
+tiles-rockhill-roguetest-dirt = Redmoon dirt
+tiles-rockhill-roguetest-lord-carpet-center = Redmoon lord carpet (center)
+tiles-rockhill-roguetest-lord-carpet-left = Redmoon lord carpet (left)
+tiles-rockhill-roguetest-lord-carpet-right = Redmoon lord carpet (right)
+tiles-rockhill-roguetest-road = Redmoon dirt road

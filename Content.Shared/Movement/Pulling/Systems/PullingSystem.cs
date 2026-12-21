@@ -20,6 +20,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Rockhill;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Standing;
 using Content.Shared.Verbs;
@@ -110,7 +111,7 @@ public sealed partial class PullingSystem : EntitySystem
 
     private void HandlePullStarted(EntityUid uid, HandsComponent component, PullStartedMessage args)
     {
-        if (args.PullerUid != uid)
+        if (args.PullerUid != uid || args.RockhillGrapple)
             return;
 
         if (TryComp(args.PullerUid, out PullerComponent? pullerComp) && !pullerComp.NeedsHands)
@@ -124,7 +125,7 @@ public sealed partial class PullingSystem : EntitySystem
 
     private void HandlePullStopped(EntityUid uid, HandsComponent component, PullStoppedMessage args)
     {
-        if (args.PullerUid != uid)
+        if (args.PullerUid != uid || args.RockhillGrapple)
             return;
 
         // Try find hand that is doing this pull.
@@ -246,7 +247,7 @@ public sealed partial class PullingSystem : EntitySystem
     private void OnVirtualItemDeleted(EntityUid uid, PullerComponent component, VirtualItemDeletedEvent args)
     {
         // If client deletes the virtual hand then stop the pull.
-        if (component.Pulling == null)
+        if (component.Pulling == null || component.RockhillGrapple)
             return;
 
         if (component.Pulling != args.BlockingEntity)
@@ -306,7 +307,7 @@ public sealed partial class PullingSystem : EntitySystem
     private void OnPullableMoveInput(EntityUid uid, PullableComponent component, ref MoveInputEvent args)
     {
         // If someone moves then break their pulling.
-        if (!component.BeingPulled)
+        if (!component.BeingPulled || IsRockhillGrapple(component.Puller, uid))
             return;
 
         var entity = args.Entity;
@@ -381,10 +382,12 @@ public sealed partial class PullingSystem : EntitySystem
             var pullerUid = oldPuller.Value;
             _alertsSystem.ClearAlert(pullerUid, pullerComp.PullingAlert);
             pullerComp.Pulling = null;
+            var rockhillGrapple = pullerComp.RockhillGrapple;
+            pullerComp.RockhillGrapple = false;
             Dirty(oldPuller.Value, pullerComp);
 
             // Messaging
-            var message = new PullStoppedMessage(pullerUid, pullableUid);
+            var message = new PullStoppedMessage(pullerUid, pullableUid, rockhillGrapple);
             _modifierSystem.RefreshMovementSpeedModifiers(pullerUid);
             _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(pullerUid):user} stopped pulling {ToPrettyString(pullableUid):target}");
 
@@ -394,6 +397,9 @@ public sealed partial class PullingSystem : EntitySystem
 
         _alertsSystem.ClearAlert(pullableUid, pullableComp.PulledAlert);
     }
+
+    public bool IsRockhillGrapple(EntityUid? puller, EntityUid target) =>
+        TryComp<PullerComponent>(puller, out var comp) && comp.RockhillGrapple && comp.Pulling == target;
 
     public bool IsPulled(EntityUid uid, PullableComponent? component = null)
     {
@@ -460,7 +466,9 @@ public sealed partial class PullingSystem : EntitySystem
             return false;
         }
 
-        if (puller == pullableUid)
+        if (puller == pullableUid ||
+            GetPuller(pullableUid) is { } existingHolder && existingHolder != puller &&
+            IsRockhillGrapple(existingHolder, pullableUid))
         {
             return false;
         }
@@ -499,7 +507,7 @@ public sealed partial class PullingSystem : EntitySystem
     }
 
     public bool TryStartPull(EntityUid pullerUid, EntityUid pullableUid,
-        PullerComponent? pullerComp = null, PullableComponent? pullableComp = null)
+        PullerComponent? pullerComp = null, PullableComponent? pullableComp = null, bool rockhillGrapple = false)
     {
         if (!Resolve(pullerUid, ref pullerComp, false) ||
             !Resolve(pullableUid, ref pullableComp, false))
@@ -508,7 +516,7 @@ public sealed partial class PullingSystem : EntitySystem
         }
 
         if (pullerComp.Pulling == pullableUid)
-            return true;
+            return !rockhillGrapple || pullerComp.RockhillGrapple;
 
         if (!CanPull(pullerUid, pullableUid))
             return false;
@@ -552,6 +560,7 @@ public sealed partial class PullingSystem : EntitySystem
 
         EnsureComp<ActivePullerComponent>(pullerUid);
         pullerComp.Pulling = pullableUid;
+        pullerComp.RockhillGrapple = rockhillGrapple;
         pullableComp.Puller = pullerUid;
 
         // store the pulled entity's physics FixedRotation setting in case we change it
@@ -578,7 +587,7 @@ public sealed partial class PullingSystem : EntitySystem
         }
 
         // Messaging
-        var message = new PullStartedMessage(pullerUid, pullableUid);
+        var message = new PullStartedMessage(pullerUid, pullableUid, rockhillGrapple);
         _modifierSystem.RefreshMovementSpeedModifiers(pullerUid);
         _alertsSystem.ShowAlert(pullerUid, pullerComp.PullingAlert);
         _alertsSystem.ShowAlert(pullableUid, pullableComp.PulledAlert);
@@ -604,6 +613,13 @@ public sealed partial class PullingSystem : EntitySystem
 
         if (pullerUidNull == null)
             return true;
+
+        if (user == pullableUid && IsRockhillGrapple(pullerUidNull, pullableUid))
+        {
+            var resist = new RockhillGripResistRequestedEvent();
+            RaiseLocalEvent(pullableUid, resist);
+            return resist.Released;
+        }
 
         var msg = new AttemptStopPullingEvent(user);
         RaiseLocalEvent(pullableUid, ref msg, true);

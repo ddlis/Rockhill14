@@ -14,7 +14,8 @@ public sealed partial class MainMenuControl : Control
 {
 
     public const string StyleIdentifierMainMenu = "mainMenu";
-    public const string StyleIdentifierMainMenuVBox = "mainMenuVBox";
+    public const string StyleIdentifierEntryField = "rockhillEntryField";
+    public const string StyleClassEntryFocus = "RockhillEntryFocus";
 
 
     public MainMenuControl(IResourceCache resCache, IConfigurationManager configMan)
@@ -35,6 +36,12 @@ public sealed partial class MainMenuControl : Control
         TitleLabel.FontOverride = new VectorFont(resCache.GetResource<FontResource>(
             "/Fonts/UnifrakturMaguntia/UnifrakturMaguntia-Book.ttf"), 30);
         TitleLabel.FontColorOverride = Color.FromHex("#E1CDC0");
+
+        foreach (var field in new[] { UsernameBox, AddressBox })
+        {
+            field.OnFocusEnter += _ => field.AddStyleClass(StyleClassEntryFocus);
+            field.OnFocusExit += _ => field.RemoveStyleClass(StyleClassEntryFocus);
+        }
 
         var currentUserName = configMan.GetCVar(CVars.PlayerName);
         UsernameBox.Text = currentUserName;

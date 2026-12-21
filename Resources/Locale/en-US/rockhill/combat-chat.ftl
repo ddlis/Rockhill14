@@ -23,3 +23,12 @@ rockhill-combat-zone-right-leg = right leg
 
 rockhill-combat-zone-left-eye = left eye
 rockhill-combat-zone-right-eye = right eye
+
+rockhill-combat-zone-stomach = abdomen
+rockhill-combat-wound-abdominal-rupture = abdomen torn open
+
+rockhill-combat-zone-skull = skull
+rockhill-combat-skull-fracture-1 = The skull shatters in a gruesome way!
+rockhill-combat-skull-fracture-2 = The head is smashed!
+rockhill-combat-skull-fracture-3 = The skull is broken!
+rockhill-combat-skull-fracture-4 = The skull caves in!

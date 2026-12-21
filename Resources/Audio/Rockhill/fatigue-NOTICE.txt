@@ -1,0 +1,6 @@
+Original unmodified mono sounds for Rockhill full exhaustion, from BlueMoon-Labs/Redmoon-Keep:
+https://github.com/BlueMoon-Labs/Redmoon-Keep/tree/cc1361073dafc5056d691c789d35d108d947865f/sound/vo
+fatigue-male.ogg: sound/vo/male/gen/fatigue.ogg
+fatigue-female.ogg, fatigue-female-2.ogg, fatigue-female-3.ogg: sound/vo/female/gen/fatigue (1), (2), (3).ogg
+Credit: Redmoon Keep and upstream contributors.
+Licensing and upstream attribution: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license

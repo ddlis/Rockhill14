@@ -1,5 +1,10 @@
 using System.Linq;
+using Content.Server.Rockhill;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Chat;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Rockhill;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Radio;
@@ -101,6 +106,11 @@ public sealed partial class ChatSystem
         var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage));
         if (message.Length == 0)
             return;
+
+        if (explicitLocalWhisper && channel == null && !HasComp<SleepingComponent>(source) &&
+            TryComp<MobStateComponent>(source, out var state) && state.CurrentState == MobState.Critical &&
+            TryComp<RockhillVitalityComponent>(source, out var body) && body.SoftCritical)
+            message = RockhillSoftCriticalWhisper.Fragment(message);
 
         var obfuscatedMessage = ObfuscateMessageReadability(message, 0.2f);
 

@@ -1,0 +1,957 @@
+# Exact decorative appearances for placed Roguetest objects with no matching Rockhill item.
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingGlovesRoguetownChain
+  parent: RockhillRogueTestScenery
+  name: "display chain gauntlets"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingglovesroguetownchain.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmet
+  parent: RockhillRogueTestScenery
+  name: "display helmet"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmet.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmetHeavyCrusader
+  parent: RockhillRogueTestScenery
+  name: "display bucket helm"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmetheavycrusader.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmetHeavyCrusaderT
+  parent: RockhillRogueTestScenery
+  name: "display bucket helm"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmetheavycrusadert.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmetLeather
+  parent: RockhillRogueTestScenery
+  name: "display leather helmet"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmetleather.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmetSallet
+  parent: RockhillRogueTestScenery
+  name: "display sallet"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmetsallet.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingHeadRoguetownHelmetSalletVisored
+  parent: RockhillRogueTestScenery
+  name: "display visored sallet"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingheadroguetownhelmetsalletvisored.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingMaskRogueFacemask
+  parent: RockhillRogueTestScenery
+  name: "display iron mask"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingmaskroguefacemask.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingMaskRogueFacemaskSteel
+  parent: RockhillRogueTestScenery
+  name: "display steel mask"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingmaskroguefacemasksteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingNeckRoguetownChaincoif
+  parent: RockhillRogueTestScenery
+  name: "display chain coif"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingneckroguetownchaincoif.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingNeckRoguetownCoif
+  parent: RockhillRogueTestScenery
+  name: "display coif"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingneckroguetowncoif.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingNeckRoguetownPsicross
+  parent: RockhillRogueTestScenery
+  name: "display psycross"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingneckroguetownpsicross.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingNeckRoguetownTalkstone
+  parent: RockhillRogueTestScenery
+  name: "display talkstone"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingneckroguetowntalkstone.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingRingActiveNomag
+  parent: RockhillRogueTestScenery
+  name: "display ring of null magic"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingringactivenomag.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingShoesRoguetownArmor
+  parent: RockhillRogueTestScenery
+  name: "display dark boots"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingshoesroguetownarmor.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingShoesRoguetownArmorSteel
+  parent: RockhillRogueTestScenery
+  name: "display steel plated boots"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingshoesroguetownarmorsteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorArmordress
+  parent: RockhillRogueTestScenery
+  name: "display padded dress"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorarmordress.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorArmordressAlt
+  parent: RockhillRogueTestScenery
+  name: "display padded dress"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorarmordressalt.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorChainmailHauberk
+  parent: RockhillRogueTestScenery
+  name: "display hauberk"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorchainmailhauberk.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorGambeson
+  parent: RockhillRogueTestScenery
+  name: "display gambeson"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorgambeson.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorLeather
+  parent: RockhillRogueTestScenery
+  name: "display leather armor"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorleather.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorLeatherStudded
+  parent: RockhillRogueTestScenery
+  name: "display studded leather armor"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorleatherstudded.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingSuitRoguetownArmorPlate
+  parent: RockhillRogueTestScenery
+  name: "display steel half-plate"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingsuitroguetownarmorplate.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingUnderRoguetownChainlegs
+  parent: RockhillRogueTestScenery
+  name: "display chain chausses"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingunderroguetownchainlegs.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingUnderRoguetownTights
+  parent: RockhillRogueTestScenery
+  name: "display tights"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingunderroguetowntights.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingUnderRoguetownTrou
+  parent: RockhillRogueTestScenery
+  name: "display work trousers"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingunderroguetowntrou.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingWristsRoguetownBracers
+  parent: RockhillRogueTestScenery
+  name: "display bracers"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingwristsroguetownbracers.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayClothingWristsRoguetownBracersLeather
+  parent: RockhillRogueTestScenery
+  name: "display leather bracers"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-clothingwristsroguetownbracersleather.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayBow
+  parent: RockhillRogueTestScenery
+  name: "display bow"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-bow.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayCrossbow
+  parent: RockhillRogueTestScenery
+  name: "display crossbow"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-crossbow.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayCloth
+  parent: RockhillRogueTestScenery
+  name: "display cloth"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-cloth.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayNeedle
+  parent: RockhillRogueTestScenery
+  name: "display needle"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-needle.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayReagentcontainersGlassBucketWooden
+  parent: RockhillRogueTestScenery
+  name: "display bucket"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-reagentcontainersglassbucketwooden.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayCoal
+  parent: RockhillRogueTestScenery
+  name: "display coal"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-coal.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayGold
+  parent: RockhillRogueTestScenery
+  name: "display raw gold"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-gold.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayIron
+  parent: RockhillRogueTestScenery
+  name: "display raw iron"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-iron.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayEaglebeak
+  parent: RockhillRogueTestScenery
+  name: "display eagle's beak"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-eaglebeak.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayEaglebeakLucerne
+  parent: RockhillRogueTestScenery
+  name: "display lucerne"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-eaglebeaklucerne.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayFlail
+  parent: RockhillRogueTestScenery
+  name: "display flail"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-flail.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayFlailSflail
+  parent: RockhillRogueTestScenery
+  name: "display flail"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-flailsflail.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayGreatsword
+  parent: RockhillRogueTestScenery
+  name: "display greatsword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-greatsword.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayGreatswordZwei
+  parent: RockhillRogueTestScenery
+  name: "display zweihander"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-greatswordzwei.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHalberd
+  parent: RockhillRogueTestScenery
+  name: "display halberd"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-halberd.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHalberdBardiche
+  parent: RockhillRogueTestScenery
+  name: "display bardiche"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-halberdbardiche.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHammerIron
+  parent: RockhillRogueTestScenery
+  name: "display hammer"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-hammeriron.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHammerSteel
+  parent: RockhillRogueTestScenery
+  name: "display claw hammer"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-hammersteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHuntingknifeIdagger
+  parent: RockhillRogueTestScenery
+  name: "display iron dagger"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-huntingknifeidagger.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHuntingknifeIdaggerSilver
+  parent: RockhillRogueTestScenery
+  name: "display silver dagger"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-huntingknifeidaggersilver.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHuntingknifeIdaggerSteel
+  parent: RockhillRogueTestScenery
+  name: "display steel dagger"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-huntingknifeidaggersteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceCudgel
+  parent: RockhillRogueTestScenery
+  name: "display cudgel"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macecudgel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceGoden
+  parent: RockhillRogueTestScenery
+  name: "display Goedendag"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macegoden.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceGodenSteel
+  parent: RockhillRogueTestScenery
+  name: "display grand mace"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macegodensteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceSteel
+  parent: RockhillRogueTestScenery
+  name: "display steel mace"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macesteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceWoodclub
+  parent: RockhillRogueTestScenery
+  name: "display wooden club"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macewoodclub.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMaceWsword
+  parent: RockhillRogueTestScenery
+  name: "display wooden sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-macewsword.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayPick
+  parent: RockhillRogueTestScenery
+  name: "display iron pick"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-pick.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayShieldTower
+  parent: RockhillRogueTestScenery
+  name: "display tower shield"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-shieldtower.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayShieldTowerMetal
+  parent: RockhillRogueTestScenery
+  name: "display kite shield"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-shieldtowermetal.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayShieldWood
+  parent: RockhillRogueTestScenery
+  name: "display wooden shield"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-shieldwood.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayShovel
+  parent: RockhillRogueTestScenery
+  name: "display shovel"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-shovel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySpear
+  parent: RockhillRogueTestScenery
+  name: "display spear"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-spear.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySpearBillhook
+  parent: RockhillRogueTestScenery
+  name: "display billhook"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-spearbillhook.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayStoneaxe
+  parent: RockhillRogueTestScenery
+  name: "display stone axe"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-stoneaxe.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayStoneaxeBattle
+  parent: RockhillRogueTestScenery
+  name: "display battle axe"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-stoneaxebattle.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayStoneaxeWoodcut
+  parent: RockhillRogueTestScenery
+  name: "display axe"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-stoneaxewoodcut.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySword
+  parent: RockhillRogueTestScenery
+  name: "display sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-sword.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordCutlass
+  parent: RockhillRogueTestScenery
+  name: "display cutlass"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordcutlass.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordDecorated
+  parent: RockhillRogueTestScenery
+  name: "display engraved sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-sworddecorated.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordIron
+  parent: RockhillRogueTestScenery
+  name: "display sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordiron.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordLong
+  parent: RockhillRogueTestScenery
+  name: "display bastard sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordlong.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordLongExe
+  parent: RockhillRogueTestScenery
+  name: "display execution sword"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordlongexe.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordRapier
+  parent: RockhillRogueTestScenery
+  name: "display rapier"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordrapier.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordRapierDec
+  parent: RockhillRogueTestScenery
+  name: "display rapier"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordrapierdec.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordSabre
+  parent: RockhillRogueTestScenery
+  name: "display sabre"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordsabre.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySwordSabreDec
+  parent: RockhillRogueTestScenery
+  name: "display sabre"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-swordsabredec.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayTongs
+  parent: RockhillRogueTestScenery
+  name: "display tongs"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-tongs.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayWoodstaff
+  parent: RockhillRogueTestScenery
+  name: "display wooden staff"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-woodstaff.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayWoodstaffAries
+  parent: RockhillRogueTestScenery
+  name: "display staff of the shepherd"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-woodstaffaries.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayAmmoholderQuiverArrows
+  parent: RockhillRogueTestScenery
+  name: "display full quiver"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-ammoholderquiverarrows.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayReagentcontainersGlassCupSteel
+  parent: RockhillRogueTestScenery
+  name: "display steel goblet"
+  description: An original Redmoon prop for display. It is not usable equipment in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-reagentcontainersglasscupsteel.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayHealthPotion
+  parent: RockhillRogueTestScenery
+  name: display health potion
+  description: A decorative Redmoon potion bottle. It cannot be consumed in this build.
+  components:
+  - type: Sprite
+    drawdepth: Items
+    layers:
+    - sprite: Rockhill/Roguetest/health-potion-fill.rsi
+      state: icon
+      color: "#FF0000D2"
+    - sprite: Rockhill/Roguetest/health-potion-body.rsi
+      state: icon
+    - sprite: Rockhill/Roguetest/health-potion-cork.rsi
+      state: icon
+
+- type: entity
+  id: RockhillRogueTestDisplayHoe
+  parent: RockhillRogueTestScenery
+  name: display hoe
+  description: An original Redmoon prop for display. It is not usable in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-hoe.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplaySickle
+  parent: RockhillRogueTestScenery
+  name: display sickle
+  description: An original Redmoon prop for display. It is not usable in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-sickle.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayThresher
+  parent: RockhillRogueTestScenery
+  name: display thresher
+  description: An original Redmoon prop for display. It is not usable in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-thresher.rsi
+    state: icon
+    drawdepth: Items
+
+- type: entity
+  id: RockhillRogueTestDisplayMasterMail
+  parent: RockhillRogueTestScenery
+  name: master mailbox
+  description: An original Redmoon prop for display. It is not usable in this build.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Roguetest/display-master-mail.rsi
+    state: icon
+    drawdepth: Items
+    offset: "0,1"
+
+- type: entity
+  id: RockhillRogueTestDisplayWaterBin
+  parent: RockhillRogueTestDenseScenery
+  name: water-filled wooden bin
+  description: An original Redmoon prop for display. It is not a usable container.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Rockhill/Roguetest/display-wash-bin.rsi
+      state: icon
+    - sprite: Rockhill/Roguetest/display-wash-bin-liquid.rsi
+      state: icon
+      color: "#AAAAAA64"

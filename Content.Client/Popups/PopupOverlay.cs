@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Examine;
+using Content.Client.Rockhill;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -82,8 +83,12 @@ public sealed class PopupOverlay : Overlay
             ourPos = viewPos.Position;
         }
 
+        var vision = _entManager.System<RockhillVisionOverlaySystem>();
         foreach (var popup in _popup.WorldLabels)
         {
+            if (vision.IsActorHidden(popup.InitialPos.EntityId, args.ViewportControl))
+                continue;
+
             var mapPos = _transform.ToMapCoordinates(popup.InitialPos);
 
             if (mapPos.MapId != args.MapId)

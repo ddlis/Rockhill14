@@ -129,7 +129,8 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        if (!HandIsEmpty(ent, hand) && !TryDrop(ent, hand, checkActionBlocker: checkActionBlocker))
+        if (!IsRockhillHandUsable(ent, hand) ||
+            !HandIsEmpty(ent, hand) && !TryDrop(ent, hand, checkActionBlocker: checkActionBlocker))
             return false;
 
         return TryPickup(ent, entity, hand, checkActionBlocker, animate: animate, handsComp: handsComp, item: item);
@@ -149,7 +150,8 @@ public abstract partial class SharedHandsSystem
 
         foreach (var hand in handsComp.Hands.Keys)
         {
-            if (TryDrop((uid, handsComp), hand, checkActionBlocker: checkActionBlocker) &&
+            if (IsRockhillHandUsable((uid, handsComp), hand) &&
+                TryDrop((uid, handsComp), hand, checkActionBlocker: checkActionBlocker) &&
                 TryPickup(uid, entity, hand, checkActionBlocker: checkActionBlocker, handsComp: handsComp))
             {
                 return true;
@@ -182,7 +184,8 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(uid, ref handsComp, false))
             return false;
 
-        if (!ContainerSystem.TryGetContainer(uid, handId, out var handContainer))
+        if (!IsRockhillHandUsable((uid, handsComp), handId) ||
+            !ContainerSystem.TryGetContainer(uid, handId, out var handContainer))
             return false;
 
         if (handContainer.ContainedEntities.FirstOrNull() != null)
@@ -278,7 +281,8 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(uid, ref hands))
             return;
 
-        if (!ContainerSystem.TryGetContainer(uid, hand, out var handContainer))
+        if (!IsRockhillHandUsable((uid, hands), hand) ||
+            !ContainerSystem.TryGetContainer(uid, hand, out var handContainer))
             return;
 
         if (handContainer.ContainedEntities.FirstOrNull() != null)

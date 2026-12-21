@@ -1,0 +1,10 @@
+Original unmodified OGGs from the pinned BlueMoon-Labs/Redmoon-Keep revision cc1361073dafc5056d691c789d35d108d947865f.
+Source and upstream credit (Redmoon Keep and inherited Rogue/Blackstone contributors):
+https://github.com/BlueMoon-Labs/Redmoon-Keep/tree/cc1361073dafc5056d691c789d35d108d947865f/sound/combat/fracture
+fracturewet-1 through -3: fracturewet (1) through (3), wetbreak ordinary fractures.
+headcrush-1 through -4: headcrush (1) through (4), cranial/head fracture subtype.
+fracturedry-1 through -3: fracturedry (1) through (3), dislocations.
+Original mapping: code/datums/wounds/types/fractures.dm and dislocations.dm.
+License and upstream attribution: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license
+
+crit2.ogg: unchanged sound/combat/crit2.ogg from BlueMoon-Labs/Redmoon-Keep cc1361073dafc5056d691c789d35d108d947865f, inherited CC BY-SA 3.0 terms, credited to upstream and Redmoon contributors.

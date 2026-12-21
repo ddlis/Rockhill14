@@ -10,7 +10,7 @@ public record struct BleedModifierEvent(float BleedAmount, float BleedReductionA
 
 /// <summary>Selects the localized passive clotting rate before general blood modifiers.</summary>
 [ByRefEvent]
-public record struct RockhillClottingEvent(float Reduction);
+public record struct RockhillClottingEvent(float Reduction, float AdditionalWoundBleed = 0f);
 
 /// <summary>One living Rockhill Human blood cycle, after the blood loss and oxygen updates.</summary>
 [ByRefEvent]

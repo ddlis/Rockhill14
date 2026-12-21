@@ -6,6 +6,7 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Cloning.Events;
 using Content.Shared.Hands.Components;
+using Content.Shared.Rockhill;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.VirtualItem;
@@ -198,9 +199,37 @@ public abstract partial class SharedHandsSystem
         TrySetActiveHand(eventArgs.SenderSession.AttachedEntity.Value, msg.HandName);
     }
 
-    /// <summary>
-    ///     Get any empty hand. Prioritizes the currently active hand.
-    /// </summary>
+    /// <summary>Whether the hand is currently functional for Rockhill actions.</summary>
+    public bool IsRockhillHandUsable(Entity<HandsComponent?> ent, string? handId)
+    {
+        if (!TryComp<RockhillVitalityComponent>(ent, out var anatomy) ||
+            !TryGetHand(ent, handId, out var hand))
+            return true;
+
+        return hand.Value.Location switch
+        {
+            HandLocation.Left => !anatomy.LeftHandDisabled,
+            HandLocation.Right => !anatomy.RightHandDisabled,
+            _ => true,
+        };
+    }
+
+    /// <summary>Whether the active hand is free to act on the world, independent of inventory or injuries.</summary>
+    public bool CanUseActiveHandForRockhillWorldAction(EntityUid actor)
+    {
+        if (!TryComp<RockhillRestrainedHandsComponent>(actor, out var restrained) ||
+            !TryGetHand(actor, GetActiveHand(actor), out var hand))
+            return true;
+
+        return hand.Value.Location switch
+        {
+            HandLocation.Left => !restrained.Left,
+            HandLocation.Right => !restrained.Right,
+            _ => true,
+        };
+    }
+
+    /// <summary>Finds a functional empty hand, preferring the active hand.</summary>
     public bool TryGetEmptyHand(Entity<HandsComponent?> ent, [NotNullWhen(true)] out string? emptyHand)
     {
         emptyHand = null;
@@ -209,7 +238,7 @@ public abstract partial class SharedHandsSystem
 
         foreach (var hand in EnumerateHands(ent))
         {
-            if (HandIsEmpty(ent, hand))
+            if (IsRockhillHandUsable(ent, hand) && HandIsEmpty(ent, hand))
             {
                 emptyHand = hand;
                 return true;
@@ -231,7 +260,7 @@ public abstract partial class SharedHandsSystem
 
         foreach (var hand in EnumerateHands(entity))
         {
-            if (!HandIsEmpty(entity, hand))
+            if (!IsRockhillHandUsable(entity, hand) || !HandIsEmpty(entity, hand))
                 continue;
             hands++;
         }
@@ -719,7 +748,7 @@ public abstract partial class SharedHandsSystem
         var free = 0;
         foreach (var name in ent.Comp.Hands.Keys)
         {
-            if (HandIsEmpty(ent, name))
+            if (IsRockhillHandUsable(ent, name) && HandIsEmpty(ent, name))
                 free++;
         }
 
@@ -739,7 +768,7 @@ public abstract partial class SharedHandsSystem
         var freeable = 0;
         foreach (var name in hands.Comp.Hands.Keys)
         {
-            if (except != null && GetHeldItem(hands.AsNullable(), name) == except)
+            if (!IsRockhillHandUsable(hands, name) || except != null && GetHeldItem(hands.AsNullable(), name) == except)
                 continue;
 
             if (HandIsEmpty(hands.AsNullable(), name) || CanDropHeld(hands, name))

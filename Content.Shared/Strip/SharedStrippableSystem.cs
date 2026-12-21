@@ -261,6 +261,9 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         EntityUid item,
         string slot)
     {
+        if (user != target && !_handsSystem.CanUseActiveHandForRockhillWorldAction(user))
+            return false;
+
         if (!_inventorySystem.TryGetSlotEntity(target, slot, out var slotItem))
         {
             _popupSystem.PopupCursor(Loc.GetString("strippable-component-item-slot-free-message", ("owner", Identity.Entity(target, EntityManager))), user);
@@ -484,7 +487,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         if (!Resolve(target, ref target.Comp))
             return false;
 
-        if (!target.Comp.CanBeStripped)
+        if (!target.Comp.CanBeStripped || user != target.Owner && !_handsSystem.CanUseActiveHandForRockhillWorldAction(user))
             return false;
 
         if (!_handsSystem.TryGetHand(target, handName, out _))

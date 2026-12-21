@@ -29,6 +29,7 @@ public abstract partial class BaseBubble : Control
     protected float VerticalOffsetAchieved;
 
     public Vector2 ContentSize { get; protected set; }
+    protected UIBox2 ProjectedPixelBounds { get; private set; }
 
     protected readonly EntityUid SenderEntity;
 
@@ -91,6 +92,8 @@ public abstract partial class BaseBubble : Control
 
         var height = MathF.Ceiling(MathHelper.Clamp(lowerCenter.Y - screenPos.Y, 0, ContentSize.Y));
         SetHeight = height;
+        ProjectedPixelBounds = UIBox2.FromDimensions((Vector2) parent.GlobalPixelPosition + screenPos * UIScale,
+            new Vector2(ContentSize.X, height) * UIScale);
         return true;
     }
 }

@@ -1,0 +1,8 @@
+Original Redmoon Keep and upstream Azure Peak contributors; audio copied byte-for-byte.
+Source commit: https://github.com/BlueMoon-Labs/Redmoon-Keep/tree/cc1361073dafc5056d691c789d35d108d947865f
+grip-start.ogg: sound/combat/shove.ogg
+grip-upgrade.ogg: sound/foley/grab.ogg
+grip-struggle.ogg: sound/foley/struggle.ogg
+All three match Azure Peak at 2683435b08d32b38f008aad058361fc0d45f0bc7.
+Inherited audio: https://creativecommons.org/licenses/by-sa/3.0/
+Upstream terms: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license

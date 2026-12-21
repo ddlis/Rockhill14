@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Client.DamageOverlay;
+using Content.Client.Rockhill;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -171,7 +172,12 @@ namespace Content.Client.Viewport
 
             DebugTools.AssertNotNull(_viewport);
 
-            _viewport!.Render();
+            var drawBox = GetDrawBox();
+            var drawBoxGlobal = drawBox.Translated(GlobalPixelPosition);
+            if (ReferenceEquals(_eyeManager.MainViewport, this))
+                _entityManager.System<RockhillVisionOverlaySystem>().RenderMainViewport(this, _viewport!, drawBoxGlobal);
+            else
+                _viewport!.Render();
 
             if (_queuedScreenshots.Count != 0)
             {
@@ -188,9 +194,7 @@ namespace Content.Client.Viewport
                 _queuedScreenshots.Clear();
             }
 
-            var drawBox = GetDrawBox();
-            var drawBoxGlobal = drawBox.Translated(GlobalPixelPosition);
-            _viewport.RenderScreenOverlaysBelow(handle, this, drawBoxGlobal);
+            _viewport!.RenderScreenOverlaysBelow(handle, this, drawBoxGlobal);
 
             ApplySharpnessShader(handle);
 

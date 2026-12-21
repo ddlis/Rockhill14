@@ -73,6 +73,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
+        if (altDown == BoundKeyState.Down && (HasRockhillActiveGrip(entity) || SuppressRockhillBareSecondary(entity, weaponUid)))
+            return;
 
         if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down || _cfg.GetCVar(CCVars.ControlHoldToAttackMelee))
         {
@@ -134,7 +136,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Heavy attack.
         if (altDown == BoundKeyState.Down)
         {
-            // If it's an unarmed attack then do a disarm
+            // Stock bare disarm is not a Rockhill hand intent. Leave held-weapon secondary alone.
             if (weapon.AltDisarm && weaponUid == entity)
             {
                 ClientDisarm(entity, mousePos, coordinates);
@@ -146,7 +148,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // Light attack
-        if (useDown == BoundKeyState.Down)
+        if (useDown == BoundKeyState.Down && !SuppressRockhillBareFallbackLight(entity, weaponUid))
             ClientLightAttack(entity, mousePos, coordinates, weaponUid, weapon);
     }
 
@@ -183,6 +185,13 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (targetMap.MapId != userXform.MapID)
             return;
 
+        if (UsesRockhillSectorSmash(user, meleeUid))
+        {
+            // Delayed SMASH chooses its victim on the server at release, not click time.
+            RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), new(), GetNetCoordinates(coordinates)));
+            return;
+        }
+
         var userPos = TransformSystem.GetWorldPosition(userXform);
         var direction = targetMap.Position - userPos;
 
@@ -214,6 +223,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         if (_stateManager.CurrentState is GameplayStateBase screen)
             target = screen.GetClickedEntity(mousePos);
+
+        if (_inputManager.IsKeyDown(Keyboard.Key.Control) && Interaction.IsRockhillHumanoidControlTarget(attacker, target))
+            return;
 
         // Don't light-attack if interaction will be handling this instead
         if (Interaction.CombatModeCanHandInteract(attacker, target))

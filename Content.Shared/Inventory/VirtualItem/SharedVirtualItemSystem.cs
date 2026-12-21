@@ -121,7 +121,7 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
 
             foreach (var hand in _handsSystem.EnumerateHands(user))
             {
-                if (!_handsSystem.TryGetHeldItem(user, hand, out var held))
+                if (!_handsSystem.IsRockhillHandUsable(user, hand) || !_handsSystem.TryGetHeldItem(user, hand, out var held))
                     continue;
 
                 if (held == blockingEnt)
@@ -138,7 +138,7 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
             }
         }
 
-        if (empty == null)
+        if (empty == null || !_handsSystem.IsRockhillHandUsable(user, empty))
             return false;
 
         if (!TrySpawnVirtualItem(blockingEnt, user, out virtualItem))

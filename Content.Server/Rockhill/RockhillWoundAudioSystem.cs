@@ -17,7 +17,11 @@ public sealed class RockhillWoundAudioSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
 
+    private static readonly SoundCollectionSpecifier FractureWet = new("RockhillFractureWet");
+    private static readonly SoundCollectionSpecifier FractureDry = new("RockhillFractureDry");
+    private static readonly SoundCollectionSpecifier HeadCrush = new("RockhillHeadCrush");
     private static readonly SoundPathSpecifier CriticalWound = new("/Audio/Rockhill/crit.ogg");
+    private static readonly SoundPathSpecifier AbdominalWound = new("/Audio/Rockhill/crit2.ogg");
     private static readonly SoundCollectionSpecifier[] Male = [new("RockhillMalePain"), new("RockhillMalePaincrit"), new("RockhillMalePainscream")];
     private static readonly SoundCollectionSpecifier[] Female = [new("RockhillFemalePain"), new("RockhillFemalePaincrit"), new("RockhillFemalePainscream")];
 
@@ -28,6 +32,17 @@ public sealed class RockhillWoundAudioSystem : EntitySystem
         _audio.PlayPvs(CriticalWound, uid);
         PlayVoice(uid, VoiceCue.Critical);
     }
+
+    public void PlayAbdominalWound(EntityUid uid)
+    {
+        _audio.PlayPvs(AbdominalWound, uid);
+        PlayVoice(uid, VoiceCue.Critical);
+    }
+
+    public void PlayFracture(EntityUid uid, RockhillHitZone zone) =>
+        _audio.PlayPvs(zone == RockhillHitZone.Head ? HeadCrush : FractureWet, uid);
+
+    public void PlayDislocation(EntityUid uid) => _audio.PlayPvs(FractureDry, uid);
 
     public void PlayVoice(EntityUid uid, VoiceCue cue)
     {

@@ -13,6 +13,9 @@ public sealed partial class RockhillSprintComponent : Component
     public float Current;
     public float Energy;
     public float RecoveryRemaining;
+    // Elapsed time since the last transition to zero green; negative when no episode is active.
+    public float ExhaustionAge = -1f;
+    public bool FallOnExhaustion;
     public bool Active;
     public EntityUid? Action;
 }

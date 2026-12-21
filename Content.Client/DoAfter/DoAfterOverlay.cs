@@ -1,5 +1,8 @@
 using System.Numerics;
+using Content.Client.Rockhill;
 using Content.Shared.DoAfter;
+using Content.Shared.Rockhill;
+using Content.Shared.Stunnable;
 using Content.Client.UserInterface.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -26,6 +29,11 @@ public sealed class DoAfterOverlay : Overlay
     private readonly SpriteSystem _sprite;
 
     private readonly Texture _barTexture;
+    private readonly Texture[] _rockhillProgressFrames;
+    private static readonly TimeSpan RockhillAnimationTime = TimeSpan.FromSeconds(0.5);
+    private static readonly Color RockhillCancelledColor = Color.FromHex("#ec9385");
+    internal const int RockhillFrameCount = 21;
+    internal const int RockhillStackPixels = 6;
     private readonly ShaderInstance _unshadedShader;
 
     /// <summary>
@@ -61,6 +69,13 @@ public sealed class DoAfterOverlay : Overlay
         var sprite = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/progress_bar.rsi"), "icon");
         _barTexture = _entManager.EntitySysManager.GetEntitySystem<SpriteSystem>().Frame0(sprite);
 
+        _rockhillProgressFrames = new Texture[RockhillFrameCount];
+        for (var frame = 0; frame < _rockhillProgressFrames.Length; frame++)
+        {
+            var specifier = new SpriteSpecifier.Texture(new($"/Textures/Rockhill/Hud/redmoon/progress/prog_bar_{frame * 5}.png"));
+            _rockhillProgressFrames[frame] = _sprite.Frame0(specifier);
+        }
+
         _unshadedShader = protoManager.Index(UnshadedShader).Instance();
     }
 
@@ -81,9 +96,13 @@ public sealed class DoAfterOverlay : Overlay
         var localEnt = _player.LocalSession?.AttachedEntity;
 
         var metaQuery = _entManager.GetEntityQuery<MetaDataComponent>();
+        var vision = _entManager.System<RockhillVisionOverlaySystem>();
         var enumerator = _entManager.AllEntityQueryEnumerator<ActiveDoAfterComponent, DoAfterComponent, SpriteComponent, TransformComponent>();
         while (enumerator.MoveNext(out var uid, out _, out var comp, out var sprite, out var xform))
         {
+            if (vision.IsActorHiddenInWorld(uid, args.Viewport))
+                continue;
+
             if (xform.MapID != args.MapId)
                 continue;
 
@@ -112,6 +131,7 @@ public sealed class DoAfterOverlay : Overlay
             var matty = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matty);
 
+            var useLocalRockhillDots = uid == localEnt && _entManager.HasComponent<RockhillCharacterStatsComponent>(uid);
             var offset = 0f;
 
             var isInContainer = _container.IsEntityOrParentInContainer(uid, meta, xform);
@@ -142,6 +162,19 @@ public sealed class DoAfterOverlay : Overlay
                 var yFinished = spriteBounds.Height / 2f + 0.05f;
                 var yStart = yFinished / 6f;
                 var yOffset = MathHelper.Lerp(yStart, yFinished, Easings.OutSine((float)Math.Clamp(elapsed / MaxYPosTime, 0.0, 1.0)));
+
+                if (UsesRockhillProgress(useLocalRockhillDots, doAfter.Args.Event))
+                {
+                    var sample = SampleRockhillProgress(elapsed, doAfter.Args.Delay,
+                        doAfter.CancelledTime is { } cancelled ? cancelled - doAfter.StartTime : null, maxAlpha);
+                    var texture = _rockhillProgressFrames[sample.Frame];
+                    var dotPosition = new Vector2(-texture.Width * 0.5f / EyeManager.PixelsPerMeter,
+                        yOffset / scale + offset / EyeManager.PixelsPerMeter * scale);
+                    var tint = doAfter.CancelledTime == null ? Color.White : RockhillCancelledColor;
+                    handle.DrawTexture(texture, dotPosition, tint.WithAlpha(sample.Alpha));
+                    offset += RockhillStackPixels / scale;
+                    continue;
+                }
 
                 // Position above the entity (we've already applied the matrix transform to the entity itself)
                 // Offset by the texture size for every do_after we have.
@@ -176,6 +209,23 @@ public sealed class DoAfterOverlay : Overlay
                 offset += _barTexture.Height / scale;
             }
         }
+    }
+
+    internal static bool UsesRockhillProgress(bool localRockhill, DoAfterEvent ev) =>
+        localRockhill || ev is TryStandDoAfterEvent { RockhillDots: true };
+
+    internal static (int Frame, float Alpha) SampleRockhillProgress(TimeSpan elapsed, TimeSpan duration,
+        TimeSpan? cancelledAt, float maxAlpha)
+    {
+        var stagedElapsed = cancelledAt ?? (elapsed < duration ? elapsed : duration);
+        var progress = duration <= TimeSpan.Zero ? 1d : Math.Clamp(stagedElapsed / duration, 0d, 1d);
+        // The original rounds to the nearest 5 percent to choose an authored atlas cell.
+        var frame = (int) Math.Round(progress * (RockhillFrameCount - 1), MidpointRounding.AwayFromZero);
+        var alpha = (float) Math.Clamp(stagedElapsed / RockhillAnimationTime, 0d, 1d);
+        var fadeStarts = cancelledAt ?? duration;
+        if (elapsed >= fadeStarts)
+            alpha *= 1f - (float) Math.Clamp((elapsed - fadeStarts) / RockhillAnimationTime, 0d, 1d);
+        return (frame, alpha * maxAlpha);
     }
 
     public Color GetProgressColor(float progress, float alpha = 1f)

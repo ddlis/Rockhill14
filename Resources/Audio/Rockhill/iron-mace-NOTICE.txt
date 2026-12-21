@@ -1,0 +1,17 @@
+Original Redmoon Keep and upstream Rogue contributors, repacked unchanged.
+Pinned revision: https://github.com/BlueMoon-Labs/Redmoon-Keep/tree/cc1361073dafc5056d691c789d35d108d947865f
+The identical inherited in-hand sprites and sounds are also present in upstream Azure Peak
+revision 2683435b08d32b38f008aad058361fc0d45f0bc7 (CC BY-SA 3.0).
+License: https://creativecommons.org/licenses/by-sa/3.0/
+The selected floor sprite differs from that upstream version and is attributed as
+Redmoon original/revised art under AGPL-3.0-only per the pinned README.
+https://www.gnu.org/licenses/agpl-3.0.html
+Upstream attribution and exceptions: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license
+
+Art: icons/roguetown/weapons/32.dmi (mace, cell 150), icons/mob/inhands/weapons/
+melee_lefthand.dmi and melee_righthand.dmi (mace_greyscale, cells 96–99).
+Audio: sound/combat/hits/blunt/metalblunt (1–3).ogg and
+sound/combat/wooshes/blunt/wooshmed (1–3).ogg, byte for byte.
+Gameplay source: code/game/objects/items/rogueweapons/melee/blunt.dm, iron mace / strike / smash.
+Rockhill keeps the baseline Strike with both grips, plus its normal right-click
+sweep. The optional alternate Strong stance is separate from Redmoon's weapon-specific Smash.

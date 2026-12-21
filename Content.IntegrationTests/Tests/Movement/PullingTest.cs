@@ -9,6 +9,7 @@ namespace Content.IntegrationTests.Tests.Movement;
 public sealed class PullingTest : MovementTest
 {
     protected override int Tiles => 4;
+    protected override string PlayerPrototype => "MobDwarf"; // Rockhill humans intentionally bypass this vanilla shortcut.
 
     [Test]
     public async Task PullTest()

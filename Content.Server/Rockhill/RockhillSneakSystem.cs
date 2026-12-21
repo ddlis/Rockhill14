@@ -151,6 +151,7 @@ public sealed class RockhillSneakSystem : EntitySystem
             EntityManager.System<RockhillSprintSystem>().Disable(uid);
         else
         {
+            EntityManager.System<RockhillMovementHoldSystem>().ForgetHeldMode(uid, sprint: false);
             SetHidden(uid, comp, false);
             SetOwnerOpacity(uid, comp.Skill, 100);
         }

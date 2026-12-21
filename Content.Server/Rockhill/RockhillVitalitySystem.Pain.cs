@@ -107,25 +107,24 @@ public sealed partial class RockhillVitalitySystem
     private static bool IsArteriallyImpaired(RockhillVitalityComponent anatomy, RockhillHitZone zone, TimeSpan now) =>
         anatomy.LocalArterialBleeding.TryGetValue(zone, out var wound) && wound.ImpairedUntil > now;
 
-    private bool IsUsingArteriallyImpairedArm(EntityUid uid, RockhillVitalityComponent anatomy)
+    private bool IsUsingDisabledArm(EntityUid uid, RockhillVitalityComponent anatomy, string? handId)
     {
-        if (anatomy.LocalArterialBleeding.Count == 0 && anatomy.BoneInjuries.Count == 0 ||
-            !_painHands.TryGetHand(uid, _painHands.GetActiveHand(uid), out var hand))
+        if (!_painHands.TryGetHand(uid, handId, out var hand))
             return false;
         var now = _timing.CurTime;
         return hand.Value.Location switch
         {
-            HandLocation.Left => IsArteriallyImpaired(anatomy, RockhillHitZone.LeftArm, now) ||
-                IsBoneDisabled(anatomy, RockhillHitZone.LeftArm, now),
-            HandLocation.Right => IsArteriallyImpaired(anatomy, RockhillHitZone.RightArm, now) ||
-                IsBoneDisabled(anatomy, RockhillHitZone.RightArm, now),
+            HandLocation.Left => IsArmDisabled(uid, anatomy, RockhillHitZone.LeftArm, now),
+            HandLocation.Right => IsArmDisabled(uid, anatomy, RockhillHitZone.RightArm, now),
             _ => false,
         };
     }
 
     private void OnArterialArmAttack(EntityUid uid, RockhillVitalityComponent anatomy, AttackAttemptEvent args)
     {
-        if (IsUsingArteriallyImpairedArm(uid, anatomy) ||
+        var handId = args.Weapon is {} weapon && _painHands.IsHolding(uid, weapon.Owner, out var heldIn)
+            ? heldIn : _painHands.GetActiveHand(uid);
+        if (IsUsingDisabledArm(uid, anatomy, handId) ||
             (anatomy.HasFracture(RockhillHitZone.Jaw) || anatomy.HasFracture(RockhillHitZone.Head)) &&
             args.Weapon?.Comp.Animation == "WeaponArcBite")
             args.Cancel();
@@ -133,7 +132,7 @@ public sealed partial class RockhillVitalitySystem
 
     private void OnArterialArmUse(EntityUid uid, RockhillVitalityComponent anatomy, UseAttemptEvent args)
     {
-        if (_painHands.GetActiveItem(uid) == args.Used && IsUsingArteriallyImpairedArm(uid, anatomy))
+        if (_painHands.IsHolding(uid, args.Used, out var handId) && IsUsingDisabledArm(uid, anatomy, handId))
             args.Cancel();
     }
 
@@ -175,6 +174,11 @@ public sealed partial class RockhillVitalitySystem
         if (anatomy.ArterialSlowEnds != TimeSpan.Zero && anatomy.ArterialSlowEnds <= now)
         {
             anatomy.ArterialSlowEnds = TimeSpan.Zero;
+            refreshArterialMovement = true;
+        }
+        if (anatomy.AbdominalImpactEnds != TimeSpan.Zero && anatomy.AbdominalImpactEnds <= now)
+        {
+            anatomy.AbdominalImpactEnds = TimeSpan.Zero;
             refreshArterialMovement = true;
         }
         if (refreshArterialMovement)
@@ -230,7 +234,7 @@ public sealed partial class RockhillVitalitySystem
         if (_standing.IsDown(uid))
             return;
 
-        var endurance = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.Endurance : 10;
+        var endurance = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.EffectiveEndurance : 10;
         var threshold = PainCollapseChance(endurance) / 100f;
         if (anatomy.PainPercent >= 100 && roll < threshold)
         {
@@ -351,7 +355,7 @@ public sealed partial class RockhillVitalitySystem
 #pragma warning restore CS0618
     {
         if (!args.DamageIncreased || args.DamageDelta is not { } damage ||
-            args.Origin == null || args.Origin == uid || _mobState.IsDead(uid) ||
+            args.Origin == null || _mobState.IsDead(uid) ||
             !TryComp<RockhillVitalityComponent>(uid, out var anatomy))
             return;
 
@@ -366,19 +370,20 @@ public sealed partial class RockhillVitalitySystem
 
         var blunt = Amount(damage, "Blunt").Float();
 
+        var selfInflicted = args.Origin == uid;
         var now = _timing.CurTime;
-        var constitution = stats.Constitution;
+        var constitution = stats.EffectiveConstitution;
         if (anatomy.ScopedMeleeZone is { } aim)
         {
             var zone = ResolveZone(uid, aim);
             var anatomicalBone = RockhillVitalityComponent.IsEye(zone) ? RockhillHitZone.Head : zone;
-            if (anatomy.ScopedBoneAttack is { } attack)
+            if (anatomy.ScopedBoneAttack is { } attack && (!selfInflicted || blunt > 0f))
                 TryInjureBone(uid, anatomy, anatomicalBone, attack, damage, constitution, now);
-            if (blunt > 0f && _mobState.IsAlive(uid) && !anatomy.BoneCrawl && !anatomy.SkeletalParalysis)
+            if (!selfInflicted && blunt > 0f && _mobState.IsAlive(uid) && !anatomy.BoneCrawl && !anatomy.SkeletalParalysis)
                 ApplyLocalBluntTrauma(uid, anatomy, anatomicalBone, constitution, blunt, now);
         }
 
-        if (trauma <= 10f || !_mobState.IsAlive(uid) || anatomy.PainShock != RockhillPainShock.None)
+        if (selfInflicted || trauma <= 10f || !_mobState.IsAlive(uid) || anatomy.PainShock != RockhillPainShock.None)
             return;
         if (trauma > constitution * (10f / 3f))
         {

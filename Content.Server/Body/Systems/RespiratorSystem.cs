@@ -21,6 +21,7 @@ using Content.Shared.EntityEffects.Effects.Body;
 using Content.Shared.EntityEffects.Effects.Damage;
 using Content.Shared.Metabolism;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Rockhill;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -89,7 +90,7 @@ public sealed partial class RespiratorSystem : EntitySystem
 
             UpdateSaturation(uid, -(float)respirator.UpdateInterval.TotalSeconds, respirator);
 
-            if (!_mobState.IsIncapacitated(uid)) // cannot breathe in crit.
+            if (CanAttemptBreathing(uid))
             {
                 switch (respirator.Status)
                 {
@@ -124,6 +125,10 @@ public sealed partial class RespiratorSystem : EntitySystem
             respirator.SuffocationCycles = 0;
         }
     }
+
+    private bool CanAttemptBreathing(EntityUid uid) =>
+        !_mobState.IsDead(uid) &&
+        (!_mobState.IsIncapacitated(uid) || HasComp<RockhillVitalityComponent>(uid));
 
     public void Inhale(Entity<RespiratorComponent?> entity)
     {
@@ -187,7 +192,7 @@ public sealed partial class RespiratorSystem : EntitySystem
     /// </summary>
     public bool IsBreathing(Entity<RespiratorComponent?> ent)
     {
-        if (_mobState.IsIncapacitated(ent))
+        if (!CanAttemptBreathing(ent))
             return false;
 
         if (!Resolve(ent, ref ent.Comp))

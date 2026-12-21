@@ -1,4 +1,7 @@
+using System.Linq;
 using System.Collections.Generic;
+using Content.Server.Destructible;
+using Content.Shared.Damage.Components;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Body;
 using Content.Shared.Body.Systems;
@@ -23,12 +26,15 @@ namespace Content.Server.Rockhill;
 /// <summary>Projects vanilla damage and blood onto Rockhill's opt-in vitality and injury model.</summary>
 public sealed partial class RockhillVitalitySystem : EntitySystem
 {
-    private static readonly RockhillHitZone[] Zones = Enum.GetValues<RockhillHitZone>();
+    // Foot aim has no separate bodypart or replicated wound record.
+    private static readonly RockhillHitZone[] Zones = Enum.GetValues<RockhillHitZone>()
+        .Where(zone => zone <= RockhillHitZone.Stomach).ToArray();
     private static readonly ProtoId<DamageTypePrototype>[] Brute = ["Blunt", "Slash", "Piercing"];
     private static readonly ProtoId<DamageTypePrototype>[] Burn = ["Heat", "Shock", "Cold", "Caustic"];
     private const float CollapseBloodFraction = BloodstreamSystem.RockhillSurvivalFraction;
 
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private BodySystem _body = default!;
@@ -37,6 +43,8 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private IGameTiming _timing = default!;
+
+    private static readonly TimeSpan HeadTraumaKnockoutDuration = TimeSpan.FromSeconds(5);
 
     public override void Initialize()
     {
@@ -54,12 +62,14 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
 #pragma warning restore CS0618
         SubscribeLocalEvent<RockhillVitalityComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovement);
         SubscribeLocalEvent<RockhillVitalityComponent, DownedEvent>(OnRockhillDowned);
+        SubscribeLocalEvent<RockhillVitalityComponent, StoodEvent>(OnRockhillStood);
     }
 
     private void OnRockhillDowned(EntityUid uid, RockhillVitalityComponent comp, DownedEvent args)
     {
         EntityManager.System<RockhillSprintSystem>().Disable(uid);
         EntityManager.System<RockhillSneakSystem>().Disable(uid);
+        RefreshRockhillCrawlProfile(uid, comp);
     }
 
     private void OnCharacterReady(Entity<RockhillCharacterStatsComponent> ent, ref MapInitEvent args)
@@ -69,6 +79,10 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
             return;
 
         EnsureComp<RockhillVitalityComponent>(ent);
+        // The Rockhill green/blue pools are authoritative; remove the inherited SS14 stun pool.
+        RemComp<StaminaComponent>(ent);
+        EntityManager.System<RockhillNutritionSystem>().InitializeHuman(ent);
+        _destructible.RemoveDamageGibBehavior(ent);
         _blood.ConfigureRockhillBloodCycle(ent.Owner);
         _thresholds.SetAuthoritativeChecks(ent, true);
     }
@@ -88,7 +102,16 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
         while (query.MoveNext(out var uid, out var anatomy, out var bloodstream))
         {
             UpdatePain(uid, anatomy, now);
+            RefreshArmFunction(uid, anatomy, now);
             UpdateBones(uid, anatomy, now);
+            RefreshRockhillCrawlProfile(uid, anatomy);
+            if (anatomy.HeadTraumaKnockoutEnds != TimeSpan.Zero && now >= anatomy.HeadTraumaKnockoutEnds)
+            {
+                anatomy.HeadTraumaKnockoutEnds = TimeSpan.Zero;
+                if (!_mobState.IsDead(uid))
+                    _thresholds.VerifyThresholds(uid);
+            }
+
             if (anatomy.NextBloodCheck > now)
                 continue;
 
@@ -104,6 +127,7 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
     private void OnThresholdMetric(EntityUid uid, RockhillVitalityComponent comp, ref MobThresholdDamageEvent args)
     {
         var actual = _damage.GetAllDamage((uid, args.Damageable));
+        var previousHeadBrute = HeadAndEyeTotal(comp, Brute).Float();
         var closedArterial = 0f;
         var closedBleeding = Reconcile(uid, comp, actual, Brute, ref closedArterial)
             + Reconcile(uid, comp, actual, Burn, ref closedArterial);
@@ -120,7 +144,7 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
             }
         }
 
-        var constitution = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.Constitution : 10;
+        var constitution = TryComp<RockhillCharacterStatsComponent>(uid, out var stats) ? stats.EffectiveConstitution : 10;
         var vitalCapacity = 200f * Math.Max(0.1f, constitution / 10f);
         var legCapacity = vitalCapacity / 2f;
         var headBurn = HeadAndEyeTotal(comp, Burn).Float();
@@ -133,15 +157,21 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
         var health = (FixedPoint2) 100 - pressure;
 
         var headBrute = HeadAndEyeTotal(comp, Brute).Float();
-        var chestBrute = LocalTotal(comp, RockhillHitZone.Chest, Brute).Float();
         var blood = GetUsableBloodLevel(uid);
         comp.BloodCollapse = blood <= CollapseBloodFraction || comp.BloodFaintEnds > _timing.CurTime;
         comp.HeartDamageWithoutBlood = MathF.Max(MathF.Max(headBrute,
             headBurn) * 100f / vitalCapacity,
             MathF.Max(toxin.Float(), oxygen.Float()));
         var heartChanged = UpdateHeart(comp, blood);
-        var losesConsciousness = oxygen > 75 || comp.BloodCollapse ||
-            headBrute >= vitalCapacity * 0.70f || chestBrute >= vitalCapacity * 0.85f;
+        // A fresh nonlethal threshold crossing causes a finite knockout, not coma until the
+        // damage is healed. Redmoon head criticals use a five-second ordinary knockout.
+        var headKnockoutThreshold = vitalCapacity * 0.70f;
+        if (previousHeadBrute < headKnockoutThreshold && headBrute >= headKnockoutThreshold &&
+            headBrute < vitalCapacity && !_mobState.IsDead(uid))
+            comp.HeadTraumaKnockoutEnds = _timing.CurTime + HeadTraumaKnockoutDuration;
+
+        // Blunt torso trauma can cause pain shock and rib fracture, not an independent hard KO.
+        var losesConsciousness = oxygen > 75 || comp.BloodCollapse || comp.HeadTraumaKnockoutEnds > _timing.CurTime;
         // Redmoon's default Crit and FullCrit thresholds are both zero. The earlier
         // Rockhill crawl/whisper health band is available only as a no-hardcrit adaptation.
         var softCritical = comp.AllowSoftCriticalHealth && !losesConsciousness &&
@@ -160,17 +190,25 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
         else if (losesConsciousness)
             pressure = FixedPoint2.Max(pressure, 100);
 
+        RefreshArmFunction(uid, comp, _timing.CurTime);
+
         var impaired = TotalPhysical(comp, RockhillHitZone.LeftLeg) >= legCapacity ||
             TotalPhysical(comp, RockhillHitZone.RightLeg) >= legCapacity;
         var oldLegSeverity = LegSeverity(comp);
         var wounds = 0UL;
+        var examination = 0UL;
         var opacity = 0UL;
         ushort eyeOpacity = 0;
         foreach (var zone in Zones)
         {
+            if (zone == RockhillHitZone.Stomach)
+                continue; // The torso holds stomach tissue; the precise abdomen has a separate rupture flag.
             var capacity = RockhillVitalityComponent.IsEye(zone) || zone is RockhillHitZone.Head or RockhillHitZone.Neck or RockhillHitZone.Jaw or RockhillHitZone.Chest
                 ? vitalCapacity : legCapacity;
             wounds |= ResolveWound(comp, zone, capacity).Pack(zone);
+            var bruteTier = ExaminationTier(LocalTotal(comp, zone, Brute).Float() / capacity, 0.50f);
+            var burnTier = ExaminationTier(LocalTotal(comp, zone, Burn).Float() / capacity, 0.75f);
+            examination |= (((ulong) burnTier << 2) | (ulong) bruteTier) << ((int) zone * 4);
             var alpha = (byte) Math.Clamp(MathF.Floor(510f * TotalPhysical(comp, zone) / capacity), 0f, 255f);
             if (RockhillVitalityComponent.IsEye(zone))
                 eyeOpacity |= (ushort) (alpha << ((int) (zone - RockhillHitZone.LeftEye) * 8));
@@ -187,7 +225,9 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
                 SetPainShock(uid, comp, RockhillPainShock.None, _timing.CurTime);
         }
 
-        var woundsChanged = comp.WoundVisuals != wounds || comp.WoundOpacity != opacity || comp.EyeWoundOpacity != eyeOpacity;
+        var woundsChanged = comp.WoundVisuals != wounds || comp.WoundOpacity != opacity || comp.EyeWoundOpacity != eyeOpacity ||
+            comp.ExaminationInjuries != examination;
+        comp.ExaminationInjuries = examination;
         comp.EyeWoundOpacity = eyeOpacity;
         comp.WoundOpacity = opacity;
         comp.WoundVisuals = wounds;
@@ -200,6 +240,9 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
             Dirty(uid, comp);
         }
 
+        if (comp.ImpairedLeg || comp.BoneCrawl || comp.NoWorkingLimbs)
+            RefreshBoneState(uid, comp, _timing.CurTime);
+        RefreshRockhillCrawlProfile(uid, comp);
         if (refreshMovement)
             _movement.RefreshMovementSpeedModifiers(uid);
 
@@ -214,6 +257,7 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
         if (softCriticalChanged || softCritical && neckTraumaChanged)
             _blocker.UpdateCanMove(uid);
 
+        EntityManager.System<RockhillSurrenderSystem>().RefreshEpisode(uid, comp);
         args.Damage = pressure;
     }
 
@@ -248,14 +292,6 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
 
     private void OnRefreshMovement(EntityUid uid, RockhillVitalityComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
-        if (comp.PainShock == RockhillPainShock.Crawling)
-        {
-            args.ModifySpeed(0.24f, 0.15f);
-            return;
-        }
-
-        if (comp.SoftCritical || comp.BoneCrawl)
-            args.ModifySpeed(0.24f, 0.15f);
         var bloodSpeed = comp.BloodSymptoms switch
         {
             1 => 0.9f,
@@ -263,20 +299,43 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
             3 => 0.6f,
             _ => 1f,
         };
-        args.ModifySpeed(bloodSpeed, bloodSpeed);
+        var rawLegCrawl = comp.BoneCrawl && comp.ImpairedLeg;
+        var (walk, sprint) = (1f, 1f);
         if (!comp.SoftCritical && !comp.BoneCrawl &&
-            (comp.ArterialSlowEnds > _timing.CurTime || comp.BoneImpactEnds > _timing.CurTime))
-            args.ModifySpeed(0.5f, 0.5f);
-        else if (comp.ImpairedLeg || comp.ArterialLegImpaired)
-            args.ModifySpeed(0.65f, 0.55f);
-        else if (LegSeverity(comp) >= RockhillWoundSeverity.Severe)
-            args.ModifySpeed(0.75f, 0.65f);
-        else if (LegSeverity(comp) >= RockhillWoundSeverity.Moderate ||
+            (comp.ArterialSlowEnds > _timing.CurTime || comp.BoneImpactEnds > _timing.CurTime ||
+                comp.AbdominalImpactEnds > _timing.CurTime))
+            (walk, sprint) = (0.5f, 0.5f);
+        else if (!rawLegCrawl && comp.ImpairedLeg || comp.ArterialLegImpaired)
+            (walk, sprint) = (0.65f, 0.55f);
+        else if (!rawLegCrawl && LegSeverity(comp) >= RockhillWoundSeverity.Severe)
+            (walk, sprint) = (0.75f, 0.65f);
+        else if (!rawLegCrawl && LegSeverity(comp) >= RockhillWoundSeverity.Moderate ||
             comp.HasDislocation(RockhillHitZone.LeftLeg) || comp.HasDislocation(RockhillHitZone.RightLeg))
-            args.ModifySpeed(0.85f, 0.75f);
+            (walk, sprint) = (0.85f, 0.75f);
         else if (!comp.SoftCritical && comp.AcutePainEnds > _timing.CurTime)
-            args.ModifySpeed(0.85f, 0.75f);
+            (walk, sprint) = (0.85f, 0.75f);
+
+        walk *= bloodSpeed;
+        sprint *= bloodSpeed;
+        if (!MathHelper.CloseTo(comp.InjuryWalkPrediction, walk) || !MathHelper.CloseTo(comp.InjurySprintPrediction, sprint))
+        {
+            comp.InjuryWalkPrediction = walk;
+            comp.InjurySprintPrediction = sprint;
+            Dirty(uid, comp);
+        }
+
+        if (TryRefreshRockhillCrawlSpeed(uid, comp, args, bloodSpeed))
+            return; // The native crawl profile already includes the existing blood and limb penalties.
+        args.ModifySpeed(walk, sprint);
     }
+
+    private static RockhillWoundSeverity ExaminationTier(float fraction, float severe) => fraction switch
+    {
+        _ when fraction >= severe => RockhillWoundSeverity.Severe,
+        >= 0.25f => RockhillWoundSeverity.Moderate,
+        > 0f => RockhillWoundSeverity.Minor,
+        _ => RockhillWoundSeverity.None,
+    };
 
     private static RockhillWoundVisual ResolveWound(RockhillVitalityComponent anatomy, RockhillHitZone zone, float capacity)
     {
@@ -350,6 +409,7 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
 
                     var healed = FixedPoint2.Min(remaining, highest);
                     HealBoneDamage(uid, anatomy, mostDamagedZone, type, healed.Float(), highest == healed);
+                    HealAbdominalDamage(uid, anatomy, mostDamagedZone, type, healed.Float(), highest == healed);
                     if (highest == healed)
                     {
                         mostDamaged.DamageDict.Remove(type);
@@ -379,6 +439,11 @@ public sealed partial class RockhillVitalitySystem : EntitySystem
 
     internal RockhillHitZone ResolveZone(EntityUid uid, RockhillHitZone chosen)
     {
+        chosen = RockhillVitalityComponent.HandToArm(RockhillVitalityComponent.FootToLeg(
+            RockhillVitalityComponent.SkullToHead(chosen)));
+        // Redmoon's precise stomach target resolves to its shared torso bodypart for tissue damage.
+        if (chosen == RockhillHitZone.Stomach)
+            return RockhillHitZone.Chest;
         if (chosen == RockhillHitZone.Neck)
         {
             // There is no standalone Neck organ in the native Human: it is a surface hit area

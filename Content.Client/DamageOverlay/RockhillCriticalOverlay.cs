@@ -1,19 +1,17 @@
 using System.Numerics;
 using Content.Shared.Bed.Sleep;
-using Content.Shared.CCVar;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Rockhill;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
-using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Timing;
 
 namespace Content.Client.DamageOverlay;
 
-/// <summary>Owner-only Redmoon critical marker. It is art, not a control or server command.</summary>
+/// <summary>Owner-only Redmoon critical marker.</summary>
 internal sealed class RockhillCriticalOverlay : Overlay
 {
     internal const float DyingArtScale = 1.2f;
@@ -30,39 +28,46 @@ internal sealed class RockhillCriticalOverlay : Overlay
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IEyeManager _eyes = default!;
     [Dependency] private IResourceCache _resources = default!;
-    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _time = default!;
 
-    private readonly Texture[] _dying;
-    private readonly Texture[] _zeth;
+    private readonly Texture _dying;
+    private readonly Texture _zeth;
     private readonly Texture _unconscious;
     private readonly VectorFont _font;
+    private readonly RockhillDyingClock _dyingClock = new();
+
+    internal UIBox2? LastNecraHitBounds { get; private set; }
+    internal UIBox2i? LastDyingViewport { get; private set; }
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
     public RockhillCriticalOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _dying = new Texture[6];
-        _zeth = new Texture[5];
+        _dying = _resources.GetResource<TextureResource>($"{ArtPath}dying-0.png").Texture;
+        _zeth = _resources.GetResource<TextureResource>($"{ArtPath}zeth-0.png").Texture;
         _unconscious = _resources.GetResource<TextureResource>($"{ArtPath}unconscious.png").Texture;
-        for (var i = 0; i < _dying.Length; i++)
-            _dying[i] = _resources.GetResource<TextureResource>($"{ArtPath}dying-{i}.png").Texture;
-        for (var i = 0; i < _zeth.Length; i++)
-            _zeth[i] = _resources.GetResource<TextureResource>($"{ArtPath}zeth-{i}.png").Texture;
         _font = new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 12);
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (!ReferenceEquals(args.ViewportControl, _eyes.MainViewport) ||
-            !_entities.TryGetComponent(_player.LocalEntity, out EyeComponent? eye) || args.Viewport.Eye != eye.Eye ||
-            !_entities.TryGetComponent(_player.LocalEntity, out MobStateComponent? state) ||
-            !_entities.TryGetComponent(_player.LocalEntity, out RockhillVitalityComponent? anatomy))
+        if (!ReferenceEquals(args.ViewportControl, _eyes.MainViewport))
             return;
+        LastNecraHitBounds = null;
+        LastDyingViewport = null;
+        if (_player.LocalEntity is not {} actor ||
+            !_entities.TryGetComponent(actor, out EyeComponent? eye) || args.Viewport.Eye != eye.Eye ||
+            !_entities.TryGetComponent(actor, out MobStateComponent? state) ||
+            !_entities.TryGetComponent(actor, out RockhillVitalityComponent? anatomy))
+        {
+            _dyingClock.Advance(null, _time.RealTime);
+            return;
+        }
 
         var presentation = Describe(state.CurrentState, anatomy,
-            _entities.HasComponent<SleepingComponent>(_player.LocalEntity));
+            _entities.HasComponent<SleepingComponent>(actor));
+        var elapsed = _dyingClock.Advance(presentation.Dying ? actor : null, _time.RealTime);
         if (presentation.Mask < 4)
             return;
 
@@ -71,16 +76,19 @@ internal sealed class RockhillCriticalOverlay : Overlay
         var center = ((Vector2) bounds.TopLeft + bounds.BottomRight) / 2f;
         var scale = Math.Clamp(Math.Min(bounds.Width, bounds.Height) / 480f, 0.6f, 1.5f);
         var artBox = ArtBounds(bounds, presentation.Dying);
-        var elapsed = _time.RealTime;
-        var reduced = _config.GetCVar(CCVars.ReducedMotion) || _config.GetCVar(CCVars.DisableFlashEffect);
-        var (dyingFrame, iconFrame) = Frames(elapsed, reduced);
         if (presentation.Dying)
         {
-            screen.DrawTextureRect(_zeth[iconFrame], NecraArtBounds(bounds, artBox));
-            screen.DrawTextureRect(_dying[dyingFrame], artBox, TitleTint);
+            var art = SampleDyingArt(bounds, artBox, elapsed);
+            LastNecraHitBounds = NecraHitBounds(art.IconBounds);
+            LastDyingViewport = bounds;
+            screen.DrawTextureRect(_zeth, art.IconBounds);
+            screen.DrawTextureRect(_dying, artBox, art.TitleColor);
         }
         else
             screen.DrawTextureRect(_unconscious, artBox, TitleTint);
+
+        if (!ShouldShowHint(presentation.Hint))
+            return;
 
         var hint = Loc.GetString(presentation.Hint);
         var textScale = Math.Clamp(scale, 0.75f, 1.2f);
@@ -94,6 +102,9 @@ internal sealed class RockhillCriticalOverlay : Overlay
 
         screen.DrawString(_font, center + new Vector2(-width / 2f, (presentation.Dying ? 36f : 32f) * scale), hint, textScale, HintTint, TextOutline.Default);
     }
+
+    internal static bool ShouldShowHint(string hint) =>
+        hint != "rockhill-critical-unconscious";
 
     internal static UIBox2 ArtBounds(UIBox2i bounds, bool dying)
     {
@@ -113,13 +124,59 @@ internal sealed class RockhillCriticalOverlay : Overlay
         return UIBox2.FromDimensions(anchor - size * NecraArtAnchor, size);
     }
 
+    internal static (Color TitleColor, UIBox2 IconBounds) SampleDyingArt(UIBox2i viewport, UIBox2 titleArt, TimeSpan elapsed)
+    {
+        // Tint a single opaque white glyph; its shape and alpha stay unchanged throughout the pulse.
+        var redAmount = SmoothCycle(elapsed, 1.8);
+        return (new Color(1f, 1f - redAmount, 1f - redAmount, 1f), FloatingNecraArtBounds(viewport, titleArt, elapsed));
+    }
+
+    internal static UIBox2 FloatingNecraArtBounds(UIBox2i viewport, UIBox2 titleArt, TimeSpan elapsed)
+    {
+        var icon = NecraArtBounds(viewport, titleArt);
+
+        // All native Necra frames are the same raster translated vertically; one stable pose
+        // with fractional position avoids stepping twice on top of the simulated levitation.
+        var lift = NecraLiftLimit(viewport, titleArt, icon) * SmoothCycle(elapsed, 1.6);
+        return UIBox2.FromDimensions(icon.TopLeft - new Vector2(0f, lift), icon.Size);
+    }
+
+    private static float NecraLiftLimit(UIBox2i viewport, UIBox2 titleArt, UIBox2 icon) =>
+        Math.Clamp(icon.Top + icon.Height * NecraArtTop - viewport.Top - 4f, 0f, 8f * titleArt.Height / (480f * DyingArtScale));
+
+    internal static bool BubbleOverlapsDyingArt(UIBox2i viewport, UIBox2 bubble)
+    {
+        var title = ArtBounds(viewport, dying: true);
+        var icon = NecraArtBounds(viewport, title);
+        var lift = NecraLiftLimit(viewport, title, icon);
+        // Bounds of nontransparent pixels, including the whole floating sweep and a small safety margin.
+        var titlePixels = PixelBounds(title, 204f, 235f, 281f, 263f, 0f);
+        var iconPixels = PixelBounds(icon, 232f, 187f, 247f, 221f, lift);
+        return bubble.Intersects(titlePixels) || bubble.Intersects(iconPixels);
+    }
+
+    internal static UIBox2 NecraHitBounds(UIBox2 art)
+    {
+        var scale = art.Width / 480f;
+        return new UIBox2(art.Left + 232f * scale, art.Top + 187f * scale,
+            art.Left + 247f * scale, art.Top + 221f * scale);
+    }
+
+    private static UIBox2 PixelBounds(UIBox2 art, float left, float top, float right, float bottom, float lift)
+    {
+        const float margin = 5f;
+        var scale = art.Width / 480f;
+        return new UIBox2(art.Left + left * scale - margin, art.Top + top * scale - lift - margin,
+            art.Left + right * scale + margin, art.Top + bottom * scale + margin);
+    }
+
     internal static (int Mask, float Opacity, string Hint, bool Dying) Describe(MobState state, RockhillVitalityComponent anatomy, bool sleeping = false)
     {
         if (state != MobState.Critical)
             return (0, 0f, string.Empty, false);
 
         // Redmoon separates the Dying banner from the reason unconsciousness occurred.
-        var dying = anatomy.Health <= 0 || anatomy.BloodAtSurvivalLimit;
+        var dying = anatomy.IsDying;
         if (!anatomy.SoftCritical || sleeping)
             return (10, 0.88f, "rockhill-critical-unconscious", dying);
 
@@ -139,21 +196,26 @@ internal sealed class RockhillCriticalOverlay : Overlay
             ? "rockhill-critical-whisper-only" : "rockhill-critical-crawl-and-whisper", dying);
     }
 
-    internal static (int Title, int Icon) Frames(TimeSpan now, bool reduced)
+    private static float SmoothCycle(TimeSpan elapsed, double period)
     {
-        if (reduced)
-            return (0, 0);
+        var phase = Math.Max(0d, elapsed.TotalSeconds) % period / period;
+        return (float) ((1d - Math.Cos(phase * Math.Tau)) * 0.5d);
+    }
+}
 
-        var seconds = now.TotalSeconds;
-        var dying = (int) (seconds * 5) % 6; // DD: six original 0.2-second frames.
-        var icon = (seconds % 1.3) switch // zeth: .5/.1/.5/.1/.1 seconds.
+/// <summary>Fullscreen art begins at frame zero each time it appears for an actor.</summary>
+internal sealed class RockhillDyingClock
+{
+    private EntityUid? _actor;
+    private TimeSpan _startedAt;
+
+    public TimeSpan Advance(EntityUid? actor, TimeSpan now)
+    {
+        if (actor != _actor)
         {
-            < 0.5 => 0,
-            < 0.6 => 1,
-            < 1.1 => 2,
-            < 1.2 => 3,
-            _ => 4,
-        };
-        return (dying, icon);
+            _actor = actor;
+            _startedAt = now;
+        }
+        return actor.HasValue ? now - _startedAt : TimeSpan.Zero;
     }
 }

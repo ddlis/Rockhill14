@@ -23,13 +23,23 @@ public sealed class RockhillCombatChatSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RockhillVitalitySystem _vitality = default!;
 
-    internal WoundSnapshot ReadWounds(EntityUid victim, RockhillVitalityComponent anatomy, RockhillHitZone aimed) =>
-        ReadZone(anatomy, _vitality.ResolveZone(victim, aimed));
+    internal WoundSnapshot ReadWounds(EntityUid victim, RockhillVitalityComponent anatomy, RockhillHitZone aimed)
+    {
+        var resolved = _vitality.ResolveZone(victim, aimed);
+        var showPrecise = aimed == RockhillHitZone.Stomach ||
+                          aimed == RockhillHitZone.Skull && resolved == RockhillHitZone.Head;
+        return ReadZone(anatomy, showPrecise ? aimed : resolved);
+    }
+
+    private static bool IsSkullBoneZone(RockhillHitZone zone) =>
+        zone is RockhillHitZone.Head or RockhillHitZone.Skull || RockhillVitalityComponent.IsEye(zone);
 
     private static WoundSnapshot ReadZone(RockhillVitalityComponent anatomy, RockhillHitZone zone)
     {
-        var bone = anatomy.BoneInjuries.GetValueOrDefault(RockhillVitalityComponent.IsEye(zone) ? RockhillHitZone.Head : zone);
-        return new(zone, anatomy.LocalArterialBleeding.ContainsKey(zone), bone.Fracture > 0f, bone.Dislocation > 0f);
+        var bone = anatomy.BoneInjuries.GetValueOrDefault(IsSkullBoneZone(zone) ? RockhillHitZone.Head : zone);
+        var arteryZone = zone == RockhillHitZone.Stomach ? RockhillHitZone.Chest : RockhillVitalityComponent.SkullToHead(zone);
+        return new(zone, anatomy.LocalArterialBleeding.ContainsKey(arteryZone), bone.Fracture > 0f, bone.Dislocation > 0f,
+            zone == RockhillHitZone.Stomach && anatomy.HasAbdominalRupture);
     }
 
     internal void ShowNewWound(EntityUid victim, EntityUid attacker, EntityUid weapon, RockhillVitalityComponent anatomy,
@@ -38,17 +48,21 @@ public sealed class RockhillCombatChatSystem : EntitySystem
         var after = ReadZone(anatomy, before.Zone);
         var artery = after.Artery && !before.Artery;
         var fracture = after.Fracture && !before.Fracture;
+        var skullFracture = fracture && IsSkullBoneZone(after.Zone);
         var dislocation = after.Dislocation && !before.Dislocation;
-        if (!artery && !fracture && !dislocation)
+        var abdomen = after.Abdomen && !before.Abdomen;
+        if (!artery && !fracture && !dislocation && !abdomen)
             return;
 
         var injuries = new List<string>(3);
         if (artery)
             injuries.Add(Loc.GetString("rockhill-combat-wound-artery"));
-        if (fracture)
+        if (fracture && !skullFracture)
             injuries.Add(Loc.GetString("rockhill-combat-wound-fracture"));
         if (dislocation)
             injuries.Add(Loc.GetString("rockhill-combat-wound-dislocation"));
+        if (abdomen)
+            injuries.Add(Loc.GetString("rockhill-combat-wound-abdominal-rupture"));
 
         var coords = _transform.GetMapCoordinates(victim);
         if (coords.MapId == Robust.Shared.Map.MapId.Nullspace)
@@ -56,7 +70,10 @@ public sealed class RockhillCombatChatSystem : EntitySystem
 
         var region = Loc.GetString(ZoneTerm(after.Zone));
         var headline = Loc.GetString("rockhill-combat-critical-headline");
-        var consequence = Loc.GetString("rockhill-combat-critical-consequence", ("injuries", string.Join("; ", injuries)));
+        var consequence = injuries.Count == 0 ? null :
+            Loc.GetString("rockhill-combat-critical-consequence", ("injuries", string.Join("; ", injuries)));
+        // Choose the prose without consuming the authoritative combat RNG.
+        var skullMessage = skullFracture ? Loc.GetString($"rockhill-combat-skull-fracture-{Random.Shared.Next(1, 5)}") : null;
         var action = Loc.GetString(ActionTerm(attacker, weapon, anatomy.ScopedBoneAttack));
         var attackerName = Identity.Name(attacker, EntityManager);
         var victimName = Identity.Name(victim, EntityManager);
@@ -84,20 +101,28 @@ public sealed class RockhillCombatChatSystem : EntitySystem
             }
 
             // Does not go through speech/emotes, create a bubble, or record a replay-visible combat log.
-            var report = FormatCritical(hit, headline, consequence);
+            var report = FormatCritical(hit, headline, consequence, skullMessage);
             _chat.ChatMessageToOne(ChatChannel.Visual, report.ToString(), report.ToMarkup(),
                 victim, false, player.Channel);
         }
     }
 
-    private static FormattedMessage FormatCritical(string hit, string headline, string consequence)
+    private static FormattedMessage FormatCritical(string hit, string headline, string? consequence, string? skullMessage)
     {
         var message = new FormattedMessage();
         AddLine(hit, HitColor, "Default", 11);
         message.PushNewline();
         AddLine(headline, CriticalColor, "DefaultBold", 16);
-        message.PushNewline();
-        AddLine(consequence, WoundColor, "DefaultBold", 14);
+        if (skullMessage != null)
+        {
+            message.PushNewline();
+            AddLine(skullMessage, WoundColor, "DefaultBold", 14);
+        }
+        if (consequence != null)
+        {
+            message.PushNewline();
+            AddLine(consequence, WoundColor, "DefaultBold", 14);
+        }
         return message;
 
         void AddLine(string text, Color color, string font, int size)
@@ -133,7 +158,9 @@ public sealed class RockhillCombatChatSystem : EntitySystem
     private static string ZoneTerm(RockhillHitZone zone) => zone switch
     {
         RockhillHitZone.Head => "rockhill-combat-zone-head",
+        RockhillHitZone.Skull => "rockhill-combat-zone-skull",
         RockhillHitZone.LeftEye => "rockhill-combat-zone-left-eye",
+        RockhillHitZone.Stomach => "rockhill-combat-zone-stomach",
         RockhillHitZone.RightEye => "rockhill-combat-zone-right-eye",
         RockhillHitZone.Jaw => "rockhill-combat-zone-jaw",
         RockhillHitZone.Neck => "rockhill-combat-zone-neck",
@@ -144,5 +171,5 @@ public sealed class RockhillCombatChatSystem : EntitySystem
         _ => "rockhill-combat-zone-chest",
     };
 
-    internal readonly record struct WoundSnapshot(RockhillHitZone Zone, bool Artery, bool Fracture, bool Dislocation);
+    internal readonly record struct WoundSnapshot(RockhillHitZone Zone, bool Artery, bool Fracture, bool Dislocation, bool Abdomen);
 }

@@ -90,12 +90,14 @@ public sealed partial class RockhillRail : Control
     private float _untilRefresh;
     private EntityUid? _shownEntity;
 
-    private sealed class HandVisual(TextureRect active, SpriteView item, TextureRect icon)
+    private sealed class HandVisual(Control pane, TextureRect active, SpriteView item, TextureRect icon)
     {
+        public readonly Control Pane = pane;
         public readonly TextureRect Active = active;
         public readonly SpriteView Item = item;
         public readonly TextureRect Icon = icon;
         public EntityUid? Shown;
+        public bool IsGrip;
     }
 
     public readonly record struct HandIndicators(EntityUid? Left, EntityUid? Right, HandLocation? Active);
@@ -119,9 +121,7 @@ public sealed partial class RockhillRail : Control
         ("neck", "neck", new(28, 23), new(9, 3)),
         ("abdomen", "stomach", new(26, 34), new(13, 5)), ("groin", "groin", new(25, 39), new(15, 5)),
         ("left-arm", "l_arm", new(43, 23), new(12, 17)), ("right-arm", "r_arm", new(9, 23), new(12, 17)),
-        ("left-hand", "l_hand", new(46, 40), new(9, 9)), ("right-hand", "r_hand", new(9, 40), new(9, 9)),
         ("left-leg", "l_leg", new(33, 43), new(12, 9)), ("right-leg", "r_leg", new(19, 43), new(12, 9)),
-        ("left-foot", "l_foot", new(35, 52), new(14, 12)), ("right-foot", "r_foot", new(15, 52), new(14, 12)),
     ];
 
     private readonly List<(Control Control, Vector2 Position, Vector2? Size)> _positions = [];
@@ -136,6 +136,7 @@ public sealed partial class RockhillRail : Control
     private bool _showDock;
     private float _dockWidth;
     private string? _openMode;
+    private EntityUid? _alternateIntentOwner;
 
     private static readonly string[] AlternateIntents = ["feint", "defend", "guard", "aimed", "strong", "swift", "weak", "special"];
     private readonly LayoutContainer _altIntentMenu = new()
@@ -146,6 +147,11 @@ public sealed partial class RockhillRail : Control
     };
     private ContainerButton? _altIntentButton;
     private TextureRect? _altIntentIcon;
+    private TextureRect? _dodgeIcon;
+    private Texture? _dodgeIdle;
+    private readonly Texture?[] _dodgeActive = new Texture?[4];
+    private float _dodgeAnimation;
+    private bool _dodgeSelected;
     private TextureRect? _combatIcon;
     private Texture? _combatInactive;
     private Texture? _combatActive;
@@ -170,6 +176,7 @@ public sealed partial class RockhillRail : Control
             Name = "InspectHeart",
             StyleBoxOverride = Fill("#00000000"),
         };
+        _inspectHeart.OnPressed += _ => InspectOwnWounds();
         _inspectHeart.OnKeyBindDown += args =>
         {
             if (args.Function != EngineKeyFunctions.UIRightClick)
@@ -221,13 +228,29 @@ public sealed partial class RockhillRail : Control
             if (glyph.Texture == null)
                 glyph.Texture = LoadHudTexture("genslotempty");
             button.AddChild(glyph);
+            RegisterItemModeCell(key, button, glyph, description);
             if (key == "combat")
             {
                 _combatIcon = glyph;
                 _combatInactive = glyph.Texture;
                 _combatActive = ArtTexture("combat1", true) ?? _combatInactive;
             }
-            if (key == "feint")
+            if (key == "dodge")
+            {
+                _dodgeIcon = glyph;
+                _dodgeIdle = glyph.Texture;
+                for (var i = 0; i < _dodgeActive.Length; i++)
+                {
+                    if (LoadHudTexture($"def2-selected-{i}") is {} frame)
+                        _dodgeActive[i] = new AtlasTexture(frame, UIBox2.FromDimensions(new Vector2(0, 16), new Vector2(32, 16)));
+                }
+                button.OnPressed += _ => _entities.System<RockhillMovementInputSystem>().SelectDodge(!_dodgeSelected);
+            }
+            else if (key is "sprint" or "sneak")
+            {
+                RegisterMovementModeButton(key == "sprint", button, glyph);
+            }
+            else if (key == "feint")
             {
                 _altIntentButton = button;
                 _altIntentIcon = glyph;
@@ -246,6 +269,8 @@ public sealed partial class RockhillRail : Control
             {
                 button.OnPressed += _ =>
                 {
+                    if (HandleItemModeCell(key))
+                        return;
                     _altIntentMenu.Visible = false;
                     ModeInfo.SetMessage(FormattedMessage.FromUnformatted(description));
                     ModeHelp.Visible = _openMode != key;
@@ -341,6 +366,7 @@ public sealed partial class RockhillRail : Control
             if (glyph.Texture is {} texture)
                 glyph.Texture = new AtlasTexture(texture, UIBox2.FromDimensions(new Vector2(0, 8), new Vector2(32, 17)));
             button.AddChild(glyph);
+
             if (key == "combat")
             {
                 _combatIcon = glyph;
@@ -361,6 +387,15 @@ public sealed partial class RockhillRail : Control
         }
     }
 
+    internal void RefreshDodgeSelection(bool selected)
+    {
+        if (_dodgeIcon == null || _dodgeSelected == selected)
+            return;
+        _dodgeSelected = selected;
+        _dodgeAnimation = 0f;
+        _dodgeIcon.Texture = selected ? _dodgeActive[0] ?? _dodgeIdle : _dodgeIdle;
+    }
+
     public void ToggleAlternateIntentMenu()
     {
         _altIntentMenu.Visible = !_altIntentMenu.Visible;
@@ -368,22 +403,27 @@ public sealed partial class RockhillRail : Control
         _openMode = null;
     }
 
-    /// <summary>Changes only the local rail depiction, not the character's combat state.</summary>
+    /// <summary>Selects an alternate intent; only Strong currently has gameplay behavior.</summary>
     public bool SelectAlternateIntent(string key)
     {
         if (Array.IndexOf(AlternateIntents, key) < 0)
             return false;
 
+        _entities.System<RockhillMovementInputSystem>().SelectStrongIntent(key == "strong");
+        DisplayAlternateIntent(key);
+        _altIntentMenu.Visible = false;
+        ModeHelp.Visible = false;
+        _openMode = null;
+        return true;
+    }
+
+    private void DisplayAlternateIntent(string key)
+    {
         SelectedAlternateIntent = key;
         if (_altIntentIcon != null)
             _altIntentIcon.Texture = LoadHudTexture(key == "feint" ? "mode-feint-stone" : $"alt-{key}-selected");
         if (_altIntentButton != null)
             _altIntentButton.ToolTip = AlternateIntentDescription(key);
-
-        _altIntentMenu.Visible = false;
-        ModeHelp.Visible = false;
-        _openMode = null;
-        return true;
     }
 
     private static string AlternateIntentDescription(string key) => Loc.GetString($"rockhill-rail-alt-{key}");
@@ -429,10 +469,17 @@ public sealed partial class RockhillRail : Control
         pane.AddChild(icon);
         Modes.AddChild(pane);
         Track(pane, x, 224, 32, 32);
-        return new HandVisual(active, item, icon);
+        var hand = new HandVisual(pane, active, item, icon);
+        pane.OnKeyBindDown += args =>
+        {
+            if ((args.Function == EngineKeyFunctions.UIRightClick && TryReleaseDisplayedGrip(hand)) ||
+                (args.Function == EngineKeyFunctions.UIClick && TrySelectDisplayedGrip(hand)))
+                args.Handle();
+        };
+        return hand;
     }
 
-    public static HandIndicators ReadHandIndicators(SharedHandsSystem hands, EntityUid entity)
+    public static HandIndicators ReadHandIndicators(SharedHandsSystem hands, EntityUid entity, IEntityManager? entities = null)
     {
         EntityUid? leftItem = null;
         EntityUid? rightItem = null;
@@ -449,10 +496,10 @@ public sealed partial class RockhillRail : Control
             switch (hand.Value.Location)
             {
                 case HandLocation.Left:
-                    leftItem = active != HandLocation.Left ? leftItem ?? hands.GetHeldItem(entity, id, true) : leftItem;
+                    leftItem = active != HandLocation.Left ? leftItem ?? ReadDisplayedItem(id) : leftItem;
                     break;
                 case HandLocation.Right:
-                    rightItem = active != HandLocation.Right ? rightItem ?? hands.GetHeldItem(entity, id, true) : rightItem;
+                    rightItem = active != HandLocation.Right ? rightItem ?? ReadDisplayedItem(id) : rightItem;
                     break;
                 default:
                     continue;
@@ -462,11 +509,23 @@ public sealed partial class RockhillRail : Control
         }
 
         return new HandIndicators(leftItem, rightItem, active);
+
+        EntityUid? ReadDisplayedItem(string id)
+        {
+            // Keep stock virtual placeholders hidden; a real owned Rockhill grip is a held HUD item.
+            if (entities != null && hands.GetHeldItem(entity, id) is { } held &&
+                entities.TryGetComponent<RockhillGripItemComponent>(held, out var grip) && grip.Holder == entity)
+                return held;
+
+            return hands.GetHeldItem(entity, id, hideVirtualItems: true);
+        }
     }
 
     internal void RefreshHands(EntityUid entity)
     {
-        var hands = ReadHandIndicators(_entities.System<HandsSystem>(), entity);
+        if (IsInsideTree)
+            SubscribeRockhillHandEvents();
+        var hands = ReadHandIndicators(_entities.System<HandsSystem>(), entity, _entities);
         UpdateHand(_leftHand, hands.Left, hands.Active == HandLocation.Left);
         UpdateHand(_rightHand, hands.Right, hands.Active == HandLocation.Right);
     }
@@ -474,13 +533,19 @@ public sealed partial class RockhillRail : Control
     private void UpdateHand(HandVisual visual, EntityUid? item, bool active)
     {
         visual.Active.Visible = active;
-        if (visual.Shown == item)
+        var grip = OwnedDisplayedGrip(item);
+        var isGrip = grip != null;
+        UpdateGripHandInteraction(visual, grip);
+        if (visual.Shown == item && visual.IsGrip == isGrip)
             return;
 
         visual.Shown = item;
+        visual.IsGrip = isGrip;
         // Keep the backpack's HUD icon independent of the world sprite during pickup.
         // Other items still use their live sprite, so their dynamic visuals are unchanged.
-        visual.Icon.Texture = item is { } uid && _entities.HasComponent<RockhillBackpackVisualsComponent>(uid) &&
+        // The pinned Redmoon grip zones and both grip stages share the same RGBA frame.
+        visual.Icon.Texture = isGrip ? LoadHudTexture("mode-pulling")
+            : item is { } uid && _entities.HasComponent<RockhillBackpackVisualsComponent>(uid) &&
             _entities.TryGetComponent<IconComponent>(uid, out var icon)
             ? _entities.System<SpriteSystem>().GetIcon(icon)
             : null;
@@ -569,8 +634,19 @@ public sealed partial class RockhillRail : Control
         LayoutContainer.SetMarginRight(_dockBackdrop, width);
     }
 
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        SubscribeRockhillHandEvents();
+    }
+
     protected override void ExitedTree()
     {
+        if (_gripHands != null)
+        {
+            _gripHands.OnPlayerSetActiveHand -= OnRockhillActiveHandChanged;
+            _gripHands = null;
+        }
         RestoreVanillaInventory();
         SetDockVisible(false);
         base.ExitedTree();
@@ -625,14 +701,20 @@ public sealed partial class RockhillRail : Control
     internal static RockhillHitZone BodyTargetFor(string key) => key switch
     {
         "head" => RockhillHitZone.Head,
+        "skull" => RockhillHitZone.Skull,
         "left-eye" => RockhillHitZone.LeftEye,
         "right-eye" => RockhillHitZone.RightEye,
         "mouth" => RockhillHitZone.Jaw,
+        "abdomen" => RockhillHitZone.Stomach,
         "neck" => RockhillHitZone.Neck,
-        "left-arm" or "left-hand" => RockhillHitZone.LeftArm,
-        "right-arm" or "right-hand" => RockhillHitZone.RightArm,
-        "left-leg" or "left-foot" => RockhillHitZone.LeftLeg,
-        "right-leg" or "right-foot" => RockhillHitZone.RightLeg,
+        "left-arm" => RockhillHitZone.LeftArm,
+        "right-arm" => RockhillHitZone.RightArm,
+        "left-hand" => RockhillHitZone.LeftHand,
+        "right-hand" => RockhillHitZone.RightHand,
+        "left-leg" => RockhillHitZone.LeftLeg,
+        "right-leg" => RockhillHitZone.RightLeg,
+        "left-foot" => RockhillHitZone.LeftFoot,
+        "right-foot" => RockhillHitZone.RightFoot,
         _ => RockhillHitZone.Chest,
     };
 
@@ -689,6 +771,16 @@ public sealed partial class RockhillRail : Control
             AdvanceGauge(EnergyBar, _energyVisual, args.DeltaSeconds);
             AdvanceGauge(StaminaBar, _staminaVisual, args.DeltaSeconds);
             AdvanceHeart(args.DeltaSeconds);
+            AdvanceMovementModeArt(args.DeltaSeconds);
+            if (_dodgeSelected && _dodgeIcon != null)
+            {
+                // Original def1n delays: 30, 1, 1, 1 deciseconds.
+                _dodgeAnimation = (_dodgeAnimation + args.DeltaSeconds) % 3.3f;
+                var frame = _dodgeAnimation < 3f ? 0 : Math.Clamp(1 + (int) ((_dodgeAnimation - 3f) * 10f), 1, 3);
+                var texture = _dodgeActive[frame] ?? _dodgeIdle;
+                if (_dodgeIcon.Texture != texture)
+                    _dodgeIcon.Texture = texture;
+            }
         }
         _untilRefresh -= args.DeltaSeconds;
         if (_untilRefresh > 0)
@@ -710,6 +802,13 @@ public sealed partial class RockhillRail : Control
         UpdateGauge(StaminaBar, StaminaGaugeTip, _staminaVisual, "rockhill-panel-stamina", stats.Stamina, stats.MaxStamina);
         UpdateGauge(EnergyBar, EnergyGaugeTip, _energyVisual, "rockhill-panel-energy", stats.Energy, stats.MaxEnergy);
         UpdateHealth(entity);
+        RefreshDodgeSelection(stats.DodgeSelected);
+        RefreshMovementModes();
+        if (_alternateIntentOwner != entity)
+        {
+            _alternateIntentOwner = entity;
+            DisplayAlternateIntent(stats.StrongIntentSelected ? "strong" : "feint");
+        }
         var combatActive = _entities.System<SharedCombatModeSystem>().IsInCombatMode(entity);
         if (_combatIcon != null && _combatWasActive != combatActive)
         {
@@ -717,6 +816,7 @@ public sealed partial class RockhillRail : Control
             _combatIcon.Texture = combatActive ? _combatActive : _combatInactive;
         }
         RefreshHands(entity);
+        RefreshItemModeCells(entity);
         var inventory = _entities.System<ClientInventorySystem>();
         var changed = _shownEntity != owner;
         _shownEntity = owner;

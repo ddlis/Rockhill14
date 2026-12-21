@@ -496,14 +496,18 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         // Removes blood from the bloodstream based on bleed amount (bleed rate)
         // as well as stop their bleeding to a certain extent.
-        if (entity.Comp.BleedAmount <= 0)
+        if (entity.Comp.BleedAmount <= 0 && !entity.Comp.RockhillBloodCycle)
             return;
 
         var clotting = new RockhillClottingEvent(entity.Comp.BleedReductionAmount);
         if (entity.Comp.RockhillBloodCycle)
             RaiseLocalEvent(entity, ref clotting);
 
-        var ev = new BleedModifierEvent(entity.Comp.BleedAmount, clotting.Reduction);
+        var totalBleed = entity.Comp.BleedAmount + clotting.AdditionalWoundBleed;
+        if (totalBleed <= 0f)
+            return;
+
+        var ev = new BleedModifierEvent(totalBleed, clotting.Reduction);
         RaiseLocalEvent(entity, ref ev);
 
         // Keep native solution capacity and convert the source's 560-unit rates by volume fraction.

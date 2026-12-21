@@ -1,0 +1,14 @@
+Original unmodified 480x480 cardinal frames (combat_v, left_v, right_v, both_v)
+from icons/mob/vision_cone.dmi, BlueMoon-Labs/Redmoon-Keep, pinned at
+cc1361073dafc5056d691c789d35d108d947865f. Inherited CC BY-SA 3.0 asset;
+credit to Rogue/Blackstone, Azure Peak, and Redmoon contributors. Individual
+artists are not identified by the atlas. No rescale, rotation or recolor in
+the exported PNGs. Rockhill uses source MASK_INVERSE blocker alpha with a
+black tint over the owner world viewport; Robust does not expose BYOND's
+separate terrain and FOV-hidden game planes for this content overlay.
+
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/icons/mob/vision_cone.dmi
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The four non-_v south frames are the original translucent foreground dimming art. The matching _v frames classify hidden character sprites separately.

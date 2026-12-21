@@ -114,7 +114,7 @@ public abstract partial class SharedHandsSystem : EntitySystem
         if (!TryGetHand(uid, hand, out _))
             hand = handsComp.ActiveHandId;
 
-        if (!TryGetHeldItem((uid, handsComp), hand, out var held))
+        if (!IsRockhillHandUsable((uid, handsComp), hand) || !TryGetHeldItem((uid, handsComp), hand, out var held))
             return false;
 
         return _interactionSystem.InteractionActivate(uid, held.Value);
@@ -144,7 +144,7 @@ public abstract partial class SharedHandsSystem : EntitySystem
         if (!TryGetHand(uid, hand, out _))
             hand = handsComp.ActiveHandId;
 
-        if (!TryGetHeldItem((uid, handsComp), hand, out var held))
+        if (!IsRockhillHandUsable((uid, handsComp), hand) || !TryGetHeldItem((uid, handsComp), hand, out var held))
             return false;
 
         if (altInteract)

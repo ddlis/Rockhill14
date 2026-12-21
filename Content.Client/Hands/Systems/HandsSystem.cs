@@ -178,6 +178,26 @@ namespace Content.Client.Hands.Systems
             }
         }
 
+        /// <summary>Select an occupied Rockhill grip without using it as a stock item.</summary>
+        public bool UISelectRockhillGrip(EntityUid owner, EntityUid held)
+        {
+            if (owner != _playerManager.LocalEntity ||
+                !TryComp<Content.Shared.Rockhill.RockhillGripItemComponent>(held, out var grip) || grip.Holder != owner)
+                return false;
+
+            foreach (var id in EnumerateHands(owner))
+            {
+                if (GetHeldItem(owner, id) != held)
+                    continue;
+
+                if (GetActiveHand(owner) != id)
+                    RaisePredictiveEvent(new RequestSetHandEvent(id));
+                return true;
+            }
+
+            return false;
+        }
+
         /// <summary>
         ///     Called when a user clicks on the little "activation" icon in the hands GUI. This is currently only used
         ///     by storage (backpacks, etc).

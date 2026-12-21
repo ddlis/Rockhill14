@@ -1,0 +1,60 @@
+source_type	prototype	icon	state	direction
+/turf/open/floor/rogue/carpet	RockhillRogueTestTileCarpet	icons/turf/roguefloor.dmi	carpet	south
+/turf/open/floor/rogue/cobble	RockhillRogueTestTileCobble	icons/turf/roguefloor.dmi	cobblestone1	south
+/turf/open/floor/rogue/cobble	RockhillRogueTestTileCobble2	icons/turf/roguefloor.dmi	cobblestone2	south
+/turf/open/floor/rogue/cobble	RockhillRogueTestTileCobble3	icons/turf/roguefloor.dmi	cobblestone3	south
+/turf/open/floor/rogue/dirt	RockhillRogueTestTileDirt	icons/turf/roguefloor.dmi	dirt	south
+/turf/open/floor/rogue/dirt/road	RockhillRogueTestTileRoad	icons/turf/roguefloor.dmi	road	south
+/turf/open/floor/rogue/blocks	RockhillRogueTestTileBlocks	icons/turf/roguefloor.dmi	blocks	south
+/turf/open/floor/rogue/carpet/lord/left	RockhillRogueTestTileLordCarpetLeft	icons/turf/roguefloor.dmi	carpet_l	south
+/turf/open/floor/rogue/carpet/lord/center	RockhillRogueTestTileLordCarpetCenter	icons/turf/roguefloor.dmi	carpet_c	south
+/turf/open/floor/rogue/carpet/lord/right	RockhillRogueTestTileLordCarpetRight	icons/turf/roguefloor.dmi	carpet_r	south
+/turf/open/floor/rogue/dirt	RockhillRogueTestTileDirtNorth	icons/turf/roguefloor.dmi	dirt	north
+/turf/open/floor/rogue/dirt/road	RockhillRogueTestTileRoadNorth	icons/turf/roguefloor.dmi	road	north
+/turf/open/floor/rogue/blocks	RockhillRogueTestTileBlocksNorth	icons/turf/roguefloor.dmi	blocks	north
+/turf/open/floor/rogue/carpet/lord/left	RockhillRogueTestTileLordCarpetLeftNorth	icons/turf/roguefloor.dmi	carpet_l	north
+/turf/open/floor/rogue/carpet/lord/center	RockhillRogueTestTileLordCarpetCenterNorth	icons/turf/roguefloor.dmi	carpet_c	north
+/turf/open/floor/rogue/carpet/lord/right	RockhillRogueTestTileLordCarpetRightNorth	icons/turf/roguefloor.dmi	carpet_r	north
+/turf/open/floor/rogue/dirt	RockhillRogueTestTileDirtEast	icons/turf/roguefloor.dmi	dirt	east
+/turf/open/floor/rogue/dirt/road	RockhillRogueTestTileRoadEast	icons/turf/roguefloor.dmi	road	east
+/turf/open/floor/rogue/blocks	RockhillRogueTestTileBlocksEast	icons/turf/roguefloor.dmi	blocks	east
+/turf/open/floor/rogue/carpet/lord/left	RockhillRogueTestTileLordCarpetLeftEast	icons/turf/roguefloor.dmi	carpet_l	east
+/turf/open/floor/rogue/carpet/lord/center	RockhillRogueTestTileLordCarpetCenterEast	icons/turf/roguefloor.dmi	carpet_c	east
+/turf/open/floor/rogue/carpet/lord/right	RockhillRogueTestTileLordCarpetRightEast	icons/turf/roguefloor.dmi	carpet_r	east
+/turf/open/floor/rogue/dirt	RockhillRogueTestTileDirtWest	icons/turf/roguefloor.dmi	dirt	west
+/turf/open/floor/rogue/dirt/road	RockhillRogueTestTileRoadWest	icons/turf/roguefloor.dmi	road	west
+/turf/open/floor/rogue/blocks	RockhillRogueTestTileBlocksWest	icons/turf/roguefloor.dmi	blocks	west
+/turf/open/floor/rogue/carpet/lord/left	RockhillRogueTestTileLordCarpetLeftWest	icons/turf/roguefloor.dmi	carpet_l	west
+/turf/open/floor/rogue/carpet/lord/center	RockhillRogueTestTileLordCarpetCenterWest	icons/turf/roguefloor.dmi	carpet_c	west
+/turf/open/floor/rogue/carpet/lord/right	RockhillRogueTestTileLordCarpetRightWest	icons/turf/roguefloor.dmi	carpet_r	west
+/turf/closed/wall/mineral/rogue/stone	RockhillRogueTestWallStone	icons/turf/walls/stone_wall.dmi	stone	south
+/turf/closed/wall/mineral/rogue/stone/moss	RockhillRogueTestWallMossStone	icons/turf/walls/mossy_stone.dmi	stone	south
+/turf/closed/mineral/rogue/bedrock	RockhillRogueTestWallBedrock	icons/turf/walls/cwall.dmi	1-f + 2-f + 3-f + 4-f	south
+/turf/closed	RockhillRogueTestWallBlank	icons/turf/floors.dmi		south
+/obj/structure/table/wood	RockhillRogueTestPropTableWood	icons/roguetown/misc/tables.dmi	tablewood1	south
+/obj/structure/table/wood {icon_state=tablewood2}	RockhillRogueTestPropTableWood2	icons/roguetown/misc/tables.dmi	tablewood2	south
+/obj/structure/closet/crate/chest	RockhillRogueTestPropChest	icons/roguetown/misc/structure.dmi	chest3s	south
+/obj/machinery/light/rogue/firebowl	RockhillRogueTestPropBrazier	icons/roguetown/misc/lighting.dmi	stonefire1	south
+/obj/machinery/anvil	RockhillRogueTestPropAnvil	icons/roguetown/misc/forge.dmi	anvil	south
+/obj/machinery/light/rogue/forge	RockhillRogueTestPropForge	icons/roguetown/misc/forge.dmi	forge1	south
+/obj/machinery/light/rogue/smelter	RockhillRogueTestPropSmelter	icons/roguetown/misc/forge.dmi	cavesmelter1	south
+/obj/machinery/light/rogue/smelter/great	RockhillRogueTestPropGreatSmelter	icons/roguetown/misc/forge.dmi	smelter1	south
+/obj/structure/fermenting_barrel/water	RockhillRogueTestPropWaterBarrel	icons/roguetown/misc/structure.dmi	barrel3	south
+/obj/structure/fermenting_barrel/beer	RockhillRogueTestPropBeerBarrel	icons/roguetown/misc/structure.dmi	barrel2	south
+/obj/structure/fluff/statue/tdummy	RockhillRogueTestPropTrainingDummy	icons/roguetown/misc/structure.dmi	p_dummy	south
+/obj/structure/fluff/clock	RockhillRogueTestPropClock	icons/roguetown/misc/tallstructure.dmi	clock	south
+/obj/structure/fluff/grindwheel	RockhillRogueTestPropGrindwheel	icons/roguetown/misc/forge.dmi	grindwheel	south
+/obj/structure/fluff/statue/femalestatue	RockhillRogueTestPropStatue1	icons/roguetown/misc/ay.dmi	1	south
+/obj/structure/fluff/statue/femalestatue {icon_state=2}	RockhillRogueTestPropStatue2	icons/roguetown/misc/ay.dmi	2	south
+/obj/structure/fluff/statue/femalestatue {icon_state=4}	RockhillRogueTestPropStatue4	icons/roguetown/misc/ay.dmi	4	south
+/obj/structure/fluff/statue/femalestatue {icon_state=5}	RockhillRogueTestPropStatue5	icons/roguetown/misc/ay.dmi	5	south
+/obj/structure/flora/roguetree	RockhillRogueTestPropTree	icons/roguetown/misc/foliagetall.dmi	t1	south
+/obj/structure/flora/roguetree/wise	RockhillRogueTestPropWiseTree	icons/roguetown/misc/foliagetall.dmi	mystical	south
+/obj/structure/guillotine	RockhillRogueTestPropGuillotine	icons/obj/guillotine.dmi	guillotine_raised	south
+/obj/structure/roguemachine/atm	RockhillRogueTestPropAtm	icons/roguetown/misc/machines.dmi	atm	south
+/obj/structure/roguemachine/mail	RockhillRogueTestPropMail	icons/roguetown/misc/machines.dmi	mail	south
+/obj/structure/roguemachine/scomm	RockhillRogueTestPropScomm	icons/roguetown/misc/machines.dmi	scomm1	south
+/obj/structure/roguemachine/steward	RockhillRogueTestPropSteward	icons/roguetown/misc/machines.dmi	steward_machine	south
+/obj/structure/roguemachine/merchantvend	RockhillRogueTestPropVendor	icons/roguetown/misc/machines.dmi	streetvendor1	south
+/obj/structure/roguemachine/drugmachine	RockhillRogueTestPropVendor	icons/roguetown/misc/machines.dmi	streetvendor1	south
+/obj/structure/roguethrone	RockhillRogueTestPropThrone	icons/roguetown/misc/96x96.dmi	throne	south

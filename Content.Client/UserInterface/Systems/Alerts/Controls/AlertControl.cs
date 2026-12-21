@@ -37,6 +37,27 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         private (TimeSpan Start, TimeSpan End)? _cooldown;
 
         private short? _severity;
+        private string? _rockhillIcon;
+        private string? _rockhillTooltip;
+
+        internal short? Severity => _severity;
+        internal string? RockhillIcon => _rockhillIcon;
+
+        internal void SetRockhillPresentation(string? icon, string? tooltip, float size = 64f)
+        {
+            if (_rockhillIcon == icon && _rockhillTooltip == tooltip)
+                return;
+
+            _rockhillIcon = icon;
+            _rockhillTooltip = tooltip;
+            _icon.Scale = new Vector2(size / 32f);
+            _icon.MaxSize = new Vector2(size);
+            UpdateIcon();
+        }
+
+        private SpriteSpecifier PresentedIcon() => _rockhillIcon is { } icon
+            ? new SpriteSpecifier.Texture(new($"/Textures/Rockhill/Hud/redmoon/alerts/{icon}.png"))
+            : Alert.GetIcon(_severity);
 
         private readonly SpriteView _icon;
         private readonly CooldownGraphic _cooldownGraphic;
@@ -80,7 +101,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
         private Control SupplyTooltip(Control? sender)
         {
-            var msg = FormattedMessage.FromMarkupOrThrow(Loc.GetString(Alert.Name));
+            var msg = FormattedMessage.FromMarkupOrThrow(Loc.GetString(_rockhillTooltip ?? Alert.Name));
             var desc = FormattedMessage.FromMarkupOrThrow(Loc.GetString(Alert.Description));
             return new ActionAlertTooltip(msg, desc) { Cooldown = Cooldown };
         }
@@ -94,9 +115,14 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
                 return;
             _severity = severity;
 
+            UpdateIcon();
+        }
+
+        private void UpdateIcon()
+        {
             if (!_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
                 return;
-            var icon = Alert.GetIcon(_severity);
+            var icon = PresentedIcon();
             if (_sprite.LayerMapTryGet((_spriteViewEntity, sprite), AlertVisualLayers.Base, out var layer, false))
                 _sprite.LayerSetSprite((_spriteViewEntity, sprite), layer, icon);
         }
@@ -104,7 +130,8 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         protected override void FrameUpdate(FrameEventArgs args)
         {
             base.FrameUpdate(args);
-            UserInterfaceManager.GetUIController<AlertsUIController>().UpdateAlertSpriteEntity(_spriteViewEntity, Alert);
+            if (_rockhillIcon == null)
+                UserInterfaceManager.GetUIController<AlertsUIController>().UpdateAlertSpriteEntity(_spriteViewEntity, Alert);
 
             if (!Cooldown.HasValue)
             {
@@ -124,7 +151,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
             _spriteViewEntity = _entityManager.Spawn(Alert.AlertViewEntity);
             if (_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
             {
-                var icon = Alert.GetIcon(_severity);
+                var icon = PresentedIcon();
                 if (_sprite.LayerMapTryGet((_spriteViewEntity, sprite), AlertVisualLayers.Base, out var layer, false))
                     _sprite.LayerSetSprite((_spriteViewEntity, sprite), layer, icon);
             }

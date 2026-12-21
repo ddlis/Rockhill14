@@ -10,7 +10,7 @@ internal sealed class RockhillGameOverScreen : Control
 {
     private readonly Texture[] _frames;
 
-    internal bool ReduceAnimation;
+    internal bool ReduceFade;
     internal double Elapsed;
 
     public RockhillGameOverScreen(IResourceCache resources)
@@ -25,7 +25,7 @@ internal sealed class RockhillGameOverScreen : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        var (opacity, frame) = FrameAt(Elapsed, ReduceAnimation);
+        var (opacity, frame) = FrameAt(Elapsed, ReduceFade);
         if (opacity <= 0f || PixelSize.X <= 0 || PixelSize.Y <= 0)
             return;
 
@@ -60,10 +60,10 @@ internal sealed class RockhillGameOverScreen : Control
         if (seconds < 0d || seconds >= EndAt(reduced))
             return (0f, 0);
 
-        // A single fade is not a flash. Reduce motion and Disable Flash keep a still image
-        // with gentle fades; only the fast 0.5-decisecond atlas frames are disabled.
+        // Accessibility still shortens the full-screen fade. Only the baked lettering changes
+        // between the two native 0.5-decisecond frames, so keep their cadence independently.
         var fade = reduced ? 1d : 3d;
         var alpha = seconds < fade ? seconds / fade : seconds <= 10d ? 1d : (EndAt(reduced) - seconds) / fade;
-        return ((float) alpha, reduced ? 0 : (int) (seconds * 20d) % 2);
+        return ((float) alpha, (int) (seconds * 20d) % 2);
     }
 }

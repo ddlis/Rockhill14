@@ -288,6 +288,9 @@ public abstract partial class SatiationSystem
     /// <param name="entity">The entity to add the satiation to.</param>
     /// <param name="type">The type of satiation to add.</param>
     /// <param name="satiation">The satiation of that type to be added.</param>
+    public void AddSatiation(Entity<SatiationComponent?> entity, ProtoId<SatiationTypePrototype> type,
+        ProtoId<SatiationPrototype> prototype) => AddSatiation(entity, type, new Satiation { Prototype = prototype });
+
     public void AddSatiation(Entity<SatiationComponent?> entity, ProtoId<SatiationTypePrototype> type, Satiation satiation)
     {
         if (!Resolve(entity, ref entity.Comp))

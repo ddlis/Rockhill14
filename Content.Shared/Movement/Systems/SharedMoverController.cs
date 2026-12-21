@@ -9,6 +9,7 @@ using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
+using Content.Shared.Rockhill;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
@@ -211,6 +212,16 @@ public abstract partial class SharedMoverController : VirtualController
 
         // If the body is in air but isn't weightless then it can't move
         var weightless = _gravity.IsWeightless(uid);
+        // For a committed Rockhill sidestep, briefly preserve physical lateral motion
+        // against the locomotion motor. The physics solver still handles all collisions.
+        if (!weightless && TryComp<RockhillDodgeMotionComponent>(uid, out var sidestep) &&
+            Timing.CurTime < sidestep.Until && xform.ParentUid == sidestep.Frame)
+        {
+            UsedMobMovement[uid] = true;
+            PhysicsSystem.SetLinearVelocity(uid, sidestep.Velocity, body: physicsComponent);
+            return;
+        }
+
         var inAirHelpless = false;
 
         if (physicsComponent.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid))

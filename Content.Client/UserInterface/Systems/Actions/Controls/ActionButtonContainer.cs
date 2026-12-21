@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Client.Actions;
 using Content.Shared.Input;
+using Content.Shared.Rockhill;
+using Robust.Client.Player;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -14,6 +16,7 @@ public partial class ActionButtonContainer : GridContainer
 {
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IInputManager _input = default!;
+    [Dependency] private IPlayerManager _players = default!;
     private bool _hideRockhillDefaults;
 
     // Only the top bar of screens that actually install Rockhill sets this.
@@ -84,7 +87,8 @@ public partial class ActionButtonContainer : GridContainer
 
     private void RefreshRockhillActionVisibility()
     {
-        var hide = RockhillRailPanel?.VisibleInTree == true;
+        var hide = RockhillRailPanel?.VisibleInTree == true && _players.LocalEntity is { } local &&
+            _entity.HasComponent<RockhillCharacterStatsComponent>(local);
         if (hide == _hideRockhillDefaults)
             return;
 
@@ -102,7 +106,8 @@ public partial class ActionButtonContainer : GridContainer
             ? metadata.EntityPrototype?.ID
             : null;
         button.Visible = !_hideRockhillDefaults ||
-            prototype is not ("ActionCombatModeToggle" or "ActionScream" or "ActionRockhillSprint" or "ActionRockhillSneak");
+            prototype is not ("ActionCombatModeToggle" or "ActionScream" or "ActionRockhillSprint" or "ActionRockhillSneak" or
+                "ActionCritSuccumb" or "ActionCritFakeDeath" or "ActionCritLastWords");
     }
 
     public void ClearActionData()

@@ -19,9 +19,28 @@ public sealed partial class RockhillCharacterStatsComponent : Component
     [AutoNetworkedField] public int Energy = 1000;
     [AutoNetworkedField] public int MaxEnergy = 1000;
 
+    [AutoNetworkedField] public bool DodgeSelected;
+    [AutoNetworkedField] public bool StrongIntentSelected;
+    [AutoNetworkedField] public bool ExhaustionMovementLocked;
+    [AutoNetworkedField] public bool GripMovementLocked;
+    [AutoNetworkedField] public TimeSpan ExhaustionPulseUntil;
+
     [AutoNetworkedField] public bool SneakConcealed;
     [AutoNetworkedField] public int SneakSkill;
     [AutoNetworkedField] public byte SneakOwnerOpacityPercent = 100;
+
+    [AutoNetworkedField] public RockhillNutritionTier HungerTier;
+    [AutoNetworkedField] public RockhillNutritionTier ThirstTier;
+    [AutoNetworkedField] public bool NoFood;
+    [AutoNetworkedField] public bool NoWater;
+
+    private RockhillNutritionPenalty DietPenalty => RockhillNutritionTuning.Penalties(HungerTier, ThirstTier);
+    public int EffectiveStrength => Math.Max(1, Strength + DietPenalty.Strength);
+    public int EffectiveConstitution => Math.Max(1, Constitution + DietPenalty.Constitution);
+    public int EffectiveEndurance => Math.Max(1, Endurance + DietPenalty.Endurance);
+    public int EffectiveSpeed => Math.Max(1, Speed + DietPenalty.Speed);
+    public int EffectiveIntelligence => Math.Max(1, Intelligence + DietPenalty.Intelligence);
+    public int EffectivePerception => Math.Max(1, Perception + DietPenalty.Perception);
 
     public override bool SendOnlyToOwner => true;
 }

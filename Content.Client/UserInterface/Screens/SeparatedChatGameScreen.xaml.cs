@@ -41,7 +41,7 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
         };
 
         ViewportContainer.OnResized += ResizeActionContainer;
-        InstallRockhillDock(WorldAndRail, ViewportContainer, MainViewport, Alerts, Actions.ActionsContainer);
+        InstallRockhillDock(WorldAndRail, ViewportContainer, MainViewport, Alerts, Actions.ActionsContainer, TopLeftContainer);
     }
 
     private void ResizeActionContainer()

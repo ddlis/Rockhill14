@@ -85,7 +85,17 @@ public sealed partial class KnockedDownAlertEvent : BaseAlertEvent;
 /// </summary>
 [ByRefEvent]
 [Serializable, NetSerializable]
-public sealed partial class TryStandDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class TryStandDoAfterEvent : DoAfterEvent
+{
+    /// <summary>Public presentation flag, independent of the character's private stats.</summary>
+    [DataField]
+    public bool RockhillDots;
+
+    public override DoAfterEvent Clone() => new TryStandDoAfterEvent
+    {
+        RockhillDots = RockhillDots,
+    };
+}
 
 /// <summary>
 /// An event sent by the client to the server to ask it very nicely to perform a forced stand-up.

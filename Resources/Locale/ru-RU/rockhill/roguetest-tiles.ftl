@@ -1,0 +1,10 @@
+tiles-rockhill-roguetest-blocks = каменные плиты Redmoon
+tiles-rockhill-roguetest-carpet = ковёр Redmoon
+tiles-rockhill-roguetest-cobble = брусчатка Redmoon
+tiles-rockhill-roguetest-cobble2 = брусчатка Redmoon
+tiles-rockhill-roguetest-cobble3 = брусчатка Redmoon
+tiles-rockhill-roguetest-dirt = грунт Redmoon
+tiles-rockhill-roguetest-lord-carpet-center = дворянский ковёр Redmoon (центр)
+tiles-rockhill-roguetest-lord-carpet-left = дворянский ковёр Redmoon (левый край)
+tiles-rockhill-roguetest-lord-carpet-right = дворянский ковёр Redmoon (правый край)
+tiles-rockhill-roguetest-road = грунтовая дорога Redmoon

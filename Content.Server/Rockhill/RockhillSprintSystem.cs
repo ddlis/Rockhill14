@@ -14,7 +14,7 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Server.Rockhill;
 
-public sealed class RockhillSprintSystem : EntitySystem
+public sealed partial class RockhillSprintSystem : EntitySystem
 {
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedGravitySystem _gravity = default!;
@@ -25,6 +25,7 @@ public sealed class RockhillSprintSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeExertion();
         SubscribeLocalEvent<RockhillSprintComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RockhillSprintComponent, RockhillSprintActionEvent>(OnSprint);
         SubscribeLocalEvent<RockhillSprintComponent, RefreshMovementSpeedModifiersEvent>(OnRefresh);
@@ -42,10 +43,10 @@ public sealed class RockhillSprintSystem : EntitySystem
     public static float RestRecoveryFraction(bool sleeping, bool bed) =>
         (bed ? (sleeping ? 0.015f : 0.007f) : (sleeping ? 0.005f : 0.0035f)) / 2.25f;
 
-    public static float SpeedMultiplier(int endurance) => 1.3f * (1f + (Math.Clamp(endurance, 1, 20) - 10) * 0.005f);
+    public static float SpeedMultiplier(int endurance) => (4.545f / 3.125f) * (1f + (Math.Clamp(endurance, 1, 20) - 10) * 0.005f);
 
     private int Endurance(EntityUid uid) => TryComp<RockhillCharacterStatsComponent>(uid, out var stats)
-        ? stats.Endurance
+        ? stats.EffectiveEndurance
         : 10;
 
     private void OnMapInit(EntityUid uid, RockhillSprintComponent comp, MapInitEvent args)
@@ -64,7 +65,7 @@ public sealed class RockhillSprintSystem : EntitySystem
         args.Handled = true;
         if (TryComp<RockhillVitalityComponent>(uid, out var anatomy) && (EntityManager.System<StandingStateSystem>().IsDown(uid) || anatomy.SoftCritical || anatomy.BoneCrawl || anatomy.SkeletalParalysis || anatomy.PainShock != RockhillPainShock.None))
             return;
-        if (!comp.Active && (comp.Energy <= 0f || comp.Current <= 0f || HasComp<SleepingComponent>(uid)))
+        if (!comp.Active && (comp.ExhaustionAge >= 0f || comp.Energy <= 0f || comp.Current <= 0f || HasComp<SleepingComponent>(uid)))
         {
             _popup.PopupEntity(Loc.GetString("rockhill-sprint-too-tired"), uid, uid);
             return;
@@ -84,13 +85,15 @@ public sealed class RockhillSprintSystem : EntitySystem
         comp.Active = active;
         if (active)
             EntityManager.System<RockhillSneakSystem>().Disable(uid);
+        else
+            EntityManager.System<RockhillMovementHoldSystem>().ForgetHeldMode(uid, sprint: true);
         _actions.SetToggled(comp.Action, active);
         _movement.RefreshMovementSpeedModifiers(uid);
     }
 
     private void OnRefresh(EntityUid uid, RockhillSprintComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
-        if (comp.Active)
+        if (comp.Active && !_standing.IsDown(uid))
             args.ModifySpeed(1f, SpeedMultiplier(Endurance(uid)));
     }
 
@@ -98,12 +101,14 @@ public sealed class RockhillSprintSystem : EntitySystem
     public bool TrySpendStamina(EntityUid uid, float amount)
     {
         if (!float.IsFinite(amount) || amount <= 0f ||
-            !TryComp<RockhillSprintComponent>(uid, out var comp) || amount > comp.Current)
+            !TryComp<RockhillSprintComponent>(uid, out var comp) || comp.Current <= 0f)
             return false;
 
-        comp.Current -= amount;
+        comp.Current = Math.Max(0f, comp.Current - amount);
         comp.Energy = Math.Max(0f, comp.Energy - amount);
         comp.RecoveryRemaining = comp.RecoveryDelay;
+        if (comp.Current == 0f)
+            BeginExhaustion(uid, comp);
         if (comp.Active && (comp.Current <= 0f || comp.Energy <= 0f))
             SetActive(uid, comp, false);
         UpdateResourceState(uid, comp);
@@ -117,9 +122,10 @@ public sealed class RockhillSprintSystem : EntitySystem
         {
             var sleeping = HasComp<SleepingComponent>(uid);
             var inBed = TryComp<BuckleComponent>(uid, out var buckle) && HasComp<HealOnBuckleComponent>(buckle.BuckledTo);
-            var resting = sleeping || inBed || (_standing.IsDown(uid) && !input.HasDirectionalMovement);
+            var down = _standing.IsDown(uid);
+            var resting = sleeping || inBed || down && !input.HasDirectionalMovement;
             var distance = 0f;
-            if (!resting && comp.Active && input.Sprinting && input.HasDirectionalMovement && input.CanMove &&
+            if (!down && !resting && comp.Active && input.Sprinting && input.HasDirectionalMovement && input.CanMove &&
                 physics.BodyStatus == BodyStatus.OnGround && physics.LinearVelocity.LengthSquared() > 0.04f &&
                 !_gravity.IsWeightless(uid) && !(TryComp<ClimbingComponent>(uid, out var climbing) && climbing.IsClimbing))
             {
@@ -134,6 +140,7 @@ public sealed class RockhillSprintSystem : EntitySystem
     public void AdvanceResources(EntityUid uid, RockhillSprintComponent comp, float frameTime, float sprintDistance,
         bool resting = false, bool sleeping = false, bool inBed = false)
     {
+        AdvanceExhaustion(uid, comp, frameTime);
         var endurance = Endurance(uid);
         var maxEnergy = EnergyCapacity(endurance, comp.Athletics);
         var maxStamina = Capacity(endurance, comp.Athletics);
@@ -145,7 +152,8 @@ public sealed class RockhillSprintSystem : EntitySystem
             if (comp.Active)
                 SetActive(uid, comp, false);
 
-            comp.Energy = Math.Min(maxEnergy, comp.Energy + maxEnergy * RestRecoveryFraction(sleeping, inBed) * frameTime);
+            if (CompOrNull<RockhillCharacterStatsComponent>(uid)?.NoFood != true)
+                comp.Energy = Math.Min(maxEnergy, comp.Energy + maxEnergy * RestRecoveryFraction(sleeping, inBed) * frameTime);
         }
 
         if (!resting && comp.Active && sprintDistance > 0f)
@@ -170,15 +178,25 @@ public sealed class RockhillSprintSystem : EntitySystem
         UpdateResourceState(uid, comp);
     }
 
+    internal void RefreshNutritionCapacity(EntityUid uid)
+    {
+        if (!TryComp<RockhillSprintComponent>(uid, out var comp))
+            return;
+        var endurance = Endurance(uid);
+        comp.Current = Math.Min(comp.Current, Capacity(endurance, comp.Athletics));
+        comp.Energy = Math.Min(comp.Energy, EnergyCapacity(endurance, comp.Athletics));
+        UpdateResourceState(uid, comp);
+    }
+
     private void UpdateResourceState(EntityUid uid, RockhillSprintComponent comp)
     {
         if (!TryComp<RockhillCharacterStatsComponent>(uid, out var stats))
             return;
 
         var stamina = (int) Math.Ceiling(comp.Current);
-        var maxStamina = (int) Capacity(stats.Endurance, comp.Athletics);
+        var maxStamina = (int) Capacity(stats.EffectiveEndurance, comp.Athletics);
         var energy = (int) Math.Ceiling(comp.Energy);
-        var maxEnergy = (int) EnergyCapacity(stats.Endurance, comp.Athletics);
+        var maxEnergy = (int) EnergyCapacity(stats.EffectiveEndurance, comp.Athletics);
         if (stats.Stamina == stamina && stats.MaxStamina == maxStamina && stats.Energy == energy && stats.MaxEnergy == maxEnergy)
             return;
 

@@ -1,0 +1,3 @@
+Original sound/combat/dodge.ogg, unchanged, from BlueMoon-Labs/Redmoon-Keep and upstream contributors:
+https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/sound/combat/dodge.ogg
+Licensing and upstream attribution: https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md#license

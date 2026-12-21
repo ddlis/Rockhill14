@@ -1,0 +1,21 @@
+- type: soundCollection
+  id: RockhillFractureWet
+  files:
+  - /Audio/Rockhill/fracturewet-1.ogg
+  - /Audio/Rockhill/fracturewet-2.ogg
+  - /Audio/Rockhill/fracturewet-3.ogg
+
+- type: soundCollection
+  id: RockhillFractureDry
+  files:
+  - /Audio/Rockhill/fracturedry-1.ogg
+  - /Audio/Rockhill/fracturedry-2.ogg
+  - /Audio/Rockhill/fracturedry-3.ogg
+
+- type: soundCollection
+  id: RockhillHeadCrush
+  files:
+  - /Audio/Rockhill/headcrush-1.ogg
+  - /Audio/Rockhill/headcrush-2.ogg
+  - /Audio/Rockhill/headcrush-3.ogg
+  - /Audio/Rockhill/headcrush-4.ogg

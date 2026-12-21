@@ -94,6 +94,9 @@
   id: MobHuman
   name: Urist McHands
   components:
+  - type: MovementSpeedModifier
+    # Normal WASD uses this slot; RockhillSprint adds the active sprint multiplier.
+    baseSprintSpeed: 3.125
   - type: RockhillCharacterStats
   - type: RockhillSprint
   - type: RockhillSneak

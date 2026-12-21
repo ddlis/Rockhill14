@@ -21,6 +21,12 @@ public enum RockhillHitZone : byte
     Jaw, // Existing precise server/API target.
     LeftEye,
     RightEye,
+    Stomach,
+    LeftFoot,
+    RightFoot,
+    LeftHand,
+    RightHand,
+    Skull, // Precise aim only; damage and injuries remain in the shared Head region.
 }
 
 [Serializable, NetSerializable]
@@ -51,7 +57,8 @@ public enum RockhillWoundSeverity : byte
 
 public readonly record struct RockhillWoundVisual(RockhillWoundKind Kind, RockhillWoundSeverity Severity)
 {
-    public ulong Pack(RockhillHitZone zone) => ((ulong) Kind | ((ulong) Severity << 3)) << ((int) zone * 5);
+    public ulong Pack(RockhillHitZone zone) =>
+        zone <= RockhillHitZone.RightEye ? ((ulong) Kind | ((ulong) Severity << 3)) << ((int) zone * 5) : 0;
 }
 
 public readonly record struct RockhillLocalBleed(float Rate, float Floor, float ClotStep);
@@ -70,7 +77,15 @@ public sealed partial class RockhillVitalityComponent : Component
 {
     [AutoNetworkedField] public FixedPoint2 Health = FixedPoint2.New(100);
     [AutoNetworkedField] public bool ImpairedLeg;
+    // Server-side dirty check for the anatomical rate, before other modifiers.
+    public float CachedCrawlSpeed;
+    // Authoritative native crawl speed including Rockhill physiology; local movement refreshes must retain it.
+    [AutoNetworkedField] public float CrawlPredictionSpeed;
+    [AutoNetworkedField] public float InjuryWalkPrediction = 1f;
+    [AutoNetworkedField] public float InjurySprintPrediction = 1f;
     [AutoNetworkedField] public bool SoftCritical;
+    [AutoNetworkedField] public uint SurrenderEpisode;
+    public bool IsDying => Health <= 0 || BloodAtSurvivalLimit;
     [AutoNetworkedField] public byte PainPercent;
     [AutoNetworkedField] public byte ConcussionVision;
     [AutoNetworkedField] public RockhillPainShock PainShock;
@@ -99,11 +114,29 @@ public sealed partial class RockhillVitalityComponent : Component
 
     // Five bits per zone: three for kind and two for severity. No raw injury ledger leaves the server.
     [AutoNetworkedField] public ulong WoundVisuals;
+    // Four bits per zone: two qualitative tiers each for physical trauma and burns.
+    [AutoNetworkedField] public ulong ExaminationInjuries;
+
+    public (RockhillWoundSeverity Brute, RockhillWoundSeverity Burn) GetExaminationInjury(RockhillHitZone zone)
+    {
+        if (zone > RockhillHitZone.RightEye)
+            return default;
+        var packed = ExaminationInjuries >> ((int) zone * 4);
+        return ((RockhillWoundSeverity) (packed & 3), (RockhillWoundSeverity) ((packed >> 2) & 3));
+    }
     [AutoNetworkedField] public ulong WoundOpacity;
     // Eight ordinary zones fit WoundOpacity; the two appended eyes must not wrap its 64-bit shift.
     [AutoNetworkedField] public ushort EyeWoundOpacity;
     [AutoNetworkedField] public ushort BleedingZones;
+    [AutoNetworkedField] public ushort ArterialBleedingZones;
+    [AutoNetworkedField] public bool HasAbdominalRupture;
+    public float AbdominalWoundTreatmentRemaining;
+    public ProtoId<DamageTypePrototype> AbdominalWoundType;
+    public float AbdominalBleedRate;
+    public TimeSpan AbdominalImpactEnds;
     [AutoNetworkedField] public bool HasUnlocalizedBleeding;
+    [AutoNetworkedField] public bool LeftHandDisabled;
+    [AutoNetworkedField] public bool RightHandDisabled;
     public override bool SendOnlyToOwner => true;
 
     public RockhillWoundVisual GetWoundVisual(RockhillHitZone zone)
@@ -124,7 +157,27 @@ public sealed partial class RockhillVitalityComponent : Component
     };
 
     public bool IsBleedingAt(RockhillHitZone zone) =>
-        zone <= RockhillHitZone.RightEye && (BleedingZones & (1 << (int) zone)) != 0;
+        zone <= RockhillHitZone.Stomach && (BleedingZones & (1 << (int) zone)) != 0;
+
+    public bool HasArterialBleedingAt(RockhillHitZone zone) =>
+        zone <= RockhillHitZone.Stomach && (ArterialBleedingZones & (1 << (int) zone)) != 0;
+
+    public static RockhillHitZone HandToArm(RockhillHitZone zone) => zone switch
+    {
+        RockhillHitZone.LeftHand => RockhillHitZone.LeftArm,
+        RockhillHitZone.RightHand => RockhillHitZone.RightArm,
+        _ => zone,
+    };
+
+    public static RockhillHitZone FootToLeg(RockhillHitZone zone) => zone switch
+    {
+        RockhillHitZone.LeftFoot => RockhillHitZone.LeftLeg,
+        RockhillHitZone.RightFoot => RockhillHitZone.RightLeg,
+        _ => zone,
+    };
+
+    public static RockhillHitZone SkullToHead(RockhillHitZone zone) =>
+        zone == RockhillHitZone.Skull ? RockhillHitZone.Head : zone;
 
     public static bool IsEye(RockhillHitZone zone) => zone is RockhillHitZone.LeftEye or RockhillHitZone.RightEye;
 
@@ -138,6 +191,9 @@ public sealed partial class RockhillVitalityComponent : Component
     public bool ApplyingLocalBleedClosure;
     public RockhillHitZone Aim = RockhillHitZone.Chest;
     public RockhillHitZone? ScopedMeleeZone;
+    public bool ScopedStrongStrike;
+    public bool ScopedRockhillSweep;
+    public float ScopedLocalizedCriticalMultiplier => ScopedRockhillSweep ? 0.25f : 1f;
     public RockhillBoneAttack? ScopedBoneAttack;
     public readonly Dictionary<RockhillHitZone, RockhillBoneInjury> BoneInjuries = new();
     public TimeSpan NextBoneHeal;
@@ -147,6 +203,7 @@ public sealed partial class RockhillVitalityComponent : Component
     public TimeSpan NextLocalPainCollapse;
     public TimeSpan PainShockEnds;
     public RockhillHitZone? LocalPainShockZone;
+    public TimeSpan HeadTraumaKnockoutEnds;
     public TimeSpan ConcussionEnds;
     public TimeSpan NextConcussion;
     public TimeSpan AcutePainEnds;

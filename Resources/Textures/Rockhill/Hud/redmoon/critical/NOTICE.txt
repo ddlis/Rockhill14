@@ -6,8 +6,14 @@ icons/mob/screen_full.dmi (Git blob 2d34954ab2225bf54999fa616c7e5244b79f3d64):
   oxygen/oxygen-1..3 supply the first three oxydamageoverlay states; stages 4–7 reuse the vision frames.
 icons/mob/z.dmi (Git blob 8d3b783385509141ce51b858948038004641a38d):
   zeth-0..4 are the five zeth frames. The original artwork is displayed without a click action.
-The PNG files are repacked from the exact original 480x480 pixels. The client adapts brightness and
-localized hints for legibility and keeps the DD/Zeth artwork static when reduced motion is enabled.
+The PNG files are repacked from the exact original 480x480 pixels. The original DD colors pulse
+white through red over six 0.2s frames, while the zeth raster floats two source pixels over
+0.5/0.1/0.5/0.1/0.1s. In the pinned source carbon.dm attaches both fullscreen states directly.
+Rockhill draws the original white DD glyph with one continuous 1.8s white/red tint pulse.
+The five original zeth frames differ only by a vertical shift, so runtime uses the original base
+raster with linear sampling and one continuous 1.6s lift rather than the stepped raster positions.
+Only these two small HUD decorations animate independently of global flash/reduced-motion settings;
+full-screen effects, filters and camera motion retain their own accessibility settings.
 passage/passage0..10.png are the original passage frames, repacked without pixel edits. The shader uses only their alpha, with an ash-grey treatment and smooth interpolation instead of the original white field. Blood loss contracts the aperture separately from the vitality-based passage frame. The original surrender action is omitted.
 Original assets distributed under GNU AGPL v3.0 per the pinned project README:
 https://github.com/BlueMoon-Labs/Redmoon-Keep/blob/cc1361073dafc5056d691c789d35d108d947865f/README.md

@@ -38,6 +38,10 @@ public sealed partial class PullerComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? Pulling;
 
+    /// <summary>Rockhill owns the per-hand grip items; the pull only supplies the shared joint.</summary>
+    [AutoNetworkedField]
+    public bool RockhillGrapple;
+
     /// <summary>
     /// Does this entity need hands to be able to pull something?
     /// </summary>

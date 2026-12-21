@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.MapText;
+using Content.Client.Rockhill;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -60,8 +61,12 @@ public sealed class MapTextOverlay : Overlay
         // Enlarge bounds to try prevent pop-in due to large text.
         var bounds = args.WorldBounds.Enlarged(2);
 
+        var vision = _entManager.System<RockhillVisionOverlaySystem>();
         while(query.MoveNext(out var uid, out var mapText))
         {
+            if (vision.IsActorHidden(uid, args.ViewportControl))
+                continue;
+
             var mapPos = _transform.GetMapCoordinates(uid);
 
             if (mapPos.MapId != args.MapId)

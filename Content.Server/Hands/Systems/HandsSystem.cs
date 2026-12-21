@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Stack;
+using Content.Server.Rockhill;
 using Content.Server.Stunnable;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CombatMode;
@@ -12,6 +13,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Stacks;
 using Content.Shared.Standing;
+using Content.Shared.Rockhill;
 using Content.Shared.Throwing;
 using Robust.Shared.GameStates;
 using Robust.Shared.Input.Binding;
@@ -127,6 +129,9 @@ namespace Content.Server.Hands.Systems
         {
             if (playerSession?.AttachedEntity is not {Valid: true} player || !Exists(player) || !coordinates.IsValid(EntityManager))
                 return false;
+
+            if (GetActiveItem(player) is {} grip && HasComp<RockhillGripItemComponent>(grip))
+                return EntityManager.System<RockhillGrappleSystem>().TryThrowGrip(player, grip, coordinates);
 
             return ThrowHeldItem(player, coordinates);
         }
