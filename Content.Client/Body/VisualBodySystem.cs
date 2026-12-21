@@ -1,10 +1,12 @@
 using System.Linq;
+using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
 using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid;
+using Content.Shared.Rockhill;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
@@ -36,6 +38,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
         Subs.CVar(_cfg, CCVars.AccessibilityClientCensorNudity, OnCensorshipChanged, true);
         Subs.CVar(_cfg, CCVars.AccessibilityServerCensorNudity, OnCensorshipChanged, true);
+        Subs.CVar(_cfg, RockhillGameplayCVars.MedievalMode, OnCensorshipChanged, true);
     }
 
     private void OnCensorshipChanged(bool value)
@@ -155,8 +158,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private IEnumerable<Marking> AllMarkings(Entity<VisualOrganMarkingsComponent> ent)
     {
-        foreach (var markings in ent.Comp.Markings.Values)
+        var medieval = _cfg.GetCVar(RockhillGameplayCVars.MedievalMode);
+        foreach (var (layer, markings) in ent.Comp.Markings)
         {
+            if (medieval && RockhillMedievalCharacter.IsStockUndergarmentLayer(layer))
+                continue;
             foreach (var marking in markings)
             {
                 yield return marking;
@@ -176,8 +182,9 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             if (layerLimits.NudityDefault.Count < 1)
                 continue;
 
-            var markings = ent.Comp.Markings.GetValueOrDefault(layer) ?? [];
-            if (markings.Any(marking => _marking.TryGetMarking(marking, out var proto) && proto.BodyPart == layer))
+            if (!(medieval && RockhillMedievalCharacter.IsStockUndergarmentLayer(layer)) &&
+                ent.Comp.Markings.TryGetValue(layer, out var markings) &&
+                markings.Any(marking => _marking.TryGetMarking(marking, out var proto) && proto.BodyPart == layer))
                 continue;
 
             foreach (var marking in layerLimits.NudityDefault)
@@ -211,6 +218,13 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             // Add the marking's layers to the target's sprite
             ApplyMarkingLayers(target, organIndex, marking, proto, displacement);
+            if (proto.BodyPart == HumanoidVisualLayers.Hair && RockhillMedievalHair.IsNative(proto.ID) &&
+                TryComp<VisualOrganComponent>(ent.Owner, out var visual))
+            {
+                var offset = RockhillMedievalHair.NativeVerticalOffset(visual.Profile.Sex) / (float) EyeManager.PixelsPerMeter;
+                foreach (var layer in proto.Sprites)
+                    _sprite.LayerSetOffset(target, layer.GetLayerID(proto.ID), new Vector2(0f, offset));
+            }
             applied.Add(marking);
         }
 
@@ -429,8 +443,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         // This hurts.
         args.Args = args.Args with { ShouldHide = true };
 
-        foreach (var markings in ent.Comp.Markings.Values)
+        var medieval = _cfg.GetCVar(RockhillGameplayCVars.MedievalMode);
+        foreach (var (layer, markings) in ent.Comp.Markings)
         {
+            if (medieval && RockhillMedievalCharacter.IsStockUndergarmentLayer(layer))
+                continue;
             foreach (var marking in markings)
             {
                 if (!_marking.TryGetMarking(marking, out var proto))

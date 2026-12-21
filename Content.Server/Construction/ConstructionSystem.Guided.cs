@@ -24,7 +24,8 @@ namespace Content.Server.Construction
 
         private void OnGuideRequested(RequestConstructionGuide msg, EntitySessionEventArgs args)
         {
-            if (!ProtoMan.TryIndex(msg.ConstructionId, out ConstructionPrototype? prototype))
+            if (!AllowsPlayerRecipe(msg.ConstructionId) ||
+                !ProtoMan.TryIndex(msg.ConstructionId, out ConstructionPrototype? prototype))
                 return;
 
             if (GetGuide(prototype) is { } guide)

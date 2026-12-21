@@ -11,6 +11,61 @@
     <!-- Background -->
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="Background"
                  Stretch="KeepAspectCovered" />
+    <PanelContainer Name="MedievalBackdrop" MouseFilter="Ignore" Visible="False">
+        <TextureRect Name="MedievalArt" Stretch="KeepAspectCentered" HorizontalAlignment="Center"
+                     VerticalAlignment="Center" MaxSize="480 480" Margin="12" MouseFilter="Ignore" />
+    </PanelContainer>
+    <BoxContainer Name="MedievalScene" Orientation="Vertical" Visible="False" SeparationOverride="10"
+                  Margin="23 12 23 12">
+        <BoxContainer Orientation="Horizontal" VerticalAlignment="Top" SeparationOverride="12">
+            <BoxContainer Name="MedievalBanner" Orientation="Vertical" HorizontalExpand="True">
+                <Label Name="MedievalBrand" Text="Rockhill 14" />
+                <Label Text="{Loc 'rockhill-medieval-lobby-label'}" StyleClasses="RockhillEntryCaption" />
+            </BoxContainer>
+            <PanelContainer Name="MedievalOnlineFrame" VerticalAlignment="Center">
+                <Label Name="MedievalOnline" Align="Center" />
+            </PanelContainer>
+            <BoxContainer Name="MedievalToolsDock" Orientation="Horizontal" SeparationOverride="6" VerticalAlignment="Center"/>
+        </BoxContainer>
+        <LayoutContainer Name="MedievalBody" VerticalExpand="True">
+            <BoxContainer Name="MedievalNavigation" Orientation="Vertical" MinWidth="235" MaxWidth="310"
+                          VerticalAlignment="Center" SeparationOverride="6">
+                <PanelContainer Name="MedievalNavFrame">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="7">
+                        <BoxContainer Name="MedievalReadyDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <BoxContainer Name="MedievalCharactersDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <BoxContainer Name="MedievalObserveDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <controls:Separator StyleClasses="highlight" Thickness="1" Margin="6 4 6 4" />
+                        <BoxContainer Name="MedievalRulesDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <BoxContainer Name="MedievalGuideDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <BoxContainer Name="MedievalNewsDock" Orientation="Horizontal" SeparationOverride="7" />
+                        <BoxContainer Name="MedievalDiscordDock" Orientation="Horizontal" SeparationOverride="7" Visible="False" />
+                    </BoxContainer>
+                </PanelContainer>
+                <BoxContainer Name="MedievalVotesDock" Orientation="Vertical" />
+            </BoxContainer>
+            <PanelContainer Name="MedievalChatFrame">
+                <BoxContainer Orientation="Vertical" SeparationOverride="8">
+                    <Label Text="{Loc 'rockhill-medieval-lobby-chat'}" StyleClasses="LabelHeading RockhillLobbySection" />
+                    <controls:Separator StyleClasses="highlight" Thickness="1" />
+                    <BoxContainer Name="MedievalChatDock" Orientation="Vertical" VerticalExpand="True" />
+                </BoxContainer>
+            </PanelContainer>
+        </LayoutContainer>
+        <PanelContainer Name="MedievalActionFrame">
+            <BoxContainer Orientation="Horizontal" SeparationOverride="10">
+                <BoxContainer Name="MedievalGateCard" Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
+                    <Label Name="GateState" StyleClasses="LabelHeading" />
+                    <Label Name="GateCounts" StyleClasses="RockhillEntryCaption" />
+                </BoxContainer>
+                <BoxContainer Name="MedievalTimerDock" Orientation="Horizontal" VerticalAlignment="Center" />
+                <BoxContainer Orientation="Vertical" MinWidth="190" MaxWidth="340" VerticalAlignment="Center">
+                    <Label Name="MedievalSelectedCharacter" Align="Right" ClipText="True" StyleClasses="LabelHeading" />
+                    <Label Name="MedievalReadyStatus" Align="Right" ClipText="True" />
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
     <BoxContainer Name="MainContainer" VerticalExpand="True" HorizontalExpand="True" Orientation="Horizontal"
                   Margin="10 10 10 10" SeparationOverride="2">
         <SplitContainer State="Auto" ResizeMode="NotResizable" HorizontalExpand="True">
@@ -22,6 +77,7 @@
                         <PanelContainer StyleClasses="BackgroundPanel" HorizontalAlignment="Left" Name="LeftSideTop"
                                         VerticalAlignment="Top">
                             <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" MaxWidth="800">
+
                                 <info:LinkBanner Name="LinkBanner" VerticalExpand="false" HorizontalAlignment="Center"
                                                  Margin="3 3 3 3" />
                                 <controls:StripeBack Name="JoinRoundStripeBack">
@@ -31,10 +87,11 @@
                                                             Text="{Loc 'ui-lobby-observe-button'}"
                                                             StyleClasses="ButtonBig"
                                                             WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
-                                        <Label Name="StartTime"
-                                               Access="Public"
-                                               FontColorOverride="{x:Static maths:Color.DarkGray}"
-                                               StyleClasses="LabelBig" HorizontalExpand="True" />
+                                        <PanelContainer Name="LobbyTimerPill" HorizontalExpand="True">
+                                            <Label Name="StartTime" Access="Public"
+                                                   FontColorOverride="{x:Static maths:Color.DarkGray}"
+                                                   StyleClasses="LabelBig" />
+                                        </PanelContainer>
                                         <Button Name="ReadyButton" Access="Public" ToggleMode="True"
                                                 Text="{Loc 'ui-lobby-ready-up-button'}"
                                                 StyleClasses="ButtonBig" MinWidth="137" />
@@ -51,8 +108,9 @@
                     <Control VerticalExpand="True" />
                     <!-- Left Bot Panel -->
                     <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+
                         <info:DevInfoBanner Name="DevInfoBanner" VerticalExpand="false" Margin="3 3 3 3" />
-                        <PanelContainer StyleClasses="BackgroundPanel" Margin="3 3 3 3">
+                        <PanelContainer Name="LobbyCredits" StyleClasses="BackgroundPanel" Margin="3 3 3 3">
                             <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3 3 3 3">
                                 <RichTextLabel Name="LobbySong" Access="Public" HorizontalAlignment="Left" />
                                 <RichTextLabel Name="LobbyBackground" Access="Public" HorizontalAlignment="Left" />
@@ -78,7 +136,7 @@
                     <controls:Separator StyleClasses="highlight"/>
                     <controls:HSpacer Spacing="10" />
                     <!-- Voting & misc button bar -->
-                    <BoxContainer Orientation="Horizontal" MinSize="0 40" HorizontalAlignment="Right">
+                    <BoxContainer Name="StockToolsDock" Orientation="Horizontal" MinSize="0 40" HorizontalAlignment="Right">
                         <Button Name="AHelpButton" Access="Public" Text="{Loc 'ui-lobby-ahelp-button'}"
                                 StyleClasses="ButtonBig" />
                         <vote:VoteCallMenuButton Name="CallVoteButton" StyleClasses="ButtonBig" />
@@ -89,19 +147,24 @@
                     </BoxContainer>
                     <controls:HSpacer Spacing="10" />
                     <!-- Server info -->
-                    <controls:NanoHeading Text="{Loc 'ui-lobby-server-info-block'}" />
+                    <controls:NanoHeading Name="StockInfoHeading" Text="{Loc 'ui-lobby-server-info-block'}" />
+
                     <info:ServerInfo Name="ServerInfo" Access="Public" MinSize="0 30" VerticalExpand="false"
                                      Margin="3 3 3 3" MaxWidth="400" HorizontalAlignment="Left" />
                     <Label Name="StationTime" Access="Public" FontColorOverride="{x:Static maths:Color.LightGray}"
                            Margin="3 3 3 3" HorizontalAlignment="Left" />
                     <controls:HSpacer Spacing="5" />
-                    <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" />
+                    <BoxContainer Name="StockCharacterDock" Orientation="Vertical">
+                        <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" />
+                    </BoxContainer>
                     <controls:HSpacer Spacing="5" />
                     <BoxContainer MinHeight="10" />
                     <!-- Gold line -->
                     <controls:Separator StyleClasses="highlight" Access="Public"/>
                     <controls:HSpacer Spacing="10" />
-                    <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" Margin="3 3 3 3" MinHeight="50" />
+                    <BoxContainer Name="StockChatDock" Orientation="Vertical" VerticalExpand="True">
+                        <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" Margin="3 3 3 3" MinHeight="50" />
+                    </BoxContainer>
                 </BoxContainer>
                 <TextureButton Name="CollapseButton"
                                 TexturePath="filled_right_arrow.svg.192dpi"

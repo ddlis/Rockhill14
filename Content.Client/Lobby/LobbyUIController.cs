@@ -169,6 +169,8 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
         // Get selected character, load it, then set it
         var character = _preferencesManager.Preferences?.SelectedCharacter;
+        if (_stateManager.CurrentState is LobbyState { Lobby: {} lobby })
+            lobby.UpdateMedievalSelectedCharacter((character as HumanoidCharacterProfile)?.Name);
 
         if (character is not HumanoidCharacterProfile humanoid)
         {
@@ -284,6 +286,13 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         };
 
         _profileEditor.Save += SaveProfile;
+        _profileEditor.RockhillSaveAndBack += () =>
+        {
+            if (_profileEditor.IsDirty)
+                SaveProfile();
+
+            CloseProfileEditor();
+        };
 
         _characterSetup.SelectCharacter += args =>
         {

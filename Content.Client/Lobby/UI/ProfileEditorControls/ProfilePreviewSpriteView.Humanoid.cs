@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using System.Linq;
 using Content.Shared.Body;
 using Content.Shared.Clothing;
@@ -24,6 +25,8 @@ public sealed partial class ProfilePreviewSpriteView
             !EntMan.HasComponent<VisualBodyComponent>(PreviewDummy))
             return;
 
+        if (_cfg.GetCVar(RockhillGameplayCVars.MedievalMode))
+            humanoid = RockhillMedievalCharacter.ForPlay(humanoid);
         EntMan.System<SharedVisualBodySystem>().ApplyProfileTo(PreviewDummy, humanoid);
     }
 
@@ -32,8 +35,11 @@ public sealed partial class ProfilePreviewSpriteView
     /// </summary>
     private void LoadHumanoidEntity(HumanoidCharacterProfile? humanoid, JobPrototype? job, bool jobClothes)
     {
+        var medieval = _cfg.GetCVar(RockhillGameplayCVars.MedievalMode);
+        if (medieval && humanoid != null)
+            humanoid = RockhillMedievalCharacter.ForPlay(humanoid);
         EntProtoId? previewEntity = null;
-        if (humanoid != null && jobClothes)
+        if (humanoid != null && jobClothes && !medieval)
         {
             job ??= GetPreferredJob(humanoid);
 
@@ -58,6 +64,12 @@ public sealed partial class ProfilePreviewSpriteView
 
         if (humanoid != null && jobClothes)
         {
+            if (medieval)
+            {
+                EntMan.System<StationSpawningSystem>().EquipStartingGear(PreviewDummy, RockhillMedievalContent.StartingGear);
+                return;
+            }
+
             DebugTools.Assert(job != null);
 
             GiveDummyJobClothes(humanoid, job);

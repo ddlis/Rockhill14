@@ -140,11 +140,15 @@ public sealed class TickerLobbyStatusEvent : EntityEventArgs
 [Serializable, NetSerializable]
 public sealed class TickerLobbyInfoEvent : EntityEventArgs
 {
-    public string TextBlob { get; }
+    public readonly string TextBlob;
+    public readonly int PlayerCount;
+    public readonly int ReadyCount;
 
-    public TickerLobbyInfoEvent(string textBlob)
+    public TickerLobbyInfoEvent(string textBlob, int playerCount, int readyCount)
     {
         TextBlob = textBlob;
+        PlayerCount = playerCount;
+        ReadyCount = readyCount;
     }
 }
 

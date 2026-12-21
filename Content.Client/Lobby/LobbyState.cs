@@ -33,6 +33,7 @@ namespace Content.Client.Lobby
 
         private ClientGameTicker _gameTicker = default!;
         private ContentAudioSystem _contentAudioSystem = default!;
+        private bool? _lastLobbyPause;
 
         protected override Type? LinkedScreenType { get; } = typeof(LobbyGui);
         public LobbyGui? Lobby;
@@ -124,9 +125,16 @@ namespace Content.Client.Lobby
 
         public override void FrameUpdate(FrameEventArgs e)
         {
+            if (_lastLobbyPause != _gameTicker.Paused)
+            {
+                _lastLobbyPause = _gameTicker.Paused;
+                Lobby!.UpdateMedievalGateStatus(_gameTicker.LobbyPlayerCount, _gameTicker.LobbyReadyCount,
+                    _gameTicker.IsGameStarted, _gameTicker.Paused, _gameTicker.AreWeReady);
+            }
+
             if (_gameTicker.IsGameStarted)
             {
-                Lobby!.StartTime.Text = string.Empty;
+                Lobby!.SetLobbyCountdown(string.Empty);
                 var roundTime = _gameTiming.CurTime.Subtract(_gameTicker.RoundStartTimeSpan);
                 Lobby!.StationTime.Text = Loc.GetString("lobby-state-player-status-round-time", ("hours", roundTime.Hours), ("minutes", roundTime.Minutes));
                 return;
@@ -141,7 +149,7 @@ namespace Content.Client.Lobby
             }
             else if (_gameTicker.StartTime < _gameTiming.CurTime)
             {
-                Lobby!.StartTime.Text = Loc.GetString("lobby-state-soon");
+                Lobby!.SetLobbyCountdown(Loc.GetString("lobby-state-soon"));
                 return;
             }
             else
@@ -162,7 +170,7 @@ namespace Content.Client.Lobby
                 }
             }
 
-            Lobby!.StartTime.Text = Loc.GetString("lobby-state-round-start-countdown-text", ("timeLeft", text));
+            Lobby!.SetLobbyCountdown(Loc.GetString("lobby-state-round-start-countdown-text", ("timeLeft", text)));
         }
 
         private void LobbyStatusUpdated()
@@ -178,6 +186,9 @@ namespace Content.Client.Lobby
 
         private void UpdateLobbyUi()
         {
+            Lobby!.UpdateMedievalGateStatus(_gameTicker.LobbyPlayerCount, _gameTicker.LobbyReadyCount,
+                _gameTicker.IsGameStarted, _gameTicker.Paused, _gameTicker.AreWeReady);
+
             if (_gameTicker.IsGameStarted)
             {
                 Lobby!.ReadyButton.Text = Loc.GetString("lobby-state-ready-button-join-state");
@@ -187,7 +198,7 @@ namespace Content.Client.Lobby
             }
             else
             {
-                Lobby!.StartTime.Text = string.Empty;
+                Lobby!.SetLobbyCountdown(string.Empty);
                 Lobby!.ReadyButton.Pressed = _gameTicker.AreWeReady;
                 Lobby!.ReadyButton.Text = Loc.GetString(Lobby!.ReadyButton.Pressed ? "lobby-state-player-status-ready": "lobby-state-player-status-not-ready");
                 Lobby!.ReadyButton.ToggleMode = true;
@@ -195,6 +206,7 @@ namespace Content.Client.Lobby
                 Lobby!.ObserveButton.Disabled = true;
             }
 
+            Lobby.UpdateReadyCopy();
             if (_gameTicker.ServerInfoBlob != null)
             {
                 Lobby!.ServerInfo.SetInfoBlob(_gameTicker.ServerInfoBlob);

@@ -110,7 +110,10 @@ public sealed partial class ServerGameTicker
 
     private TickerLobbyInfoEvent GetInfoMsg()
     {
-        return new(GetInfoText());
+        var connectedReadyCount = _playerManager.NetworkedSessions.Count(player =>
+            _playerGameStatuses.TryGetValue(player.UserId, out var status) &&
+            status == PlayerGameStatus.ReadyToPlay);
+        return new(GetInfoText(), _playerManager.PlayerCount, connectedReadyCount);
     }
 
     private void UpdateLateJoinStatus()
@@ -161,6 +164,8 @@ public sealed partial class ServerGameTicker
                 continue;
             RaiseNetworkEvent(GetStatusMsg(playerSession), playerSession.Channel);
         }
+
+        UpdateInfoText();
     }
 
     public void ToggleReady(ICommonSession player, bool ready)

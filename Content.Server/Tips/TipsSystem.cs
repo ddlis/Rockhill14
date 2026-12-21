@@ -4,6 +4,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Dataset;
 using Content.Shared.GameTicking;
+using Content.Shared.Rockhill;
 using Content.Shared.Tips;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -62,6 +63,9 @@ public sealed partial class TipsSystem : SharedTipsSystem
             RecalculateNextTipTime();
     }
 
+    internal static bool SuppressAutomaticTip(bool medieval, GameRunLevel runLevel)
+        => medieval && runLevel == GameRunLevel.PreRoundLobby;
+
     public override void RecalculateNextTipTime()
     {
         if (_ticker.RunLevel == GameRunLevel.InRound)
@@ -83,7 +87,8 @@ public sealed partial class TipsSystem : SharedTipsSystem
 
         if (_nextTipTime != TimeSpan.Zero && _timing.CurTime > _nextTipTime)
         {
-            AnnounceRandomTip();
+            if (!SuppressAutomaticTip(_cfg.GetCVar(RockhillGameplayCVars.MedievalMode), _ticker.RunLevel))
+                AnnounceRandomTip();
             RecalculateNextTipTime();
         }
     }

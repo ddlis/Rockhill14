@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using Content.Client.Humanoid;
 using Content.Client.Message;
 using Content.Client.Players.PlayTimeTracking;
@@ -325,10 +326,14 @@ namespace Content.Client.Lobby.UI
             IsDirty = false;
         }
 
+        private bool MedievalCharacterEditor => _cfgManager.GetCVar(RockhillGameplayCVars.MedievalMode);
+
         private void SetDirty()
         {
-            // If it equals default then reset the button.
-            if (Profile == null || _preferencesManager.Preferences?.SelectedCharacter.MemberwiseEquals(Profile) == true)
+            var saved = _preferencesManager.Preferences?.SelectedCharacter;
+            if (saved != null && MedievalCharacterEditor)
+                saved = RockhillMedievalCharacter.ForPlay(saved);
+            if (Profile == null || saved?.MemberwiseEquals(Profile) == true)
             {
                 IsDirty = false;
                 return;
@@ -370,7 +375,9 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void SetProfile(HumanoidCharacterProfile? profile, int? slot)
         {
-            Profile = profile?.Clone();
+            Profile = profile != null && MedievalCharacterEditor
+                ? RockhillMedievalCharacter.ForPlay(profile).Clone()
+                : profile?.Clone();
             CharacterSlot = slot;
             IsDirty = false;
             JobOverride = null;
@@ -428,6 +435,39 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            _cfgManager.OnValueChanged(RockhillGameplayCVars.MedievalMode, OnMedievalModeChanged);
+            OnMedievalModeChanged(_cfgManager.GetCVar(RockhillGameplayCVars.MedievalMode));
+        }
+
+        protected override void ExitedTree()
+        {
+            _cfgManager.UnsubValueChanged(RockhillGameplayCVars.MedievalMode, OnMedievalModeChanged);
+            base.ExitedTree();
+        }
+
+        private void OnMedievalModeChanged(bool medieval)
+        {
+            ApplyMedievalProfileStyle(medieval);
+            RandomizeSpeciesLock.Visible = !medieval;
+            if (Profile != null)
+            {
+                var saved = !IsDirty && CharacterSlot is { } slot &&
+                    _preferencesManager.Preferences?.Characters.TryGetValue(slot, out var stored) == true
+                    ? stored
+                    : Profile;
+                SetProfile(saved, CharacterSlot);
+            }
+            else
+                RefreshSpecies();
+
+            if (medieval)
+            {
+                RefreshLoadouts();
+                JobOverride = null;
+            }
+
+            RefreshJobs();
+            RefreshAntags();
             ReloadPreview();
         }
 
@@ -435,6 +475,7 @@ namespace Content.Client.Lobby.UI
         {
             SaveButton.Disabled = Profile is null || !IsDirty;
             ResetButton.Disabled = Profile is null || !IsDirty;
+            RefreshRockhillSaveState();
         }
 
         private void SetPreviewRotation(Direction direction)

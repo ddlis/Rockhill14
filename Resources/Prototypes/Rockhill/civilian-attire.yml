@@ -1,0 +1,39 @@
+- type: entity
+  parent: Clothing
+  id: RockhillCivilianTunicTrousers
+  name: tunic and work trousers
+  description: A plain tunic and a pair of work trousers.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Clothing/Civilian/tunic-trousers.rsi
+    state: icon
+  - type: Item
+    sprite: Rockhill/Clothing/Civilian/tunic-trousers.rsi
+    size: Small
+  - type: Clothing
+    slots: [innerclothing]
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-male-Human
+        map: [rockhill-civilian-outfit]
+  - type: RockhillNativeClothingVisuals
+
+- type: entity
+  parent: Clothing
+  id: RockhillCivilianShortboots
+  name: short boots
+  description: Plain boots cut short at the ankle.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Clothing/Civilian/shortboots.rsi
+    state: icon
+  - type: Item
+    sprite: Rockhill/Clothing/Civilian/shortboots.rsi
+    size: Small
+  - type: Clothing
+    slots: [feet]
+    clothingVisuals:
+      shoes:
+      - state: equipped-male-Human
+        map: [rockhill-civilian-boots]
+  - type: RockhillNativeClothingVisuals

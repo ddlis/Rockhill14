@@ -1,0 +1,265 @@
+accessory_type	marking	english_native_label	dmi_state
+/datum/sprite_accessory/hair/head/bald	<none>	Bald	<none>
+/datum/sprite_accessory/hair/head/shorthaireighties	RockhillRedmoonHair_shorthaireighties	80s-style Hair	80s
+/datum/sprite_accessory/hair/head/afro	RockhillRedmoonHair_afro	Afro	afro
+/datum/sprite_accessory/hair/head/afro2	RockhillRedmoonHair_afro2	Afro 2	afro2
+/datum/sprite_accessory/hair/head/afro_large	RockhillRedmoonHair_afro_large	Afro (Large)	afro-big
+/datum/sprite_accessory/hair/head/antenna	RockhillRedmoonHair_antenna	Ahoge	antenna
+/datum/sprite_accessory/hair/head/balding	RockhillRedmoonHair_balding	Balding Hair	balding
+/datum/sprite_accessory/hair/head/bedhead	RockhillRedmoonHair_bedhead	Bedhead	bedhead
+/datum/sprite_accessory/hair/head/bedhead2	RockhillRedmoonHair_bedhead2	Bedhead 2	bedhead2
+/datum/sprite_accessory/hair/head/bedhead3	RockhillRedmoonHair_bedhead3	Bedhead 3	bedhead3
+/datum/sprite_accessory/hair/head/bedheadlong	RockhillRedmoonHair_bedheadlong	Bedhead (Long)	bedhead-long
+/datum/sprite_accessory/hair/head/bedheadlongest	RockhillRedmoonHair_bedheadlongest	Bedhead (Longest)	bedhead-longest
+/datum/sprite_accessory/hair/head/beehive	RockhillRedmoonHair_beehive	Beehive	beehive
+/datum/sprite_accessory/hair/head/beehive2	RockhillRedmoonHair_beehive2	Beehive 2	beehive2
+/datum/sprite_accessory/hair/head/bob	RockhillRedmoonHair_bob	Bobcut	bob
+/datum/sprite_accessory/hair/head/bob2	RockhillRedmoonHair_bob2	Bobcut 2	bob2
+/datum/sprite_accessory/hair/head/bob3	RockhillRedmoonHair_bob3	Bobcut 3	bob3
+/datum/sprite_accessory/hair/head/bob4	RockhillRedmoonHair_bob4	Bobcut 4	bob4
+/datum/sprite_accessory/hair/head/bobcurl	RockhillRedmoonHair_bobcurl	Bobcurl	bobcurl
+/datum/sprite_accessory/hair/head/boddicker	RockhillRedmoonHair_boddicker	Boddicker	boddicker
+/datum/sprite_accessory/hair/head/bowlcut	RockhillRedmoonHair_bowlcut	Bowlcut	bowlcut
+/datum/sprite_accessory/hair/head/bowlcut2	RockhillRedmoonHair_bowlcut2	Bowlcut 2	bowlcut2
+/datum/sprite_accessory/hair/head/braid	RockhillRedmoonHair_braid	Braid (Floorlength)	braid
+/datum/sprite_accessory/hair/head/front_braid	RockhillRedmoonHair_front_braid	Braided Front	braid-front
+/datum/sprite_accessory/hair/head/not_floorlength_braid	RockhillRedmoonHair_not_floorlength_braid	Braid (High)	braid-high
+/datum/sprite_accessory/hair/head/lowbraid	RockhillRedmoonHair_lowbraid	Braid (Low)	braid-low
+/datum/sprite_accessory/hair/head/shortbraid	RockhillRedmoonHair_shortbraid	Braid (Short)	braid-short
+/datum/sprite_accessory/hair/head/braided	RockhillRedmoonHair_braided	Braided	braided
+/datum/sprite_accessory/hair/head/braidtail	RockhillRedmoonHair_braidtail	Braided Tail	braided-tail
+/datum/sprite_accessory/hair/head/bun	RockhillRedmoonHair_bun	Bun Head	bun
+/datum/sprite_accessory/hair/head/bun2	RockhillRedmoonHair_bun2	Bun Head 2	bun2
+/datum/sprite_accessory/hair/head/bun3	RockhillRedmoonHair_bun3	Bun Head 3	bun3
+/datum/sprite_accessory/hair/head/lowbun	RockhillRedmoonHair_lowbun	Bun (Low)	bun-low
+/datum/sprite_accessory/hair/head/largebun	RockhillRedmoonHair_largebun	Bun (Large)	bun-large
+/datum/sprite_accessory/hair/head/manbun	RockhillRedmoonHair_manbun	Manbun	manbun
+/datum/sprite_accessory/hair/head/tightbun	RockhillRedmoonHair_tightbun	Bun (Tight)	bun-tight
+/datum/sprite_accessory/hair/head/business	RockhillRedmoonHair_business	Business Hair	business
+/datum/sprite_accessory/hair/head/business2	RockhillRedmoonHair_business2	Business Hair 2	business2
+/datum/sprite_accessory/hair/head/business3	RockhillRedmoonHair_business3	Business Hair 3	business3
+/datum/sprite_accessory/hair/head/business4	RockhillRedmoonHair_business4	Business Hair 4	business4
+/datum/sprite_accessory/hair/head/buzz	RockhillRedmoonHair_buzz	Buzzcut	buzzcut
+/datum/sprite_accessory/hair/head/cia	RockhillRedmoonHair_cia	CIA	cia
+/datum/sprite_accessory/hair/head/coffeehouse	RockhillRedmoonHair_coffeehouse	Coffee House	coffeehouse
+/datum/sprite_accessory/hair/head/combover	RockhillRedmoonHair_combover	Combover	combover
+/datum/sprite_accessory/hair/head/comet	RockhillRedmoonHair_comet	Comet	comet
+/datum/sprite_accessory/hair/head/cornrows1	RockhillRedmoonHair_cornrows1	Cornrows	cornrows
+/datum/sprite_accessory/hair/head/cornrows2	RockhillRedmoonHair_cornrows2	Cornrows 2	cornrows2
+/datum/sprite_accessory/hair/head/cornrowbraid	RockhillRedmoonHair_cornrowbraid	Cornrow Braid	cornrow-braid
+/datum/sprite_accessory/hair/head/cornrowbun	RockhillRedmoonHair_cornrowbun	Cornrow Bun	cornrow-bun
+/datum/sprite_accessory/hair/head/cornrowdualtail	RockhillRedmoonHair_cornrowdualtail	Cornrow Tail	cornrow-tail
+/datum/sprite_accessory/hair/head/crew	RockhillRedmoonHair_crew	Crewcut	crewcut
+/datum/sprite_accessory/hair/head/cut	RockhillRedmoonHair_cut	Cut Hair	cut
+/datum/sprite_accessory/hair/head/dandpompadour	RockhillRedmoonHair_dandpompadour	Dandy Pompadour	dandypompadour
+/datum/sprite_accessory/hair/head/devillock	RockhillRedmoonHair_devillock	Devil Lock	devillock
+/datum/sprite_accessory/hair/head/doublebun	RockhillRedmoonHair_doublebun	Double Bun	doublebun
+/datum/sprite_accessory/hair/head/dreadlocks	RockhillRedmoonHair_dreadlocks	Dreadlocks	dreads
+/datum/sprite_accessory/hair/head/drillhair	RockhillRedmoonHair_drillhair	Drillruru	drillruru
+/datum/sprite_accessory/hair/head/drillhairextended	RockhillRedmoonHair_drillhairextended	Drill Hair (Extended)	drillhairextended
+/datum/sprite_accessory/hair/head/emo	RockhillRedmoonHair_emo	Emo	emo
+/datum/sprite_accessory/hair/head/emo2	RockhillRedmoonHair_emo2	Emo 2	emo2
+/datum/sprite_accessory/hair/head/emofringe	RockhillRedmoonHair_emofringe	Emo Fringe	emofringe
+/datum/sprite_accessory/hair/head/longemo	RockhillRedmoonHair_longemo	Emo Long	emolong
+/datum/sprite_accessory/hair/head/nofade	RockhillRedmoonHair_nofade	Fade (None)	fade-none
+/datum/sprite_accessory/hair/head/lowfade	RockhillRedmoonHair_lowfade	Fade (Low)	fade-low
+/datum/sprite_accessory/hair/head/medfade	RockhillRedmoonHair_medfade	Fade (Medium)	fade-medium
+/datum/sprite_accessory/hair/head/highfade	RockhillRedmoonHair_highfade	Fade (High)	fade-high
+/datum/sprite_accessory/hair/head/baldfade	RockhillRedmoonHair_baldfade	Bald Fade	baldfade
+/datum/sprite_accessory/hair/head/father	RockhillRedmoonHair_father	Father	father
+/datum/sprite_accessory/hair/head/feather	RockhillRedmoonHair_feather	Feather	feather
+/datum/sprite_accessory/hair/head/flair	RockhillRedmoonHair_flair	Flair	flair
+/datum/sprite_accessory/hair/head/flattop	RockhillRedmoonHair_flattop	Flat Top / Sergeant	flattop
+/datum/sprite_accessory/hair/head/flattop_big	RockhillRedmoonHair_flattop_big	Flat Top (Big)	flattop-big
+/datum/sprite_accessory/hair/head/flow_hair	RockhillRedmoonHair_flow_hair	Flow Hair	flow
+/datum/sprite_accessory/hair/head/gelled	RockhillRedmoonHair_gelled	Gelled Back	gelled
+/datum/sprite_accessory/hair/head/gentle	RockhillRedmoonHair_gentle	Gentle	gentle
+/datum/sprite_accessory/hair/head/halfbang	RockhillRedmoonHair_halfbang	Half-banged Hair	halfbang
+/datum/sprite_accessory/hair/head/halfbang2	RockhillRedmoonHair_halfbang2	Half-banged Hair 2	halfbang2
+/datum/sprite_accessory/hair/head/halfshaved	RockhillRedmoonHair_halfshaved	Half-shaved	halfshaved
+/datum/sprite_accessory/hair/head/hedgehog	RockhillRedmoonHair_hedgehog	Hedgehog Hair	hedgehog
+/datum/sprite_accessory/hair/head/himecut	RockhillRedmoonHair_himecut	Hime Cut	himecut
+/datum/sprite_accessory/hair/head/himecut2	RockhillRedmoonHair_himecut2	Hime Cut 2	himecut2
+/datum/sprite_accessory/hair/head/shorthime	RockhillRedmoonHair_shorthime	Hime Cut (Short)	shorthime
+/datum/sprite_accessory/hair/head/himeup	RockhillRedmoonHair_himeup	Hime Updo	himeup
+/datum/sprite_accessory/hair/head/hitop	RockhillRedmoonHair_hitop	Hitop	hitop
+/datum/sprite_accessory/hair/head/jade	RockhillRedmoonHair_jade	Jade	jade
+/datum/sprite_accessory/hair/head/jensen	RockhillRedmoonHair_jensen	Jensen Hair	jensen
+/datum/sprite_accessory/hair/head/joestar	RockhillRedmoonHair_joestar	Joestar	joestar
+/datum/sprite_accessory/hair/head/keanu	RockhillRedmoonHair_keanu	Keanu Hair	keanu
+/datum/sprite_accessory/hair/head/kusangi	RockhillRedmoonHair_kusangi	Kusanagi Hair	kusanagi
+/datum/sprite_accessory/hair/head/long	RockhillRedmoonHair_long	Long Hair 1	long
+/datum/sprite_accessory/hair/head/long2	RockhillRedmoonHair_long2	Long Hair 2	long2
+/datum/sprite_accessory/hair/head/long3	RockhillRedmoonHair_long3	Long Hair 3	long3
+/datum/sprite_accessory/hair/head/long_over_eye	RockhillRedmoonHair_long_over_eye	Long Over Eye	longovereye
+/datum/sprite_accessory/hair/head/longbangs	RockhillRedmoonHair_longbangs	Long Bangs	lbangs
+/datum/sprite_accessory/hair/head/longfringe	RockhillRedmoonHair_longfringe	Long Fringe	longfringe
+/datum/sprite_accessory/hair/head/sidepartlongalt	RockhillRedmoonHair_sidepartlongalt	Long Side Part	longsidepart
+/datum/sprite_accessory/hair/head/megaeyebrows	RockhillRedmoonHair_megaeyebrows	Mega Eyebrows	megaeyebrows
+/datum/sprite_accessory/hair/head/messy	RockhillRedmoonHair_messy	Messy	messy
+/datum/sprite_accessory/hair/head/modern	RockhillRedmoonHair_modern	Modern	modern
+/datum/sprite_accessory/hair/head/modern2	RockhillRedmoonHair_modern2	Modern (New)	modern2
+/datum/sprite_accessory/hair/head/mohawk	RockhillRedmoonHair_mohawk	Mohawk	mohawk
+/datum/sprite_accessory/hair/head/newyou	RockhillRedmoonHair_newyou	New You	newyou
+/datum/sprite_accessory/hair/head/reversemohawk	RockhillRedmoonHair_reversemohawk	Mohawk (Reverse)	mohawk-reverse
+/datum/sprite_accessory/hair/head/shavedmohawk	RockhillRedmoonHair_shavedmohawk	Shaved Mohawk	shavedmohawk
+/datum/sprite_accessory/hair/head/unshavenmohawk	RockhillRedmoonHair_unshavenmohawk	Mohawk (Big)	mohawk-unshaven
+/datum/sprite_accessory/hair/head/mulder	RockhillRedmoonHair_mulder	Mulder	mulder
+/datum/sprite_accessory/hair/head/nitori	RockhillRedmoonHair_nitori	Nitori	nitori
+/datum/sprite_accessory/hair/head/odango	RockhillRedmoonHair_odango	Odango	odango
+/datum/sprite_accessory/hair/head/ombre	RockhillRedmoonHair_ombre	Ombre	ombre
+/datum/sprite_accessory/hair/head/oneshoulder	RockhillRedmoonHair_oneshoulder	One Shoulder	oneshoulder
+/datum/sprite_accessory/hair/head/over_eye	RockhillRedmoonHair_over_eye	Over Eye	shortovereye
+/datum/sprite_accessory/hair/head/oxton	RockhillRedmoonHair_oxton	Oxton	oxton
+/datum/sprite_accessory/hair/head/parted	RockhillRedmoonHair_parted	Parted	parted
+/datum/sprite_accessory/hair/head/partedside	RockhillRedmoonHair_partedside	Parted (Side)	part
+/datum/sprite_accessory/hair/head/pigtails	RockhillRedmoonHair_pigtails	Pigtails	pigtails
+/datum/sprite_accessory/hair/head/pigtails2	RockhillRedmoonHair_pigtails2	Pigtails 2	pigtails2
+/datum/sprite_accessory/hair/head/pigtails3	RockhillRedmoonHair_pigtails3	Pigtails 3	pigtails3
+/datum/sprite_accessory/hair/head/kagami	RockhillRedmoonHair_kagami	Pigtails (Kagami)	pigtails-kagami
+/datum/sprite_accessory/hair/head/pixie	RockhillRedmoonHair_pixie	Pixie Cut	pixie
+/datum/sprite_accessory/hair/head/pompadour	RockhillRedmoonHair_pompadour	Pompadour	pompadour
+/datum/sprite_accessory/hair/head/bigpompadour	RockhillRedmoonHair_bigpompadour	Pompadour (Big)	pompadour-big
+/datum/sprite_accessory/hair/head/ponytail1	RockhillRedmoonHair_ponytail1	Ponytail	ponytail
+/datum/sprite_accessory/hair/head/ponytail2	RockhillRedmoonHair_ponytail2	Ponytail 2	ponytail2
+/datum/sprite_accessory/hair/head/ponytail3	RockhillRedmoonHair_ponytail3	Ponytail 3	ponytail3
+/datum/sprite_accessory/hair/head/ponytail4	RockhillRedmoonHair_ponytail4	Ponytail 4	ponytail4
+/datum/sprite_accessory/hair/head/ponytail5	RockhillRedmoonHair_ponytail5	Ponytail 5	ponytail5
+/datum/sprite_accessory/hair/head/ponytail6	RockhillRedmoonHair_ponytail6	Ponytail 6	ponytail6
+/datum/sprite_accessory/hair/head/ponytail7	RockhillRedmoonHair_ponytail7	Ponytail 7	ponytail7
+/datum/sprite_accessory/hair/head/ponytail8	RockhillRedmoonHair_ponytail8	Ponytail 8	ponytail8
+/datum/sprite_accessory/hair/head/highponytail	RockhillRedmoonHair_highponytail	Ponytail (High)	ponytail-high
+/datum/sprite_accessory/hair/head/longponytail	RockhillRedmoonHair_longponytail	Ponytail (Long)	ponytail-longstraight
+/datum/sprite_accessory/hair/head/stail	RockhillRedmoonHair_stail	Ponytail (Short)	ponytail-short
+/datum/sprite_accessory/hair/head/countryponytail	RockhillRedmoonHair_countryponytail	Ponytail (Country)	ponytail-country
+/datum/sprite_accessory/hair/head/fringetail	RockhillRedmoonHair_fringetail	Ponytail (Fringe)	fringetail
+/datum/sprite_accessory/hair/head/sidetail	RockhillRedmoonHair_sidetail	Ponytail (Side)	sidetail
+/datum/sprite_accessory/hair/head/sidetail2	RockhillRedmoonHair_sidetail2	Ponytail (Side) 2	sidetail2
+/datum/sprite_accessory/hair/head/sidetail3	RockhillRedmoonHair_sidetail3	Ponytail (Side) 3	sidetail3
+/datum/sprite_accessory/hair/head/sidetail4	RockhillRedmoonHair_sidetail4	Ponytail (Side) 4	sidetail4
+/datum/sprite_accessory/hair/head/spikyponytail	RockhillRedmoonHair_spikyponytail	Ponytail (Spiky)	spikyponytail
+/datum/sprite_accessory/hair/head/poofy	RockhillRedmoonHair_poofy	Poofy	poofy
+/datum/sprite_accessory/hair/head/quiff	RockhillRedmoonHair_quiff	Quiff	quiff
+/datum/sprite_accessory/hair/head/ronin	RockhillRedmoonHair_ronin	Ronin	ronin
+/datum/sprite_accessory/hair/head/shaved	RockhillRedmoonHair_shaved	Shaved	shaved
+/datum/sprite_accessory/hair/head/shavedpart	RockhillRedmoonHair_shavedpart	Shaved Part	shavedpart
+/datum/sprite_accessory/hair/head/shortbangs	RockhillRedmoonHair_shortbangs	Short Bangs	shortbangs
+/datum/sprite_accessory/hair/head/short	RockhillRedmoonHair_short	Short Hair	short
+/datum/sprite_accessory/hair/head/shorthair2	RockhillRedmoonHair_shorthair2	Short Hair 2	shorthair2
+/datum/sprite_accessory/hair/head/shorthair3	RockhillRedmoonHair_shorthair3	Short Hair 3	shorthair3
+/datum/sprite_accessory/hair/head/shorthair7	RockhillRedmoonHair_shorthair7	Short Hair 7	shorthairg
+/datum/sprite_accessory/hair/head/rosa	RockhillRedmoonHair_rosa	Short Hair Rosa	rosa
+/datum/sprite_accessory/hair/head/shoulderlength	RockhillRedmoonHair_shoulderlength	Shoulder-length Hair	shoulder
+/datum/sprite_accessory/hair/head/sidecut	RockhillRedmoonHair_sidecut	Sidecut	sidecut
+/datum/sprite_accessory/hair/head/skinhead	RockhillRedmoonHair_skinhead	Skinhead	skinhead
+/datum/sprite_accessory/hair/head/protagonist	RockhillRedmoonHair_protagonist	Slightly Long Hair	protagonist
+/datum/sprite_accessory/hair/head/spiky	RockhillRedmoonHair_spiky	Spiky	spikey
+/datum/sprite_accessory/hair/head/spiky2	RockhillRedmoonHair_spiky2	Spiky 2	spiky
+/datum/sprite_accessory/hair/head/spiky3	RockhillRedmoonHair_spiky3	Spiky 3	spiky2
+/datum/sprite_accessory/hair/head/swept	RockhillRedmoonHair_swept	Swept Back Hair	swept
+/datum/sprite_accessory/hair/head/swept2	RockhillRedmoonHair_swept2	Swept Back Hair 2	swept2
+/datum/sprite_accessory/hair/head/thinning	RockhillRedmoonHair_thinning	Thinning	thinning
+/datum/sprite_accessory/hair/head/thinningfront	RockhillRedmoonHair_thinningfront	Thinning (Front)	thinningfront
+/datum/sprite_accessory/hair/head/thinningrear	RockhillRedmoonHair_thinningrear	Thinning (Rear)	thinningrear
+/datum/sprite_accessory/hair/head/topknot	RockhillRedmoonHair_topknot	Topknot	topknot
+/datum/sprite_accessory/hair/head/tressshoulder	RockhillRedmoonHair_tressshoulder	Tress Shoulder	tressshoulder
+/datum/sprite_accessory/hair/head/trimmed	RockhillRedmoonHair_trimmed	Trimmed	trimmed
+/datum/sprite_accessory/hair/head/trimflat	RockhillRedmoonHair_trimflat	Trim Flat	trimflat
+/datum/sprite_accessory/hair/head/twintails	RockhillRedmoonHair_twintails	Twintails	twintail
+/datum/sprite_accessory/hair/head/undercut	RockhillRedmoonHair_undercut	Undercut	undercut
+/datum/sprite_accessory/hair/head/undercutleft	RockhillRedmoonHair_undercutleft	Undercut Left	undercutleft
+/datum/sprite_accessory/hair/head/undercutright	RockhillRedmoonHair_undercutright	Undercut Right	undercutright
+/datum/sprite_accessory/hair/head/unkept	RockhillRedmoonHair_unkept	Unkept	unkept
+/datum/sprite_accessory/hair/head/updo	RockhillRedmoonHair_updo	Updo	updo
+/datum/sprite_accessory/hair/head/longer	RockhillRedmoonHair_longer	Very Long Hair	vlong
+/datum/sprite_accessory/hair/head/longest	RockhillRedmoonHair_longest	Very Long Hair 2	longest
+/datum/sprite_accessory/hair/head/longest2	RockhillRedmoonHair_longest2	Very Long Over Eye	longest2
+/datum/sprite_accessory/hair/head/veryshortovereye	RockhillRedmoonHair_veryshortovereye	Very Short Over Eye	veryshortovereyealternate
+/datum/sprite_accessory/hair/head/longestalt	RockhillRedmoonHair_longestalt	Very Long with Fringe	vlongfringe
+/datum/sprite_accessory/hair/head/volaju	RockhillRedmoonHair_volaju	Volaju	volaju
+/datum/sprite_accessory/hair/head/wisp	RockhillRedmoonHair_wisp	Wisp	wisp
+/datum/sprite_accessory/hair/head/hyenamane	RockhillRedmoonHair_hyenamane	Hyena Mane	hyenamane
+/datum/sprite_accessory/hair/head/forelock	RockhillRedmoonHair_forelock	Forelock	forelock
+/datum/sprite_accessory/hair/head/pirate	RockhillRedmoonHair_pirate	Pirate	pirate
+/datum/sprite_accessory/hair/head/rogue	RockhillRedmoonHair_rogue	Rogue	rogue
+/datum/sprite_accessory/hair/head/romantic	RockhillRedmoonHair_romantic	Romantic	romantic
+/datum/sprite_accessory/hair/head/runt	RockhillRedmoonHair_runt	Runt	runt
+/datum/sprite_accessory/hair/head/son	RockhillRedmoonHair_son	Son	son
+/datum/sprite_accessory/hair/head/bog	RockhillRedmoonHair_bog	Bog	bog
+/datum/sprite_accessory/hair/head/scout	RockhillRedmoonHair_scout	Scout	scout
+/datum/sprite_accessory/hair/head/son2	RockhillRedmoonHair_son2	Son (Alt)	son2
+/datum/sprite_accessory/hair/head/long4	RockhillRedmoonHair_long4	Long (Fourth)	long4
+/datum/sprite_accessory/hair/head/amazon	RockhillRedmoonHair_amazon	Amazon	amazon
+/datum/sprite_accessory/hair/head/longstraightponytail	RockhillRedmoonHair_longstraightponytail	Long Ponytail	longstraightponytail
+/datum/sprite_accessory/hair/head/barmaid	RockhillRedmoonHair_barmaid	Barmaid	barmaid
+/datum/sprite_accessory/hair/head/bob_rt	RockhillRedmoonHair_bob_rt	Bob (Rogue)	bob_rt
+/datum/sprite_accessory/hair/head/messy_rt	RockhillRedmoonHair_messy_rt	Messy (Rogue)	messy_rt
+/datum/sprite_accessory/hair/head/homely	RockhillRedmoonHair_homely	Homely	homely
+/datum/sprite_accessory/hair/head/longtails	RockhillRedmoonHair_longtails	Longtails	longtails
+/datum/sprite_accessory/hair/head/hime	RockhillRedmoonHair_hime	Hime	hime
+/datum/sprite_accessory/hair/head/tied	RockhillRedmoonHair_tied	Tied	tied
+/datum/sprite_accessory/hair/head/tied2	RockhillRedmoonHair_tied2	Tied (Alt)	tied2
+/datum/sprite_accessory/hair/head/fatherless	RockhillRedmoonHair_fatherless	Fatherless	fatherless
+/datum/sprite_accessory/hair/head/fatherless2	RockhillRedmoonHair_fatherless2	Fatherless (Alt)	fatherless2
+/datum/sprite_accessory/hair/head/kepthair	RockhillRedmoonHair_kepthair	Kepthair	kepthair
+/datum/sprite_accessory/hair/head/singlebraid	RockhillRedmoonHair_singlebraid	Single Braid	singlebraid
+/datum/sprite_accessory/hair/head/gloomy	RockhillRedmoonHair_gloomy	Gloomy	gloomy
+/datum/sprite_accessory/hair/head/gloomylong	RockhillRedmoonHair_gloomylong	Gloomy (Long)	gloomylong
+/datum/sprite_accessory/hair/head/shortmessy	RockhillRedmoonHair_shortmessy	Messy (Short)	shortmessy
+/datum/sprite_accessory/hair/head/mediumessy	RockhillRedmoonHair_mediumessy	Messy (Medium)	mediummessy
+/datum/sprite_accessory/hair/head/zone	RockhillRedmoonHair_zone	Zone	zone
+/datum/sprite_accessory/hair/head/inari	RockhillRedmoonHair_inari	Inari	inari
+/datum/sprite_accessory/hair/head/ziegler	RockhillRedmoonHair_ziegler	Ziegler	ziegler
+/datum/sprite_accessory/hair/head/gronnbraid	RockhillRedmoonHair_gronnbraid	Gronn Braid	gronnbraid
+/datum/sprite_accessory/hair/head/grenzelcut	RockhillRedmoonHair_grenzelcut	Grenzel Cut	grenzelcut
+/datum/sprite_accessory/hair/head/fluffy	RockhillRedmoonHair_fluffy	Fluffy	fluffy
+/datum/sprite_accessory/hair/head/fluffyshort	RockhillRedmoonHair_fluffyshort	Fluffy (Short)	fluffyshort
+/datum/sprite_accessory/hair/head/fluffylong	RockhillRedmoonHair_fluffylong	Fluffy (Long)	fluffylong
+/datum/sprite_accessory/hair/head/jay	RockhillRedmoonHair_jay	Jay	jay
+/datum/sprite_accessory/hair/head/hairfre	RockhillRedmoonHair_hairfre	Hairfre	hairfre
+/datum/sprite_accessory/hair/head/dawn	RockhillRedmoonHair_dawn	Dawn	dawn
+/datum/sprite_accessory/hair/head/morning	RockhillRedmoonHair_morning	Morning	morning
+/datum/sprite_accessory/hair/head/kobeni_1	RockhillRedmoonHair_kobeni_1	Kobeni	kobeni_1
+/datum/sprite_accessory/hair/head/kobeni_2	RockhillRedmoonHair_kobeni_2	Kobeni (Alt)	kobeni_2
+/datum/sprite_accessory/hair/head/gloomy_short	RockhillRedmoonHair_gloomy_short	Gloomy (Short)	gloomy_short
+/datum/sprite_accessory/hair/head/gloomy_medium	RockhillRedmoonHair_gloomy_medium	Gloomy (Medium)	gloomy_medium
+/datum/sprite_accessory/hair/head/gloomy_long	RockhillRedmoonHair_gloomy_long	Gloomy (Long)	gloomy_long
+/datum/sprite_accessory/hair/head/emo_long	RockhillRedmoonHair_emo_long	Emo Long (New)	emo_long
+/datum/sprite_accessory/hair/head/twintail_floor	RockhillRedmoonHair_twintail_floor	Twintail Floor	twintail_floor
+/datum/sprite_accessory/hair/head/sideways_ponytail	RockhillRedmoonHair_sideways_ponytail	Sideways Ponytail	sideways_ponytail
+/datum/sprite_accessory/hair/head/dreadlocks_long	RockhillRedmoonHair_dreadlocks_long	Dreadlocks Long	dreadlocks_long
+/datum/sprite_accessory/hair/head/rows1	RockhillRedmoonHair_rows1	Row 1	rows1
+/datum/sprite_accessory/hair/head/rows2	RockhillRedmoonHair_rows2	Row 2	rows2
+/datum/sprite_accessory/hair/head/rowbraid	RockhillRedmoonHair_rowbraid	Row Braid	rowbraid
+/datum/sprite_accessory/hair/head/rowdualtail	RockhillRedmoonHair_rowdualtail	Row Dual Tail	rowdualtail
+/datum/sprite_accessory/hair/head/rowbun	RockhillRedmoonHair_rowbun	Row Bun	rowbun
+/datum/sprite_accessory/hair/head/long_over_eye_alt	RockhillRedmoonHair_long_over_eye_alt	Long Over Eye (Alt)	long_over_eye_alt
+/datum/sprite_accessory/hair/head/sabitsuki	RockhillRedmoonHair_sabitsuki	Sabitsuki	sabitsuki
+/datum/sprite_accessory/hair/head/cotton	RockhillRedmoonHair_cotton	Cotton	cotton
+/datum/sprite_accessory/hair/head/cottonalt	RockhillRedmoonHair_cottonalt	Cotton (Alt)	cottonalt
+/datum/sprite_accessory/hair/head/bushy	RockhillRedmoonHair_bushy	Bushy	bushy
+/datum/sprite_accessory/hair/head/bushy_alt	RockhillRedmoonHair_bushy_alt	Bushy (Alt)	bushy_alt
+/datum/sprite_accessory/hair/head/curtains	RockhillRedmoonHair_curtains	Curtains	curtains
+/datum/sprite_accessory/hair/head/glamourh	RockhillRedmoonHair_glamourh	Glamourh	glamourh
+/datum/sprite_accessory/hair/head/emma	RockhillRedmoonHair_emma	Emma	emma
+/datum/sprite_accessory/hair/head/damsel	RockhillRedmoonHair_damsel	Damsel	damsel
+/datum/sprite_accessory/hair/head/wavylong	RockhillRedmoonHair_wavylong	Wavy Long	wavylong
+/datum/sprite_accessory/hair/head/wavyovereye	RockhillRedmoonHair_wavyovereye	Wavy Over Eye	wavyovereye
+/datum/sprite_accessory/hair/head/straightovereye	RockhillRedmoonHair_straightovereye	Straight Over Eye	straightovereye
+/datum/sprite_accessory/hair/head/straightside	RockhillRedmoonHair_straightside	Straight Side	straightside
+/datum/sprite_accessory/hair/head/straightshort	RockhillRedmoonHair_straightshort	Straight Short	straightshort
+/datum/sprite_accessory/hair/head/straightlong	RockhillRedmoonHair_straightlong	Straight Long	straightlong
+/datum/sprite_accessory/hair/head/fluffball	RockhillRedmoonHair_fluffball	Fluffball	fluffball
+/datum/sprite_accessory/hair/head/halfshave_long	RockhillRedmoonHair_halfshave_long	Halfshave Long	halfshave_long
+/datum/sprite_accessory/hair/head/halfshave_long_alt	RockhillRedmoonHair_halfshave_long_alt	Halfshave Long (Alt)	halfshave_long_alt
+/datum/sprite_accessory/hair/head/halfshave_messy	RockhillRedmoonHair_halfshave_messy	Halfshave Messy	halfshave_messy
+/datum/sprite_accessory/hair/head/halfshave_messylong	RockhillRedmoonHair_halfshave_messylong	Halfshave Messy Long	halfshave_messylong
+/datum/sprite_accessory/hair/head/halfshave_messy_alt	RockhillRedmoonHair_halfshave_messy_alt	Halfshave Messy (Alt)	halfshave_messy_alt
+/datum/sprite_accessory/hair/head/halfshave_messylong_alt	RockhillRedmoonHair_halfshave_messylong_alt	Halfshave Messy Long (Alt)	halfshave_messylong_alt
+/datum/sprite_accessory/hair/head/halfshave_glamorous	RockhillRedmoonHair_halfshave_glamorous	Halfshave Glamorous	halfshave_glamorous
+/datum/sprite_accessory/hair/head/halfshave_glamorous_alt	RockhillRedmoonHair_halfshave_glamorous_alt	Halfshave Glamorous (Alt)	halfshave_glamorous_alt
+/datum/sprite_accessory/hair/head/thicklong	RockhillRedmoonHair_thicklong	Thick Long	thicklong
+/datum/sprite_accessory/hair/head/thickshort	RockhillRedmoonHair_thickshort	Thick Short	thickshort
+/datum/sprite_accessory/hair/head/thickcurly	RockhillRedmoonHair_thickcurly	Thick Curly	thickcurly
+/datum/sprite_accessory/hair/head/thicklong_alt	RockhillRedmoonHair_thicklong_alt	Thick Long (Alt)	thicklong_alt
+/datum/sprite_accessory/hair/head/baum	RockhillRedmoonHair_baum	Baum	baum

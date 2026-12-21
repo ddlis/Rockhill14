@@ -38,6 +38,8 @@ public sealed partial class ClientGameTicker : GameTicker
     [ViewVariables] public ProtoId<LobbyBackgroundPrototype>? LobbyBackground { get; private set; }
     [ViewVariables] public bool DisallowedLateJoin { get; private set; }
     [ViewVariables] public string? ServerInfoBlob { get; private set; }
+    public int LobbyPlayerCount { get; private set; }
+    public int LobbyReadyCount { get; private set; }
     [ViewVariables] public TimeSpan StartTime { get; private set; }
     [ViewVariables] public new bool Paused { get; private set; }
 
@@ -162,6 +164,8 @@ public sealed partial class ClientGameTicker : GameTicker
     private void LobbyInfo(TickerLobbyInfoEvent message)
     {
         ServerInfoBlob = message.TextBlob;
+        LobbyPlayerCount = message.PlayerCount;
+        LobbyReadyCount = message.ReadyCount;
 
         InfoBlobUpdated?.Invoke();
     }

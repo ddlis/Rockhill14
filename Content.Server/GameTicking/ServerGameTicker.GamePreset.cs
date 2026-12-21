@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking.Prototypes;
 using Content.Shared.Maps;
+using Content.Shared.Rockhill;
 using Robust.Shared.Player;
 
 namespace Content.Server.GameTicking;
@@ -101,7 +102,9 @@ public sealed partial class ServerGameTicker
 
     private void InitializeGamePreset()
     {
-        SetGamePreset(LobbyEnabled ? Cfg.GetCVar(CCVars.GameLobbyDefaultPreset) : "sandbox");
+        SetGamePreset(LobbyEnabled || Cfg.GetCVar(RockhillGameplayCVars.MedievalMode)
+            ? Cfg.GetCVar(CCVars.GameLobbyDefaultPreset)
+            : "sandbox");
     }
 
     public void SetGamePreset(GamePresetPrototype? preset, bool force = false, GamePresetPrototype? decoy = null, int? resetDelay = null)

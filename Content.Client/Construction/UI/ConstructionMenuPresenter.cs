@@ -1,3 +1,5 @@
+using Content.Shared.Rockhill;
+using Robust.Shared.Configuration;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby;
@@ -23,6 +25,7 @@ namespace Content.Client.Construction.UI
     /// </summary>
     internal sealed partial class ConstructionMenuPresenter : IDisposable
     {
+        [Dependency] private IConfigurationManager _config = default!;
         [Dependency] private EntityManager _entManager = default!;
         [Dependency] private IEntitySystemManager _systemManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -184,9 +187,10 @@ namespace Content.Client.Construction.UI
             var isEmptyCategory = string.IsNullOrEmpty(category) || category == ForAllCategoryName;
             _selectedCategory = isEmptyCategory ? string.Empty : category;
 
+            var medieval = _config.GetCVar(RockhillGameplayCVars.MedievalMode);
             foreach (var recipe in _prototypeManager.EnumeratePrototypes<ConstructionPrototype>())
             {
-                if (recipe.Hide)
+                if (recipe.Hide || !RockhillMedievalContent.AllowsConstruction(medieval, recipe.ID))
                     continue;
 
                 if (_playerManager.LocalSession == null
@@ -401,8 +405,12 @@ namespace Content.Client.Construction.UI
         {
             var uniqueCategories = new HashSet<string>();
 
+            var medieval = _config.GetCVar(RockhillGameplayCVars.MedievalMode);
             foreach (var prototype in _prototypeManager.EnumeratePrototypes<ConstructionPrototype>())
             {
+                if (!RockhillMedievalContent.AllowsConstruction(medieval, prototype.ID))
+                    continue;
+
                 var category = prototype.Category;
 
                 if (!string.IsNullOrEmpty(category))

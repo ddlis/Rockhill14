@@ -1,0 +1,26 @@
+# Default playtest profile for runserver.bat and runserver.sh. Tools keeps its own Dev profile.
+[rockhill]
+medieval_mode = true
+
+[game]
+defaultpreset = "RockhillMedieval"
+fallbackenabled = false
+map = "RockhillRogueTest"
+map_pool = "RockhillMedievalMapPool"
+map_rotation = false
+lobbyenabled = true
+role_timers = false
+role_loadout_timers = false
+new_character_jobs = "Passenger"
+
+[ic]
+random_characters = false
+
+[events]
+enabled = false
+
+[shuttle]
+emergency = false
+auto_call_time = 0
+arrivals = false
+preload_grids = false

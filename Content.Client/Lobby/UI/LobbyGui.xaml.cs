@@ -18,6 +18,7 @@ namespace Content.Client.Lobby.UI
             IoCManager.InjectDependencies(this);
             SetAnchorPreset(MainContainer, LayoutPreset.Wide);
             SetAnchorPreset(Background, LayoutPreset.Wide);
+            InitializeMedievalPresentation();
 
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 
@@ -40,14 +41,16 @@ namespace Content.Client.Lobby.UI
                     DefaultState.Visible = true;
                     RightSide.Visible = true;
                     JoinRoundStripeBack.AddChild(JoinRoundPanel);
+                    ApplyFrontPage();
                     break;
                 case LobbyGuiState.CharacterSetup:
                     CharacterSetupState.Visible = true;
+                    ApplyFrontPage();
 
                     var actualWidth = (float) UserInterfaceManager.RootControl.PixelWidth;
                     var setupWidth = (float) LeftSide.PixelWidth;
 
-                    if (1 - (setupWidth / actualWidth) > 0.30)
+                    if (_medievalPresentation || 1 - (setupWidth / actualWidth) > 0.30)
                     {
                         RightSide.Visible = false;
                     }

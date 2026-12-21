@@ -1,4 +1,6 @@
+using Content.Client.Lobby.UI;
 using Content.Client.UserInterface.Controls;
+using Robust.Client.Graphics;
 using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Shared.Chat;
@@ -25,6 +27,16 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private readonly ISawmill _sawmill;
     private readonly ChatUIController _controller;
+    private bool _medievalLobbyPresentation;
+    private static readonly StyleBoxFlat LobbyChatFrame = new(Color.FromHex("#100D0D"))
+    {
+        BorderColor = Color.FromHex("#5C4439"),
+        BorderThickness = new Thickness(1),
+        ContentMarginLeftOverride = 5,
+        ContentMarginRightOverride = 5,
+        ContentMarginTopOverride = 4,
+        ContentMarginBottomOverride = 4,
+    };
 
     public bool Main { get; set; }
 
@@ -83,7 +95,9 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         _controller.SendMessage(this, SelectedChannel);
     }
 
-    private void OnMessageAdded(ChatMessage msg)
+    private void OnMessageAdded(ChatMessage msg) => ShowMessage(msg, updateRead: true);
+
+    private void ShowMessage(ChatMessage msg, bool updateRead)
     {
         _sawmill.Debug($"{msg.Channel}: {msg.Message}");
         if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel))
@@ -91,15 +105,47 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
             return;
         }
 
-        if (msg is { Read: false, AudioPath: { } })
-            _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.AddVolume(msg.AudioVolume));
+        if (updateRead)
+        {
+            if (msg is { Read: false, AudioPath: { } })
+                _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.AddVolume(msg.AudioVolume));
 
-        msg.Read = true;
+            msg.Read = true;
+        }
 
-        var color = msg.MessageColorOverride ?? msg.Channel.TextColor();
+        var color = GetMessageColor(msg.Channel, msg.MessageColorOverride, _medievalLobbyPresentation);
 
         AddLine(msg.WrappedMessage, color);
     }
+
+    internal void SetMedievalLobbyPresentation(bool enabled)
+    {
+        if (_medievalLobbyPresentation == enabled)
+            return;
+
+        _medievalLobbyPresentation = enabled;
+        ChatWindowPanel.PanelOverride = enabled ? LobbyChatFrame : null;
+        ChatInput.PanelOverride = enabled ? LobbyChatFrame : null;
+        Contents.StyleBoxOverride = enabled ? LobbyChatFrame : null;
+        ChatInput.ChannelSelector.SetMedievalLobbyPresentation(enabled);
+        ChatInput.FilterButton.Popup.SetMedievalLobbyPresentation(enabled);
+        if (enabled)
+            Contents.AddStyleClass(RockhillLobbyPalette.ChatContents);
+        else
+            Contents.RemoveStyleClass(RockhillLobbyPalette.ChatContents);
+
+        Contents.Clear();
+        foreach (var message in _controller.History)
+            ShowMessage(message.Item2, updateRead: false);
+    }
+
+    internal static Color GetMessageColor(ChatChannel channel, Color? authored, bool medieval)
+        => authored ?? (medieval ? channel switch
+        {
+            ChatChannel.OOC => Color.FromHex("#CCB6A4"),
+            ChatChannel.Server => Color.FromHex("#E2C398"),
+            _ => channel.TextColor(),
+        } : channel.TextColor());
 
     private void OnHighlightsUpdated(string highlights)
     {

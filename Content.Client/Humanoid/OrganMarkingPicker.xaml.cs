@@ -68,10 +68,11 @@ public sealed partial class OrganMarkingPicker : Control
             var allMarkings =
                 _markingsModel.EnforceGroupAndSexRestrictions ? _marking.MarkingsByLayerAndGroupAndSex(layer, _group, organProfileData.Sex) : _marking.MarkingsByLayer(layer);
 
-            if (allMarkings.Count == 0)
+            var visible = _markingsModel.FilterOptions(allMarkings);
+            if (visible.Count == 0)
                 continue;
 
-            var control = new LayerMarkingPicker(_markingsModel, _organ, layer, allMarkings);
+            var control = new LayerMarkingPicker(_markingsModel, _organ, layer, visible);
             LayerTabs.AddChild(control);
             if (_loc.TryGetString($"markings-layer-{layer}-{_group.Id}", out var layerTitle))
                 LayerTabs.SetTabTitle(i, layerTitle);

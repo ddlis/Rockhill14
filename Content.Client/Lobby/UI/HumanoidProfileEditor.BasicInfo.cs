@@ -1,5 +1,6 @@
 
 using Content.Shared.Preferences;
+using Content.Shared.Rockhill;
 
 namespace Content.Client.Lobby.UI;
 
@@ -26,9 +27,12 @@ public sealed partial class HumanoidProfileEditor
     /// </summary>
     private void RandomizeProfile()
     {
+        var randomize = RandomizeLockButton.RandomizeCfg;
+        if (MedievalCharacterEditor)
+            randomize &= ~HumanoidCharacterProfile.RandomizeCfg.Species;
         Profile = Profile == null
-            ? HumanoidCharacterProfile.Random()
-            : HumanoidCharacterProfile.Random(RandomizeLockButton.RandomizeCfg, Profile!);
+            ? MedievalCharacterEditor ? RockhillMedievalCharacter.CreateRandom() : HumanoidCharacterProfile.Random()
+            : HumanoidCharacterProfile.Random(randomize, Profile);
         SetProfile(Profile, CharacterSlot);
         SetDirty();
     }

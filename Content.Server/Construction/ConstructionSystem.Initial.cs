@@ -1,3 +1,5 @@
+using Content.Shared.Rockhill;
+using Robust.Shared.Configuration;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -24,6 +26,7 @@ namespace Content.Server.Construction
 {
     public sealed partial class ConstructionSystem
     {
+        [Dependency] private IConfigurationManager _medievalConfig = default!;
         [Dependency] private InventorySystem _inventorySystem = default!;
         [Dependency] private SharedInteractionSystem _interactionSystem = default!;
         [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -38,6 +41,9 @@ namespace Content.Server.Construction
         // --- YOU HAVE BEEN WARNED! AAAH! ---
 
         private readonly Dictionary<ICommonSession, HashSet<int>> _beingBuilt = new();
+
+        private bool AllowsPlayerRecipe(string id) =>
+            RockhillMedievalContent.AllowsConstruction(_medievalConfig.GetCVar(RockhillGameplayCVars.MedievalMode), id);
 
         private void InitializeInitial()
         {
@@ -334,6 +340,9 @@ namespace Content.Server.Construction
                 return false;
             }
 
+            if (!AllowsPlayerRecipe(constructionPrototype.ID))
+                return false;
+
             if (!ProtoMan.TryIndex(constructionPrototype.Graph,
                     out ConstructionGraphPrototype? constructionGraph))
             {
@@ -410,6 +419,12 @@ namespace Content.Server.Construction
             if (!ProtoMan.TryIndex(ev.PrototypeName, out ConstructionPrototype? constructionPrototype))
             {
                 Log.Error($"Tried to start construction of invalid recipe '{ev.PrototypeName}'!");
+                RaiseNetworkEvent(new AckStructureConstructionMessage(ev.Ack));
+                return;
+            }
+
+            if (!AllowsPlayerRecipe(constructionPrototype.ID))
+            {
                 RaiseNetworkEvent(new AckStructureConstructionMessage(ev.Ack));
                 return;
             }

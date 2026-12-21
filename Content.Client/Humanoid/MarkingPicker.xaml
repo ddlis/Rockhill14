@@ -1,3 +1,9 @@
 <Control xmlns="https://spacestation14.io">
-    <TabContainer Name="OrganTabs" />
+    <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+        <BoxContainer Name="CompactAreaRow" Orientation="Horizontal" SeparationOverride="8" Margin="2 0 2 5" Visible="False">
+            <Label Text="{Loc 'rockhill-editor-marking-area'}" VerticalAlignment="Center" />
+            <OptionButton Name="CompactArea" HorizontalExpand="True" />
+        </BoxContainer>
+        <TabContainer Name="OrganTabs" HorizontalExpand="True" VerticalExpand="True" />
+    </BoxContainer>
 </Control>

@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using System.Linq;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -320,10 +321,13 @@ public sealed partial class StationSpawningSystem : EntitySystem
         ProtoMan.Resolve(job, out var prototype);
         RoleLoadout? loadout = null;
 
+        var medieval = station != null && _configurationManager.GetCVar(RockhillGameplayCVars.MedievalMode);
+
         // Need to get the loadout up-front to handle names if we use an entity spawn override.
         var jobLoadout = LoadoutSystem.GetJobPrototype(prototype?.ID);
 
-        if (ProtoMan.TryIndex(jobLoadout, out RoleLoadoutPrototype? roleProto))
+        RoleLoadoutPrototype? roleProto = null;
+        if (!medieval && ProtoMan.TryIndex(jobLoadout, out roleProto))
         {
             profile?.Loadouts.TryGetValue(jobLoadout, out loadout);
 
@@ -377,7 +381,11 @@ public sealed partial class StationSpawningSystem : EntitySystem
             EquipRoleLoadout(entity.Value, loadout, roleProto!);
         }
 
-        if (prototype?.StartingGear != null)
+        if (medieval)
+        {
+            EquipStartingGear(entity.Value, RockhillMedievalContent.StartingGear, raiseEvent: false);
+        }
+        else if (prototype?.StartingGear != null)
         {
             var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
             EquipStartingGear(entity.Value, startingGear, raiseEvent: false);

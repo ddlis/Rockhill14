@@ -183,7 +183,9 @@ public sealed partial class HumanoidProfileEditor
         SpeciesButton.Clear();
         _species.Clear();
 
-        _species.AddRange(_prototypeManager.EnumeratePrototypes<SpeciesPrototype>().Where(o => o.RoundStart));
+        _species.AddRange(_prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
+            .Where(o => o.RoundStart && (!MedievalCharacterEditor || o.ID == HumanoidCharacterProfile.DefaultSpecies)));
+        SpeciesButton.Disabled = MedievalCharacterEditor;
         _species.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
         var speciesIds = _species.Select(o => o.ID).ToList();
 
@@ -210,9 +212,12 @@ public sealed partial class HumanoidProfileEditor
 
     private void SetSpecies(string newSpecies)
     {
+        if (MedievalCharacterEditor && newSpecies != HumanoidCharacterProfile.DefaultSpecies)
+            return;
+
         Profile = Profile?.WithSpecies(newSpecies);
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
-        _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
+        _markingsModel.OrganData = GetEditorMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();
         // In case there's job restrictions for the species
         RefreshJobs();

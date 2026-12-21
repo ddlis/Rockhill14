@@ -14,6 +14,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
+using Content.Shared.Rockhill;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Spawners.Components;
 using Content.Shared.Station.Components;
@@ -61,6 +62,12 @@ namespace Content.Server.GameTicking
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force)
         {
+            if (Cfg.GetCVar(RockhillGameplayCVars.MedievalMode))
+            {
+                foreach (var user in profiles.Keys.ToArray())
+                    profiles[user] = PrepareRockhillMedievalProfile(profiles[user]);
+            }
+
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
@@ -181,7 +188,13 @@ namespace Content.Server.GameTicking
             }
 
             string speciesId;
-            if (_randomizeCharacters)
+            if (Cfg.GetCVar(RockhillGameplayCVars.MedievalMode))
+            {
+                character = PrepareRockhillMedievalProfile(character);
+                if (jobId != "Passenger")
+                    jobId = null; // Use the normal job availability and restrictions for Roguetest's sole role.
+            }
+            else if (_randomizeCharacters)
             {
                 var weightId = Cfg.GetCVar(CCVars.ICRandomSpeciesWeights);
 
@@ -370,6 +383,15 @@ namespace Content.Server.GameTicking
                 PlayerJoinLobby(player);
             else
                 SpawnPlayer(player, EntityUid.Invalid);
+        }
+
+        internal static HumanoidCharacterProfile PrepareRockhillMedievalProfile(HumanoidCharacterProfile character)
+        {
+            character = RockhillMedievalCharacter.ForPlay(character);
+
+            // Translate only the round's requested role, not the saved character or stat choices.
+            return character.WithJobPriorities(new Dictionary<ProtoId<JobPrototype>, JobPriority>
+                { ["Passenger"] = JobPriority.High });
         }
 
         /// <inheritdoc/>

@@ -15,6 +15,7 @@ using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
+using Content.Shared.Rockhill;
 using Content.Shared.Traits;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -261,7 +262,12 @@ namespace Content.Server.Preferences.Managers
             var curPrefs = prefsData.Prefs!;
             var session = _playerManager.GetSessionById(userId);
 
+            var medieval = _cfg.GetCVar(RockhillGameplayCVars.MedievalMode);
+            if (medieval)
+                profile = RockhillMedievalCharacter.ForPlay(profile);
             profile.EnsureValid(session, _dependencies);
+            if (medieval)
+                profile = RockhillMedievalCharacter.ForPlay(profile);
 
             var profiles = new Dictionary<int, HumanoidCharacterProfile>(curPrefs.Characters)
             {
@@ -394,7 +400,8 @@ namespace Content.Server.Preferences.Managers
                 {
                     PrefsLoaded = true,
                     Prefs = new PlayerPreferences(
-                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random()) },
+                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, _cfg.GetCVar(RockhillGameplayCVars.MedievalMode)
+                            ? RockhillMedievalCharacter.CreateRandom() : HumanoidCharacterProfile.Random()) },
                         0, Color.Transparent, [])
                 };
 
@@ -504,7 +511,9 @@ namespace Content.Server.Preferences.Managers
                     new HashSet<string>(_cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
 
                 //Randomize species and set job priorities from cvar
-                var profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                var profile = _cfg.GetCVar(RockhillGameplayCVars.MedievalMode)
+                    ? RockhillMedievalCharacter.CreateRandom()
+                    : HumanoidCharacterProfile.Random(speciesToBlacklist);
                 profile = profile.WithJobFromCvar(_cfg);
 
                 return await _db.InitPrefsAsync(userId, profile, cancel);

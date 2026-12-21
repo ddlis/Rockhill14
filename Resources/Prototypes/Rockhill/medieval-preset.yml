@@ -1,0 +1,12 @@
+- type: gameMapPool
+  id: RockhillMedievalMapPool
+  maps:
+  - RockhillRogueTest
+
+- type: gamePreset
+  id: RockhillMedieval
+  alias: [rockhill-medieval]
+  name: rockhill-medieval-title
+  description: rockhill-medieval-description
+  showInVote: false
+  supportedMaps: RockhillMedievalMapPool

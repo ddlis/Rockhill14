@@ -1,0 +1,6 @@
+- type: startingGear
+  id: RockhillMedievalPassengerGear
+  equipment:
+    jumpsuit: RockhillCivilianTunicTrousers
+    shoes: RockhillCivilianShortboots
+    back: RockhillAdventurerBackpack

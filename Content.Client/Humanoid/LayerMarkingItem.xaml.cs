@@ -34,7 +34,7 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
     public event Action<GUIBoundKeyEventArgs, LayerMarkingItem>? Unpressed;
     public ProtoId<MarkingPrototype> MarkingId => _markingPrototype.ID;
 
-    public LayerMarkingItem(MarkingsViewModel model, ProtoId<OrganCategoryPrototype> organ, HumanoidVisualLayers layer, MarkingPrototype prototype, bool interactive)
+    public LayerMarkingItem(MarkingsViewModel model, ProtoId<OrganCategoryPrototype> organ, HumanoidVisualLayers layer, MarkingPrototype prototype, bool interactive, bool compact = false)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
@@ -48,6 +48,11 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
         _interactive = interactive;
 
         UpdateData();
+        if (compact)
+        {
+            SelectButton.ClipText = true;
+            SelectButton.ToolTip = SelectButton.Text;
+        }
         UpdateSelection();
 
         SelectButton.OnPressed += SelectButtonPressed;

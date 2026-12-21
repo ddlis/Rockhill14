@@ -181,6 +181,20 @@ public sealed partial class MarkingsViewModel
     /// </summary>
     public event Action? OrganDataChanged;
 
+    private Func<MarkingPrototype, bool>? _optionFilter;
+
+    public void SetOptionFilter(Func<MarkingPrototype, bool> filter)
+    {
+        if (ReferenceEquals(_optionFilter, filter))
+            return;
+
+        _optionFilter = filter;
+        EnforcementsChanged?.Invoke();
+    }
+
+    public IReadOnlyDictionary<string, MarkingPrototype> FilterOptions(IReadOnlyDictionary<string, MarkingPrototype> options)
+        => _optionFilter is {} filter ? options.Where(item => filter(item.Value)).ToDictionary(it => it.Key, it => it.Value) : options;
+
     private readonly Dictionary<ProtoId<MarkingPrototype>, List<Color>> _previousColors = new();
 
     public MarkingsViewModel()
@@ -256,7 +270,7 @@ public sealed partial class MarkingsViewModel
         HumanoidVisualLayers layer,
         ProtoId<MarkingPrototype> markingId)
     {
-        if (!_prototype.TryIndex(markingId, out var markingProto))
+        if (!_prototype.TryIndex(markingId, out var markingProto) || _optionFilter?.Invoke(markingProto) == false)
             return false;
 
         if (!_organData.TryGetValue(organ, out var organData) || !_organProfileData.TryGetValue(organ, out var profileData))

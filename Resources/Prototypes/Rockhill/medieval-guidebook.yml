@@ -1,0 +1,5 @@
+# Add custom Rockhill chapters under this root when they are authored.
+- type: guideEntry
+  id: RockhillGuidebook
+  name: rockhill-guidebook-title
+  text: /ServerInfo/Guidebook/Rockhill/Guidebook.xml

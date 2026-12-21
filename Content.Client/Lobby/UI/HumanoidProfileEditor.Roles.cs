@@ -1,3 +1,4 @@
+using Content.Shared.Rockhill;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Loadouts;
@@ -115,6 +116,12 @@ public sealed partial class HumanoidProfileEditor
         JobList.RemoveAllChildren();
         _jobCategories.Clear();
         _jobPriorities.Clear();
+        if (_cfgManager.GetCVar(RockhillGameplayCVars.MedievalMode))
+        {
+            JobList.AddChild(new Label { Text = Loc.GetString("rockhill-medieval-profile-gear") });
+            return;
+        }
+
         var firstCategory = true;
 
         // Get all displayed departments
@@ -298,6 +305,12 @@ public sealed partial class HumanoidProfileEditor
     public void RefreshAntags()
     {
         AntagList.RemoveAllChildren();
+        if (_cfgManager.GetCVar(RockhillGameplayCVars.MedievalMode))
+        {
+            AntagList.AddChild(new Label { Text = Loc.GetString("rockhill-medieval-profile-roles") });
+            return;
+        }
+
         var items = new[]
         {
             ("humanoid-profile-editor-antag-preference-yes-button", 0),

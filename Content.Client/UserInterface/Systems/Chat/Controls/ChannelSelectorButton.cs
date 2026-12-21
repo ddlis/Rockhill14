@@ -10,6 +10,14 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
     public ChatSelectChannel SelectedChannel { get; private set; }
 
     private const int SelectorDropdownOffset = 38;
+    private bool _medievalLobbyPresentation;
+
+    internal void SetMedievalLobbyPresentation(bool enabled)
+    {
+        _medievalLobbyPresentation = enabled;
+        if (SelectedChannel == ChatSelectChannel.OOC)
+            Modulate = ChannelSelectColor(SelectedChannel);
+    }
 
     public ChannelSelectorButton()
     {
@@ -61,7 +69,7 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
         {
             ChatSelectChannel.Radio => Color.LimeGreen,
             ChatSelectChannel.LOOC => Color.MediumTurquoise,
-            ChatSelectChannel.OOC => Color.LightSkyBlue,
+            ChatSelectChannel.OOC => _medievalLobbyPresentation ? Color.FromHex("#D9BEA4") : Color.LightSkyBlue,
             ChatSelectChannel.Dead => Color.MediumPurple,
             ChatSelectChannel.Admin => Color.HotPink,
             _ => Color.DarkGray

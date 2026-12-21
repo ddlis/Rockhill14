@@ -39,6 +39,7 @@ namespace Content.Server.Entry
     public sealed partial class EntryPoint : GameServer
     {
         internal const string ConfigPresetsDir = "/ConfigPresets/";
+        internal const string LocalRockhillPreset = "rockhill-medieval";
         private const string ConfigPresetsDirBuild = $"{ConfigPresetsDir}Build/";
 
         [Dependency] private CVarControlManager _cvarCtrl = default!;
@@ -98,6 +99,8 @@ namespace Content.Server.Entry
             Dependencies.InjectDependencies(this);
 
             _cfg.OverrideDefault(Robust.Shared.CVars.GameHostName, "Rockhill 14");
+            if (Program.UseLocalRockhillProfileByDefault)
+                _cfg.OverrideDefault(CCVars.ConfigPresets, LocalRockhillPreset);
             LoadConfigPresets(_cfg, _res, _log.GetSawmill("configpreset"));
 
             var aczProvider = new ContentMagicAczProvider(Dependencies);
@@ -211,13 +214,11 @@ namespace Content.Server.Entry
 
         private static void LoadConfigPresets(IConfigurationManager cfg, IResourceManager res, ISawmill sawmill)
         {
-            LoadBuildConfigPresets(cfg, res, sawmill);
+            var presets = cfg.GetCVar(CCVars.ConfigPresets).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            // Debug builds also define TOOLS. Do not layer the unrelated Dev map and random characters onto normal Rockhill.
+            LoadBuildConfigPresets(cfg, res, sawmill, Array.IndexOf(presets, LocalRockhillPreset) < 0);
 
-            var presets = cfg.GetCVar(CCVars.ConfigPresets);
-            if (presets == "")
-                return;
-
-            foreach (var preset in presets.Split(','))
+            foreach (var preset in presets)
             {
                 var path = $"{ConfigPresetsDir}{preset}.toml";
                 if (!res.TryContentFileRead(path, out var file))
@@ -231,10 +232,11 @@ namespace Content.Server.Entry
             }
         }
 
-        private static void LoadBuildConfigPresets(IConfigurationManager cfg, IResourceManager res, ISawmill sawmill)
+        private static void LoadBuildConfigPresets(IConfigurationManager cfg, IResourceManager res, ISawmill sawmill, bool allowDevelopment)
         {
 #if TOOLS
-            Load(CCVars.ConfigPresetDevelopment, "development");
+            if (allowDevelopment)
+                Load(CCVars.ConfigPresetDevelopment, "development");
 #endif
 #if DEBUG
             Load(CCVars.ConfigPresetDebug, "debug");

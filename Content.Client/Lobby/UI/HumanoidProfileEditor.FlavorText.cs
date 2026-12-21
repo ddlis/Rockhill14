@@ -21,24 +21,38 @@ public sealed partial class HumanoidProfileEditor
                 return;
 
             _flavorText = new FlavorText.FlavorText();
-            TabContainer.AddChild(_flavorText);
-            TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("humanoid-profile-editor-flavortext-tab"));
+            if (RockhillBiographyHost is { } host)
+                host.AddChild(_flavorText);
+            else
+                AttachStockBiography();
             _flavorTextEdit = _flavorText.CFlavorTextInput;
 
             _flavorText.OnFlavorTextChanged += OnFlavorTextChange;
+            RefreshRockhillBiographyPlaceholder();
         }
         else
         {
             if (_flavorText == null)
                 return;
 
-            TabContainer.RemoveChild(_flavorText);
+            _flavorText.Orphan();
             _flavorText.OnFlavorTextChanged -= OnFlavorTextChange;
             _flavorText.Dispose();
             _flavorTextEdit?.Dispose();
             _flavorTextEdit = null;
             _flavorText = null;
+            RefreshRockhillBiographyPlaceholder();
         }
+    }
+
+    private void AttachStockBiography()
+    {
+        if (_flavorText == null)
+            return;
+
+        _flavorText.Orphan();
+        TabContainer.AddChild(_flavorText);
+        TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("humanoid-profile-editor-flavortext-tab"));
     }
 
     private void OnFlavorTextChange(string content)

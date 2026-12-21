@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Rockhill": {
+      "commandName": "Project",
+      "commandLineArgs": "--cvar config.presets=rockhill-medieval"
+    },
+    "Dev (SS14 tools)": {
+      "commandName": "Project",
+      "commandLineArgs": "--cvar config.presets=Build/development"
+    }
+  }
+}
