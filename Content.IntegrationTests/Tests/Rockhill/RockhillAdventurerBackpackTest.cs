@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.Inventory;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Client.UserInterface.Systems.Rockhill;
 using Content.Shared.Hands.Components;
@@ -40,7 +41,7 @@ public sealed class RockhillAdventurerBackpackTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             using var rail = new RockhillRail();
-            rail.RefreshBackSlot(CPlayer);
+            rail.RefreshStableEquipmentIcons(CPlayer);
             // XAML namescopes do not include children created dynamically by the rail.
             var view = rail.FindControl<GridContainer>("Equipment").Children
                 .SelectMany(cell => cell.Children)
@@ -108,6 +109,77 @@ public sealed class RockhillAdventurerBackpackTest : InteractionTest
             rail.RefreshHands(CPlayer);
             Assert.That(view.Visible, Is.False);
         });
+    }
+
+    [TestCase("RockhillCivilianTunicTrousers", "jumpsuit", "JumpsuitItemIcon",
+        "RockhillCivilianShortboots", "shoes", "ShoesItemIcon")]
+    [TestCase("RockhillArmorHalfPlate", "outerClothing", "OuterClothingItemIcon",
+        "RockhillNasalHelmet", "head", "HeadItemIcon")]
+    public async Task EquipmentSlotsDisplayStableIconsAndClearWhenRemoved(string outfitPrototype, string outfitSlot, string outfitIconName,
+        string bootsPrototype, string bootsSlot, string bootsIconName)
+    {
+        RockhillRail rail = null!;
+        TextureRect outfitIcon = null!;
+        TextureRect bootsIcon = null!;
+        await Client.WaitAssertion(() =>
+        {
+            rail = new RockhillRail();
+            var icons = rail.FindControl<GridContainer>("Equipment").Children.Concat(rail.FindControl<BoxContainer>("EquipmentBottom").Children)
+                .SelectMany(cell => cell.Children)
+                .OfType<TextureRect>()
+                .ToArray();
+            outfitIcon = icons.Single(control => control.Name == outfitIconName);
+            bootsIcon = icons.Single(control => control.Name == bootsIconName);
+            rail.RefreshStableEquipmentIcons(CPlayer);
+            Assert.That(outfitIcon.Visible, Is.False);
+            Assert.That(bootsIcon.Visible, Is.False);
+        });
+
+        try
+        {
+            await Server.WaitAssertion(() =>
+            {
+                var coordinates = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+                var outfit = SEntMan.SpawnAttachedTo(outfitPrototype, coordinates);
+                var boots = SEntMan.SpawnAttachedTo(bootsPrototype, coordinates);
+                var inventory = Server.System<InventorySystem>();
+                Assert.That(inventory.TryEquip(SPlayer, outfit, outfitSlot, silent: true), Is.True);
+                Assert.That(inventory.TryEquip(SPlayer, boots, bootsSlot, silent: true), Is.True);
+            });
+            await RunTicks(10);
+            await Client.WaitAssertion(() =>
+            {
+                var inventory = Client.System<ClientInventorySystem>();
+                var sprites = Client.System<SpriteSystem>();
+                Assert.That(inventory.TryGetSlotEntity(CPlayer, outfitSlot, out var outfit), Is.True);
+                Assert.That(inventory.TryGetSlotEntity(CPlayer, bootsSlot, out var boots), Is.True);
+                rail.RefreshStableEquipmentIcons(CPlayer);
+                Assert.That(outfitIcon.Visible, Is.True);
+                Assert.That(bootsIcon.Visible, Is.True);
+                Assert.That(outfitIcon.Texture, Is.SameAs(sprites.GetIcon(CEntMan.GetComponent<IconComponent>(outfit.Value))));
+                Assert.That(bootsIcon.Texture, Is.SameAs(sprites.GetIcon(CEntMan.GetComponent<IconComponent>(boots.Value))));
+            });
+
+            await Server.WaitAssertion(() =>
+            {
+                var inventory = Server.System<InventorySystem>();
+                Assert.That(inventory.TryUnequip(SPlayer, outfitSlot, out _, force: true), Is.True);
+                Assert.That(inventory.TryUnequip(SPlayer, bootsSlot, out _, force: true), Is.True);
+            });
+            await RunTicks(8);
+            await Client.WaitAssertion(() =>
+            {
+                rail.RefreshStableEquipmentIcons(CPlayer);
+                Assert.That(outfitIcon.Visible, Is.False);
+                Assert.That(bootsIcon.Visible, Is.False);
+                Assert.That(outfitIcon.Texture, Is.Null);
+                Assert.That(bootsIcon.Texture, Is.Null);
+            });
+        }
+        finally
+        {
+            await Client.WaitAssertion(() => rail.Dispose());
+        }
     }
 
     private void AssertAppearance(EntityUid backpack, bool expected)

@@ -16,6 +16,11 @@ Sources, all at `cc1361073dafc5056d691c789d35d108d947865f`:
 
 Rockhill adaptation: the tunic and trousers share one wearable slot, native sleeve and leg overlays are composited
 over the furniture-independent humanoid sheet, and the original 32Г—32 frames are not resized or retouched.
-Drops and inventory thumbnails use the source tunic/boot item sprite; held views reuse that art.
+Drops and inventory thumbnails use the source tunic/boot item sprite. In hands, the same native artwork
+is reduced and posed at the existing Rockhill left/right grip in each facing, an SS14 adaptation rather
+than an upstream hand atlas (the upstream clothing hand sheets lack shortboots and undershirt states).
+For new ports, keep the dropped Sprite, explicit HUD Icon, directional inhand-left/right states and
+worn layers independent. Check pickup with each hand facing S/N/E/W, equip, then unequip: the item
+must sit at the hand, show its thumbnail in the occupied slot, and clear that slot on removal.
 Separate male and female worn RSI states preserve the original South/North/East/West order.
 This is a clothing appearance port, not the upstream defense, integrity, equip timing or salvage system.

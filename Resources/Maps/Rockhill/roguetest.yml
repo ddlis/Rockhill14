@@ -49,7 +49,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: MapLight
-      ambientLightColor: '#B9B8BAFF'
+      ambientLightColor: '#FFFFFFFF'
     - type: MapAtmosphere
       space: False
       mixture:
@@ -70,6 +70,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: GridPathfinding
+    - type: Roof
     - type: Gravity
       enabled: True
       inherent: True
@@ -430,7 +431,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 10.5,39.5
-- proto: RockhillRogueTestDisplayClothingHeadRoguetownHelmet
+- proto: RockhillNasalHelmet
   entities:
   - uid: 39
     components:
@@ -822,7 +823,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 11.5,40.5
-- proto: RockhillRogueTestDisplayClothingSuitRoguetownArmorPlate
+- proto: RockhillArmorHalfPlate
   entities:
   - uid: 109
     components:

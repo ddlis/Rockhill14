@@ -23,6 +23,10 @@ CARDINAL_VARIANTS = {
     '/turf/open/floor/rogue/dirt', '/turf/open/floor/rogue/dirt/road',
     '/turf/open/floor/rogue/blocks', '/turf/open/floor/rogue/carpet/lord/center',
 }
+PLAYABLE_GEAR = {
+    'RockhillRogueTestDisplayClothingHeadRoguetownHelmet': 'RockhillNasalHelmet',
+    'RockhillRogueTestDisplayClothingSuitRoguetownArmorPlate': 'RockhillArmorHalfPlate',
+}
 ENTRY = re.compile(r'(?ms)^"([a-zA-Z]+)" = \(\s*(.*?)\)\s*$')
 BLOCK = re.compile(r'(?ms)^\((\d+),(\d+),(\d+)\) = \{"\s*(.*?)\s*"\}')
 RECORD = re.compile(r'(/[\w/]+)\s*(?:\{([^}]*)\})?\s*(?:,|$)')
@@ -142,13 +146,15 @@ def make_map(terrain, placements):
         '    - type: MetaData', '      name: Redmoon Roguetest',
         '    - type: Transform', '    - type: Map', '      mapPaused: True',
         '    - type: GridTree', '    - type: Broadphase', '    - type: OccluderTree',
-        '    - type: MapLight', "      ambientLightColor: '#B9B8BAFF'",
+        '    - type: MapLight', "      ambientLightColor: '#FFFFFFFF'",
         '    - type: MapAtmosphere', '      space: False', '      mixture:',
         '        temperature: 293.15', '        volume: 2500', '        moles:',
         '          Oxygen: 21.824879', '          Nitrogen: 82.10312', '        immutable: True',
         '  - uid: 2', '    components:', '    - type: MetaData', '      name: Roguetest',
         '    - type: Transform', '      parent: 1', '    - type: BecomesStation', '      id: RockhillRogueTest',
         '    - type: Broadphase', '    - type: OccluderTree', '    - type: GridPathfinding',
+        # Explicit empty roof mask prevents the default black roof on the station grid.
+        '    - type: Roof',
         '    - type: Gravity', '      enabled: True', '      inherent: True',
         '    - type: GridAtmosphere', '      version: 2', '      data:', '        chunkSize: 4',
         '        uniqueMixes:', '        - temperature: 293.15', '          volume: 2500',
@@ -163,7 +169,10 @@ def make_map(terrain, placements):
                   f'          tiles: {base64.b64encode(chunk).decode()}', '          version: 7']
     uid = 2
     for proto, points in sorted(placements.items()):
-        lines += [f'- proto: {proto}', '  entities:']
+        # Promote native display placements as their gameplay ports become available.
+        # Keep the old sort key so upgrading gear never renumbers unrelated entities.
+        placed_proto = PLAYABLE_GEAR.get(proto, proto)
+        lines += [f'- proto: {placed_proto}', '  entities:']
         for x, y in points:
             uid += 1
             lines += [f'  - uid: {uid}', '    components:', '    - type: Transform',

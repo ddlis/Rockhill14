@@ -1,4 +1,5 @@
 using Content.Client.Info;
+using Content.Client.Resources;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared.CCVar;
 using Content.Shared.Rockhill;
@@ -21,6 +22,7 @@ public sealed partial class LobbyGui
     private bool _medievalPresentation;
     private bool _lobbyRoundStarted;
     private bool _lobbyReady;
+    private Control _stockPortraitDock = default!;
     private Control _stockSetupDock = default!;
     private float _stockChatMinWidth;
     private string? _stockSetupLabel;
@@ -41,14 +43,24 @@ public sealed partial class LobbyGui
         MedievalArt.Stretch = TextureRect.StretchMode.KeepAspectCovered;
         MedievalArt.MaxSize = new System.Numerics.Vector2(float.PositiveInfinity);
         MedievalArt.Margin = default;
-        MedievalArt.ModulateSelfOverride = Color.FromHex("#887A72");
+        MedievalArt.ModulateSelfOverride = Color.FromHex("#413137");
         MedievalArt.HorizontalAlignment = HAlignment.Stretch;
         MedievalArt.VerticalAlignment = VAlignment.Stretch;
         MedievalBackdrop.AddChild(new RockhillLobbyVeil { MouseFilter = MouseFilterMode.Ignore });
+        var seal = new RockhillGateSeal { MouseFilter = MouseFilterMode.Ignore };
+        MedievalBody.AddChild(seal);
+        SetAnchorPreset(seal, LayoutPreset.Wide);
+        SetMarginLeft(seal, 318);
+        SetAnchorRight(seal, 0.57f);
+        SetMarginRight(seal, -8);
         MedievalBrand.FontColorOverride = Color.FromHex("#E6D1B0");
         MedievalNavFrame.PanelOverride = Frame("#1A1514ED", 12);
         SetAnchorPreset(MedievalNavigation, LayoutPreset.LeftWide);
-        SetMarginRight(MedievalNavigation, 255);
+        SetMarginRight(MedievalNavigation, 310);
+        MedievalPortraitDock.PanelOverride = Frame("#100D0E", 2);
+        _stockPortraitDock = CharacterPreview.ProfilePreviewSpriteView.Parent!;
+        MedievalChatIcon.Texture = Icon("chat");
+        MedievalChatIcon.Modulate = Color.FromHex("#D5B07D");
         SetAnchorPreset(MedievalChatFrame, LayoutPreset.Wide);
         SetAnchorLeft(MedievalChatFrame, 0.57f);
         MedievalChatFrame.PanelOverride = Frame("#181312F5", 7);
@@ -60,13 +72,13 @@ public sealed partial class LobbyGui
         _stockObserveLabel = ObserveButton.Text;
         _stockChatMinWidth = Chat.MinWidth;
 
-        AddNavGlyph(MedievalReadyDock, "◆");
-        AddNavGlyph(MedievalCharactersDock, "◇");
-        AddNavGlyph(MedievalObserveDock, "◉");
-        AddNavGlyph(MedievalRulesDock, "§");
-        AddNavGlyph(MedievalGuideDock, "▤");
-        AddNavGlyph(MedievalNewsDock, "◈");
-        AddNavGlyph(MedievalDiscordDock, "↗");
+        AddNavGlyph(MedievalReadyDock, "gate");
+        AddNavGlyph(MedievalCharactersDock, "general");
+        AddNavGlyph(MedievalObserveDock, "eye");
+        AddNavGlyph(MedievalRulesDock, "scales");
+        AddNavGlyph(MedievalGuideDock, "book");
+        AddNavGlyph(MedievalNewsDock, "scroll");
+        AddNavGlyph(MedievalDiscordDock, "chat");
         _medievalRules = MakeMenuButton(MedievalRulesDock, "rockhill-medieval-lobby-rules");
         _medievalRules.OnPressed += _ => new RulesAndInfoWindow().Open();
         _medievalGuide = MakeMenuButton(MedievalGuideDock, "rockhill-medieval-lobby-guide");
@@ -84,9 +96,19 @@ public sealed partial class LobbyGui
         UpdateMedievalSelectedCharacter(null);
     }
 
-    private static void AddNavGlyph(BoxContainer row, string glyph) =>
-        row.AddChild(new Label { Text = glyph, MinWidth = 22, Align = Label.AlignMode.Center,
-            VAlign = Label.VAlignMode.Center, FontColorOverride = Color.FromHex("#BD956D") });
+    private Texture Icon(string name) =>
+        _resources.GetTexture($"/Textures/Rockhill/Branding/editor-nav/{name}.png");
+
+    private void AddNavGlyph(BoxContainer row, string glyph) =>
+        row.AddChild(new TextureRect
+        {
+            Texture = Icon(glyph),
+            MinSize = new Vector2(22, 20),
+            VerticalAlignment = VAlignment.Center,
+            Stretch = TextureRect.StretchMode.KeepCentered,
+            Modulate = Color.FromHex("#D5B07D"),
+            MouseFilter = MouseFilterMode.Ignore,
+        });
 
     private static Button MakeMenuButton(BoxContainer dock, string locale)
     {
@@ -171,6 +193,12 @@ public sealed partial class LobbyGui
         if (!front)
             _projectNewsWindow?.Close();
 
+        var portrait = CharacterPreview.ProfilePreviewSpriteView;
+        // Removing a sprite view from the tree destroys its preview entity.
+        // Leave it docked while editing so the updated portrait survives the return.
+        Dock(portrait, _medievalPresentation ? MedievalPortraitDock : _stockPortraitDock);
+        portrait.Scale = new Vector2(_medievalPresentation ? 2 : 4);
+        portrait.MaxSize = new Vector2(_medievalPresentation ? 74 : 112);
         if (front)
         {
             Dock(ReadyButton, MedievalReadyDock);
@@ -184,8 +212,11 @@ public sealed partial class LobbyGui
             Dock(VoteContainer, MedievalVotesDock);
             Chat.MinWidth = 0;
             ReadyButton.HorizontalExpand = ObserveButton.HorizontalExpand = true;
-            ReadyButton.MinHeight = ObserveButton.MinHeight = 34;
-            ReadyButton.TextAlign = ObserveButton.TextAlign = Label.AlignMode.Left;
+            ReadyButton.MinHeight = 46;
+            ObserveButton.MinHeight = 34;
+            CharacterPreview.CharacterSetupButton.ToolTip = Loc.GetString("rockhill-lobby-hero-hint");
+            ObserveButton.ToolTip = Loc.GetString("rockhill-lobby-observe-hint");
+            ReadyButton.TextAlign = ObserveButton.TextAlign = Label.AlignMode.Center;
             CharacterPreview.CharacterSetupButton.HorizontalExpand = true;
             CharacterPreview.CharacterSetupButton.TextAlign = Label.AlignMode.Left;
             CharacterPreview.CharacterSetupButton.MinHeight = 34;
@@ -208,6 +239,7 @@ public sealed partial class LobbyGui
             Chat.MinWidth = _stockChatMinWidth;
             ReadyButton.HorizontalExpand = ObserveButton.HorizontalExpand = false;
             ReadyButton.MinHeight = ObserveButton.MinHeight = 0;
+            CharacterPreview.CharacterSetupButton.ToolTip = ObserveButton.ToolTip = null;
             ReadyButton.TextAlign = ObserveButton.TextAlign = Label.AlignMode.Center;
             CharacterPreview.CharacterSetupButton.HorizontalExpand = false;
             CharacterPreview.CharacterSetupButton.TextAlign = Label.AlignMode.Center;
@@ -304,6 +336,7 @@ public sealed partial class LobbyGui
 
     internal void UpdateMedievalSelectedCharacter(string? name)
     {
+        MedievalSelectedCharacter.ToolTip = name;
         MedievalSelectedCharacter.Text = string.IsNullOrWhiteSpace(name)
             ? Loc.GetString("rockhill-medieval-lobby-no-character")
             : name;
@@ -324,16 +357,18 @@ public sealed partial class LobbyGui
 
     internal void UpdateReadyCopy()
     {
+        MedievalNextStep.Text = Loc.GetString(_lobbyRoundStarted ? "rockhill-lobby-enter-hint" :
+            _lobbyReady ? "rockhill-lobby-wait-hint" : "rockhill-lobby-ready-hint");
+        ReadyButton.ToolTip = _medievalPresentation ? MedievalNextStep.Text : null;
+        MedievalReadyStatus.FontColorOverride = Color.FromHex(_lobbyReady || _lobbyRoundStarted ? "#BCD39B" : "#D8BD95");
         MedievalReadyStatus.Text = Loc.GetString(_lobbyRoundStarted
-            ? "rockhill-medieval-lobby-action-enter" : _lobbyReady
-                ? "lobby-state-player-status-ready" : "lobby-state-player-status-not-ready");
+            ? "rockhill-lobby-started" : _lobbyReady
+                ? "rockhill-lobby-ready" : "rockhill-lobby-not-ready");
 
-        if (IsMedievalFront)
+        if (_medievalPresentation)
             ReadyButton.Text = Loc.GetString(_lobbyRoundStarted ? "rockhill-medieval-lobby-action-enter" : _lobbyReady
                 ? "rockhill-medieval-lobby-action-unready" : "rockhill-medieval-lobby-action-ready");
-        else if (_medievalPresentation)
-            ReadyButton.Text = Loc.GetString(_lobbyRoundStarted ? "lobby-state-ready-button-join-state" : _lobbyReady
-                ? "lobby-state-player-status-ready" : "lobby-state-player-status-not-ready");
+
     }
 
     internal static StyleBoxFlat Frame(string color, int pad) => new(Color.FromHex(color))

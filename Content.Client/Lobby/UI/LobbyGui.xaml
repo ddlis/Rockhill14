@@ -16,7 +16,7 @@
                      VerticalAlignment="Center" MaxSize="480 480" Margin="12" MouseFilter="Ignore" />
     </PanelContainer>
     <BoxContainer Name="MedievalScene" Orientation="Vertical" Visible="False" SeparationOverride="10"
-                  Margin="23 12 23 12">
+                  Margin="22 10 22 12">
         <BoxContainer Orientation="Horizontal" VerticalAlignment="Top" SeparationOverride="12">
             <BoxContainer Name="MedievalBanner" Orientation="Vertical" HorizontalExpand="True">
                 <Label Name="MedievalBrand" Text="Rockhill 14" />
@@ -32,10 +32,19 @@
                           VerticalAlignment="Center" SeparationOverride="6">
                 <PanelContainer Name="MedievalNavFrame">
                     <BoxContainer Orientation="Vertical" SeparationOverride="7">
+                        <BoxContainer SeparationOverride="10" Orientation="Horizontal">
+                            <PanelContainer Name="MedievalPortraitDock" MinSize="78 80" MaxSize="78 80" />
+                            <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="3">
+                                <Label Text="{Loc 'rockhill-lobby-hero'}" StyleClasses="RockhillEntryCaption" />
+                                <Label Name="MedievalSelectedCharacter" ClipText="True" StyleClasses="LabelHeading" />
+                                <Label Name="MedievalReadyStatus" ClipText="True" />
+                            </BoxContainer>
+                        </BoxContainer>
                         <BoxContainer Name="MedievalReadyDock" Orientation="Horizontal" SeparationOverride="7" />
                         <BoxContainer Name="MedievalCharactersDock" Orientation="Horizontal" SeparationOverride="7" />
                         <BoxContainer Name="MedievalObserveDock" Orientation="Horizontal" SeparationOverride="7" />
                         <controls:Separator StyleClasses="highlight" Thickness="1" Margin="6 4 6 4" />
+                        <Label Text="{Loc 'rockhill-lobby-library'}" StyleClasses="RockhillEntryCaption" />
                         <BoxContainer Name="MedievalRulesDock" Orientation="Horizontal" SeparationOverride="7" />
                         <BoxContainer Name="MedievalGuideDock" Orientation="Horizontal" SeparationOverride="7" />
                         <BoxContainer Name="MedievalNewsDock" Orientation="Horizontal" SeparationOverride="7" />
@@ -46,7 +55,10 @@
             </BoxContainer>
             <PanelContainer Name="MedievalChatFrame">
                 <BoxContainer Orientation="Vertical" SeparationOverride="8">
-                    <Label Text="{Loc 'rockhill-medieval-lobby-chat'}" StyleClasses="LabelHeading RockhillLobbySection" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                        <TextureRect Name="MedievalChatIcon" Stretch="KeepCentered" MinSize="20 20" />
+                        <Label Text="{Loc 'rockhill-medieval-lobby-chat'}" StyleClasses="LabelHeading RockhillLobbySection" />
+                    </BoxContainer>
                     <controls:Separator StyleClasses="highlight" Thickness="1" />
                     <BoxContainer Name="MedievalChatDock" Orientation="Vertical" VerticalExpand="True" />
                 </BoxContainer>
@@ -59,10 +71,7 @@
                     <Label Name="GateCounts" StyleClasses="RockhillEntryCaption" />
                 </BoxContainer>
                 <BoxContainer Name="MedievalTimerDock" Orientation="Horizontal" VerticalAlignment="Center" />
-                <BoxContainer Orientation="Vertical" MinWidth="190" MaxWidth="340" VerticalAlignment="Center">
-                    <Label Name="MedievalSelectedCharacter" Align="Right" ClipText="True" StyleClasses="LabelHeading" />
-                    <Label Name="MedievalReadyStatus" Align="Right" ClipText="True" />
-                </BoxContainer>
+                <Label Name="MedievalNextStep" ClipText="True" VerticalAlignment="Center" HorizontalExpand="True" Align="Right" />
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

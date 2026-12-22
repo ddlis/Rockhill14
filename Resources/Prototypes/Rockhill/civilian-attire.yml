@@ -7,6 +7,9 @@
   - type: Sprite
     sprite: Rockhill/Clothing/Civilian/tunic-trousers.rsi
     state: icon
+  - type: Icon
+    sprite: Rockhill/Clothing/Civilian/tunic-trousers.rsi
+    state: icon
   - type: Item
     sprite: Rockhill/Clothing/Civilian/tunic-trousers.rsi
     size: Small
@@ -25,6 +28,9 @@
   description: Plain boots cut short at the ankle.
   components:
   - type: Sprite
+    sprite: Rockhill/Clothing/Civilian/shortboots.rsi
+    state: icon
+  - type: Icon
     sprite: Rockhill/Clothing/Civilian/shortboots.rsi
     state: icon
   - type: Item

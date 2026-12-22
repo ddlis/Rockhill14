@@ -26,6 +26,8 @@ public sealed partial class CharacterPickerButton : ContainerButton
     /// </summary>
     public event Action? OnDeletePressed;
 
+    internal void ApplySilhouette(RockhillPrivateProfile settings) => View.ApplySilhouette(settings);
+
     public CharacterPickerButton(
         IPrototypeManager prototypeManager,
         ISharedPlayerManager playerMan,

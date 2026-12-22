@@ -8,12 +8,13 @@
     <Control>
         <PanelContainer Name="BackgroundPanel" />
         <BoxContainer Orientation="Vertical" SeparationOverride="0">
-            <BoxContainer Orientation="Horizontal" MinSize="0 40">
+            <BoxContainer Orientation="Horizontal" MinSize="0 40" Margin="4 3">
+                <BoxContainer Name="SetupRoundDock" Visible="False" />
                 <Label Name="SetupHeading" Text="{Loc 'character-setup-gui-character-setup-label'}"
                        Margin="8 0 0 0" VAlign="Center"
                        StyleClasses="LabelHeadingBigger" />
 
-                <BoxContainer Name="SetupMainActions" HorizontalAlignment="Right" HorizontalExpand="True">
+                <BoxContainer Name="SetupMainActions" SeparationOverride="5" HorizontalAlignment="Right" HorizontalExpand="True">
                     <controls:StripeBack Margin="16 0 16 0" Name="JoinRoundStripeBack" />
                     <Button Name="RosterButton" Visible="False" ToggleMode="True"
                             Text="{Loc 'rockhill-editor-roster'}" StyleClasses="ButtonBig" />
@@ -36,8 +37,6 @@
                 </BoxContainer>
             </BoxContainer>
             <PanelContainer Name="SetupRule" StyleClasses="highlight" MinHeight="2" />
-            <BoxContainer Name="SetupSecondaryActions" Visible="False"
-                          HorizontalAlignment="Right" Margin="10 2 10 0" />
             <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="0">
                 <ScrollContainer Name="CharacterRoster" MinSize="325 0" Margin="5 5 0 0">
                     <BoxContainer Name="Characters" Orientation="Vertical" />

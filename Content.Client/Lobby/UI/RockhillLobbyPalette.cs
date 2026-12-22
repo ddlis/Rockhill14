@@ -139,6 +139,7 @@ public sealed class RockhillLobbySheetlet : Sheetlet<PalettedStylesheet>
         return
         [
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).Box(normal).Modulate(Color.White),
+            E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).PseudoNormal().Modulate(Color.White),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).PseudoHovered().Box(hover).Modulate(Color.White),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).PseudoPressed().Box(selected).Modulate(Color.White),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).PseudoDisabled().Box(disabled).Modulate(Color.White),
@@ -154,6 +155,8 @@ public sealed class RockhillLobbySheetlet : Sheetlet<PalettedStylesheet>
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).Class(StyleClass.Negative).PseudoDisabled().Box(disabled),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton)
                 .ParentOf(E<Label>()).Font(bodyFont),
+            E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).Class("ButtonBig")
+                .ParentOf(E<Label>()).Font(actionFont),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).Class(primary)
                 .ParentOf(E<Label>()).Font(actionFont),
             E<ContainerButton>().Class(scope).Class(ContainerButton.StyleClassButton).Class(primary)
@@ -177,6 +180,7 @@ public sealed class RockhillLobbySheetlet : Sheetlet<PalettedStylesheet>
             E<RockhillPortraitRotateButton>().Class(scope).Class(rotate).Class(ContainerButton.StyleClassButton)
                 .PseudoDisabled().ParentOf(E<Label>()).FontColor(pale),
             E<Label>().Class(scope).Font(bodyFont).FontColor(paper),
+            E<Label>().Class(scope).Class("RockhillEntryCaption").Font(actionFont).FontColor(brass),
             E<Label>().Class(scope).Class(StyleClass.LabelHeadingBigger).Font(majorFont),
             E<Label>().Class(scope).Class(StyleClass.LabelSubHeading).Font(ResolveFont(ItalicTag.ItalicFont, 13)!),
             E<Label>().Class(scope).Class(StyleClass.LabelSubText).Font(ResolveFont(FontTag.DefaultFont, 10)!),

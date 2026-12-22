@@ -17,8 +17,8 @@ public sealed partial class MeleeWeaponSystem
         try
         {
             var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = FixedPoint2.New(blunt) } };
-            return ApplyScopedRockhillMeleeDamage(victim, attacker, grip, anatomy, heldZone, damage, ignoreResistances: false)
-                .GetTotal() > FixedPoint2.Zero;
+            return ApplyScopedRockhillMeleeDamage(victim, attacker, grip, anatomy, heldZone, damage, ignoreResistances: false, out var armorImpact)
+                .GetTotal() > FixedPoint2.Zero && !armorImpact;
         }
         finally
         {

@@ -5,6 +5,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
+using Content.Shared.Rockhill;
 using Content.Shared.Strip.Components;
 
 namespace Content.Shared.Clothing.EntitySystems;
@@ -121,6 +122,10 @@ public abstract partial class ClothingSystem : EntitySystem
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target)
             return;
+        // Never equip previously dropped native armor when a delayed action completes.
+        if (args.User == target && HasComp<RockhillArmorComponent>(ent) && !_handsSystem.IsHolding(args.User, ent))
+            return;
+
         args.Handled = _invSystem.TryEquip(args.User, target, ent, args.Slot, clothing: ent.Comp, predicted: true, checkDoafter: false);
     }
 
@@ -129,6 +134,11 @@ public abstract partial class ClothingSystem : EntitySystem
     {
         if (args.Handled || args.Cancelled || args.Target is not { } target)
             return;
+        // A delayed removal must still be removing the armor selected at the start.
+        if (args.User == target && HasComp<RockhillArmorComponent>(ent) &&
+            (!_invSystem.TryGetSlotEntity(target, args.Slot, out var current) || current != ent.Owner))
+            return;
+
         args.Handled = _invSystem.TryUnequip(args.User, target, args.Slot, clothing: ent.Comp, predicted: true, checkDoafter: false, triggerHandContact: true);
         if (args.Handled)
             _handsSystem.TryPickup(args.User, ent);

@@ -5,6 +5,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Shared.Atmos;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Spawners.Components;
 using Content.Shared.Station.Components;
@@ -39,7 +40,7 @@ public sealed class RockhillRogueTestMapTest : InteractionTest
             grid = found.Single();
             maps.InitializeMap(id);
             var mapLight = SEntMan.GetComponent<MapLightComponent>(maps.GetMap(id));
-            Assert.That(mapLight.AmbientLightColor, Is.EqualTo(Color.FromHex("#B9B8BAFF")),
+            Assert.That(mapLight.AmbientLightColor, Is.EqualTo(Color.FromHex("#FFFFFFFF")),
                 "The explicit Roguetest ambient must survive round map loading.");
 
             Assert.That(SEntMan.GetComponent<StationMemberComponent>(grid).Station, Is.Not.EqualTo(EntityUid.Invalid));
@@ -66,6 +67,10 @@ public sealed class RockhillRogueTestMapTest : InteractionTest
             Assert.That(actors.Any(e => e.Item1.EntityPrototype?.ID == "RockhillRogueTestWallMossStone" &&
                 e.Item2.Coordinates.Position == new Vector2(18.5f, 30.5f) &&
                 SEntMan.GetComponent<PhysicsComponent>(e.Item1.Owner).CanCollide), Is.True);
+            Assert.That(actors.Count(e => e.Item1.EntityPrototype?.ID == "RockhillNasalHelmet" &&
+                e.Item2.Coordinates.Position == new Vector2(10.5f, 34.5f)), Is.EqualTo(3));
+            Assert.That(actors.Count(e => e.Item1.EntityPrototype?.ID == "RockhillArmorHalfPlate" &&
+                e.Item2.Coordinates.Position == new Vector2(12.5f, 40.5f)), Is.EqualTo(4));
             var bedrock = actors.Where(e => e.Item1.EntityPrototype?.ID == "RockhillRogueTestWallBedrock").ToArray();
             Assert.That(bedrock, Has.Length.EqualTo(241));
             Assert.That(bedrock.All(e => SEntMan.GetComponent<PhysicsComponent>(e.Item1.Owner).CanCollide), Is.True);
@@ -98,6 +103,8 @@ public sealed class RockhillRogueTestMapTest : InteractionTest
         await RunSeconds(0.5f);
         await Server.WaitAssertion(() =>
         {
+            Assert.That(SEntMan.HasComponent<ImplicitRoofComponent>(grid), Is.False, "An implicit roof would mask the ambient on every tile.");
+            Assert.That(SEntMan.GetComponent<RoofComponent>(grid).Data, Is.Empty);
             var coordinates = new EntityCoordinates(grid, new Vector2(10.5f, 26.5f));
             var marker = SEntMan.SpawnAttachedTo(null, coordinates);
             var atmos = Server.System<AtmosphereSystem>();

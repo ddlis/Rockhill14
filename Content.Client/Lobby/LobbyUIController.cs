@@ -180,6 +180,12 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         }
 
         PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid);
+        if (_configurationManager.GetCVar(Content.Shared.Rockhill.RockhillGameplayCVars.MedievalMode) &&
+            _preferencesManager.Preferences is { } prefs)
+        {
+            var settings = _preferencesManager.PrivateProfiles.Read(prefs.SelectedCharacterIndex, humanoid);
+            PreviewPanel.ProfilePreviewSpriteView.ApplySilhouette(settings);
+        }
         PreviewPanel.SetSummaryText(humanoid.Summary);
     }
 

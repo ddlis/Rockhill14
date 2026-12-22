@@ -1,4 +1,14 @@
 rockhill-medieval-lobby-label = У ворот
+rockhill-lobby-hero = Ваш персонаж
+rockhill-lobby-library = Сведения
+rockhill-lobby-hero-hint = Выбрать, создать или изменить персонажа
+rockhill-lobby-observe-hint = Смотреть за игрой в режиме наблюдателя
+rockhill-lobby-enter-hint = Выберите персонажа и войдите в мир.
+rockhill-lobby-wait-hint = Вы готовы. Дождитесь начала раунда.
+rockhill-lobby-ready-hint = Выберите персонажа и подтвердите готовность.
+rockhill-lobby-started = Раунд идёт
+rockhill-lobby-ready = Готов к игре
+rockhill-lobby-not-ready = Не готов
 rockhill-medieval-lobby-back = В лобби
 rockhill-medieval-lobby-counts = У ворот: { $players }  ·  Готовы: { $ready }
 rockhill-medieval-lobby-active-players = Игроков: { $players }

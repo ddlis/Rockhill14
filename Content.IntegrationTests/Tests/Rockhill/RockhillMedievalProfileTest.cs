@@ -6,12 +6,16 @@ using Content.Client.Lobby.UI.ProfileEditorControls;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Content.Client.Lobby.UI;
+using Content.Client.Lobby;
 using Content.Client.Humanoid;
 using Content.Client.Lobby.UI.Roles;
 using Content.Shared.Body;
 using Robust.Shared.Localization;
 using Content.Client.UserInterface.Controls;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
+using Robust.Shared.Graphics.RSI;
+using Robust.Client.GameObjects;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -45,6 +49,39 @@ public sealed class RockhillMedievalProfileTest : GameTest
         Map = string.Empty, // No synthetic test map override; round selection uses the configured pool.
         Dirty = true,
     };
+
+    [Test]
+    public async Task MarkingGridKeepsAColumnWhenNarrow()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            foreach (var compact in new[] { false, true })
+            {
+                var picker = new LayerMarkingPicker(new MarkingsViewModel(), "Head", HumanoidVisualLayers.Hair,
+                    new Dictionary<string, Content.Shared.Humanoid.Markings.MarkingPrototype>(), compact);
+                var grid = picker.FindControl<GridContainer>("Items");
+                foreach (var width in new[] { 1100, 240, 1, 1100 })
+                {
+                    var size = new Vector2(width, 360);
+                    picker.Measure(size);
+                    picker.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+                    Assert.That(grid.Columns, Is.EqualTo(width == 1100 ? (compact ? 3 : 2) : 1));
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void PrivateProfileFailsClosed()
+    {
+        var value = new RockhillPrivateProfile(4, 3, 1, 2, 5, 3);
+        Assert.That(value.Contour, Is.EqualTo("331"));
+        Assert.That(RockhillPrivateProfile.Parse("1\nAda\n23125", "Ada", 18).Contour, Is.EqualTo("321"));
+        Assert.That(RockhillPrivateProfile.Parse("2\nAda\n231259", "Ada", 18), Is.EqualTo(default(RockhillPrivateProfile)));
+        Assert.That(RockhillPrivateProfile.Parse(value.Encode("Ada"), "Ada", 18), Is.EqualTo(value));
+        foreach (var data in new[] { null, "", "1\nAda\n43128", "1\nAda\n59123", "1\nAda\n4312", "2\nAda\n43125", "1\nAda\n4312X" })
+            Assert.That(RockhillPrivateProfile.Parse(data, "Ada", 18), Is.EqualTo(default(RockhillPrivateProfile)));
+    }
 
     [Test]
     public async Task LocalPresetStartsOnlyRoguestestAndSpawnsTheReadyHuman()
@@ -147,10 +184,10 @@ public sealed class RockhillMedievalProfileTest : GameTest
             var footer = Find<BoxContainer>(profile, "RockhillEditorFooter");
             var saveBack = Find<Button>(footer, "RockhillSaveBack");
             var navigationButtons = navigation.Children.OfType<Button>().ToArray();
-            Assert.That(navigationButtons.Length, Is.EqualTo(8));
+            Assert.That(navigationButtons.Length, Is.EqualTo(9));
             var navigationIcons = navigationButtons.Select(button => Find<TextureRect>(button, "RockhillNavIcon")).ToArray();
             Assert.That(navigationIcons.All(icon => icon.Texture is { Size: { X: 16, Y: 16 } }), Is.True);
-            Assert.That(navigationIcons.Select(icon => icon.Texture).Distinct().Count(), Is.EqualTo(8));
+            Assert.That(navigationIcons.Select(icon => icon.Texture).Distinct().Count(), Is.EqualTo(9));
             Assert.That(navigationButtons.All(button => !string.IsNullOrWhiteSpace(button.Text)), Is.True);
             Assert.That(navigationIcons.All(icon => icon.MouseFilter == Control.MouseFilterMode.Ignore), Is.True);
             Assert.That(Find<PanelContainer>(Find<Button>(navigation, "RockhillNavGeneral"), "RockhillNavSelection").Modulate.A,
@@ -159,7 +196,7 @@ public sealed class RockhillMedievalProfileTest : GameTest
             var roster = editor.FindControl<ScrollContainer>("CharacterRoster");
             Assert.That(roster.Visible, Is.False);
 
-            foreach (var size in new[] { new Vector2(1280, 720), new Vector2(1920, 1080) })
+            foreach (var size in new[] { new Vector2(1024, 640), new Vector2(1280, 720), new Vector2(1920, 1080) })
             {
                 lobby.Measure(size);
                 lobby.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
@@ -202,11 +239,12 @@ public sealed class RockhillMedievalProfileTest : GameTest
             Assert.That(Find<ScrollContainer>(fields, "RockhillPageHair").Visible, Is.True);
             var hairMarks = profile.FindControl<Control>("Markings");
             Assert.That(hairMarks.Parent!.Name, Is.EqualTo("RockhillFieldsHair"));
-            var hairOptions = Descendants(hairMarks).OfType<LayerMarkingItem>().ToArray();
+            var hairLayers = Descendants(hairMarks).OfType<LayerMarkingPicker>().Single();
+            // OrderingItems also contains a duplicate of the randomly selected hairstyle.
+            var hairOptions = Descendants(hairLayers.FindControl<ScrollContainer>("SelectionItems")).OfType<LayerMarkingItem>().ToArray();
             Assert.That(hairOptions.Length, Is.EqualTo(263));
             Assert.That(hairOptions.All(item => RockhillMedievalHair.IsNative(item.MarkingId.Id)), Is.True);
             var afro = hairOptions.Single(item => item.MarkingId.Id == "RockhillRedmoonHair_afro").FindControl<Button>("SelectButton");
-            var hairLayers = Descendants(hairMarks).OfType<LayerMarkingPicker>().Single();
             hairLayers.FindControl<LineEdit>("SearchBar").SetText(afro.Text!, invokeEvent: true);
             // Reproduce the next UI frame after changing both page and the search's visible items.
             for (Control? control = afro; control != null; control = control.Parent)
@@ -267,7 +305,7 @@ public sealed class RockhillMedievalProfileTest : GameTest
             Assert.That(area.SelectedId, Is.EqualTo(area.GetItemId(torsoIndex)));
             var torso = (LayerMarkingPicker) areaTabs.GetChild(areaTabs.CurrentTab);
             var markingScroll = torso.FindControl<ScrollContainer>("SelectionItems");
-            foreach (var size in new[] { new Vector2(1280, 720), new Vector2(1920, 1080) })
+            foreach (var size in new[] { new Vector2(1024, 640), new Vector2(1280, 720), new Vector2(1920, 1080) })
             {
                 // The selected tab has just entered the layout tree; force the same
                 // ancestor invalidation the UI layout queue applies on the next frame.
@@ -331,11 +369,66 @@ public sealed class RockhillMedievalProfileTest : GameTest
             Assert.That(profile.FindControl<Button>("ShowClothes").VisibleInTree, Is.True);
             Click(Find<Button>(navigation, "RockhillNavBiography"));
             Assert.That(Find<ScrollContainer>(fields, "RockhillPageBiography").Visible, Is.True);
-            Click(Find<Button>(navigation, "RockhillNavErp"));
-            var reserved = Find<ScrollContainer>(fields, "RockhillPageErp");
-            Assert.That(reserved.Visible, Is.True);
-            Assert.That(Descendants(reserved).OfType<LineEdit>(), Is.Empty);
-            Assert.That(Descendants(reserved).OfType<Button>(), Is.Empty);
+            var preferences = Client.ResolveDependency<IClientPreferencesManager>();
+            var slot = preferences.Preferences.SelectedCharacterIndex;
+            var saved = preferences.Preferences.SelectedCharacter;
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved), Is.EqualTo(default(RockhillPrivateProfile)));
+            Click(Find<Button>(navigation, "RockhillNavBody"));
+            var body = Find<ScrollContainer>(fields, "RockhillPageBody");
+            Assert.That(body.VisibleInTree, Is.True);
+            Assert.That(Descendants(body).OfType<OptionButton>().Count(), Is.EqualTo(5));
+            var build = Find<OptionButton>(body, "RockhillBodybuild");
+            Assert.That(build.SelectedId, Is.Zero);
+            var pelvic = Find<OptionButton>(body, "RockhillBodypelvis");
+            for (Control control = pelvic; control != null; control = control.Parent)
+                control.InvalidateMeasure();
+            lobby.Measure(editorSize);
+            lobby.Arrange(UIBox2.FromDimensions(Vector2.Zero, editorSize));
+            Click(pelvic);
+            modalRoot.Measure(editorSize);
+            modalRoot.Arrange(UIBox2.FromDimensions(Vector2.Zero, editorSize));
+            Click(Descendants(pelvic.OptionsScroll).OfType<Button>().ElementAt(3));
+            Assert.That(pelvic.SelectedId, Is.EqualTo(3));
+            var atlas = Client.ResolveDependency<IResourceCache>()
+                .GetResource<RSIResource>("/Textures/Rockhill/Mobs/Species/RedmoonHuman/silhouettes.rsi").RSI;
+            foreach (var basis in new[] { "torso-m", "torso-f", "tunic-m", "tunic-f" })
+            foreach (var chest in Enumerable.Range(1, 3))
+            foreach (var waist in Enumerable.Range(1, 3))
+            foreach (var hip in Enumerable.Range(1, 3))
+            {
+                if (chest == 2 && waist == 2 && hip == 2)
+                    continue;
+                var id = $"{basis}-{chest}{waist}{hip}";
+                Assert.That(atlas.TryGetState(new RSI.StateId(id), out var state), Is.True, id);
+                Assert.That(state!.RsiDirections, Is.EqualTo(RsiDirectionType.Dir4), id);
+            }
+            var sprites = Client.System<SpriteSystem>();
+            var outfit = "rockhill-civilian-outfit";
+            Assert.That(sprites.LayerGetRsiState(preview.PreviewDummy, outfit, default).Name, Does.EndWith("-232"));
+            Assert.That(sprites.LayerGetRsiState(preview.PreviewDummy, HumanoidVisualLayers.Chest, default).Name, Does.EndWith("-232"));
+            Click(Find<Button>(navigation, "RockhillNavPrivacy"));
+            var privacy = Find<ScrollContainer>(fields, "RockhillPagePrivacy");
+            var contact = Find<Button>(privacy, "RockhillAllowContact");
+            var revoke = Find<Button>(privacy, "RockhillRevoke");
+            for (Control control = contact; control != null; control = control.Parent)
+                control.InvalidateMeasure();
+            lobby.Measure(editorSize);
+            lobby.Arrange(UIBox2.FromDimensions(Vector2.Zero, editorSize));
+            Assert.That(contact.Width, Is.GreaterThan(0));
+            Assert.That(contact.VisibleInTree, Is.True);
+            Assert.That(contact.Pressed, Is.False);
+            Assert.That(revoke.Disabled, Is.True);
+            Click(contact);
+            Assert.That(contact.Pressed, Is.True);
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved).Allows(RockhillScene.Contact), Is.True);
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved).Allows(RockhillScene.Romance), Is.False);
+            Assert.That(preferences.PrivateProfiles.Read(slot + 1, saved), Is.EqualTo(default(RockhillPrivateProfile)));
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved.WithAge(17)), Is.EqualTo(default(RockhillPrivateProfile)));
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved.WithName("Different")), Is.EqualTo(default(RockhillPrivateProfile)));
+            Click(revoke);
+            Assert.That(contact.Pressed, Is.False);
+            Assert.That(preferences.PrivateProfiles.Read(slot, saved).Invitations, Is.Zero);
+            Click(Find<Button>(navigation, "RockhillNavGeneral"));
 
             var name = profile.FindControl<LineEdit>("NameEdit");
             name.SetText("Eirik Thorn", invokeEvent: true);
@@ -345,6 +438,9 @@ public sealed class RockhillMedievalProfileTest : GameTest
             Click(guard.CancelButton);
             Assert.That(profile.IsDirty, Is.True);
             Click(saveBack);
+            var returned = lobby.CharacterPreview.ProfilePreviewSpriteView.PreviewDummy;
+            Assert.That(returned, Is.Not.EqualTo(EntityUid.Invalid));
+            Assert.That(sprites.LayerGetRsiState(returned, outfit, default).Name, Does.EndWith("-232"));
             Assert.That(lobby.ReadyButton.Parent?.Name, Is.EqualTo("MedievalReadyDock"));
             Assert.That(lobby.Chat.Parent?.Name, Is.EqualTo("MedievalChatDock"));
 
@@ -395,6 +491,14 @@ public sealed class RockhillMedievalProfileTest : GameTest
         await Pair.WaitCommand("startround");
         await RunTicksSync(24);
         await Pair.RunUntilSynced();
+
+        await Client.WaitAssertion(() =>
+        {
+            var local = Client.ResolveDependency<Robust.Client.Player.IPlayerManager>().LocalEntity!.Value;
+            var sprites = Client.System<SpriteSystem>();
+            Assert.That(sprites.LayerGetRsiState(local, HumanoidVisualLayers.Chest, default).Name, Does.EndWith("-232"));
+            Assert.That(sprites.LayerGetRsiState(local, "rockhill-civilian-outfit", default).Name, Does.EndWith("-232"));
+        });
 
         await Server.WaitAssertion(() =>
         {

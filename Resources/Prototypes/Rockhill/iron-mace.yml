@@ -35,6 +35,9 @@
       collection: RockhillIronMaceHit
     soundSwing:
       collection: RockhillIronMaceSwing
+  - type: RockhillArmorPenetration
+    strike: 15
+    smash: 80
   - type: RockhillItemModes
     oneHand: [Strike]
     twoHand: [Strike, Smash]

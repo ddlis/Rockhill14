@@ -18,6 +18,7 @@ public sealed partial class HumanoidProfileEditor
     private readonly Dictionary<RockhillSection, (Button Button, Control Page, BoxContainer Content, TextureRect Icon, PanelContainer Marker)> _rockhillPages = new();
     private Label? _rockhillSectionHeading;
     private Label? _rockhillSaveStatus;
+    private Label? _rockhillName;
     private Button? _rockhillSaveBack;
     private RichTextLabel? _rockhillNoMarks;
     private RichTextLabel? _rockhillNoBiography;
@@ -26,7 +27,7 @@ public sealed partial class HumanoidProfileEditor
 
     private enum RockhillSection
     {
-        General, Appearance, Hair, Beard, Features, Clothing, Biography, Erp
+        General, Appearance, Hair, Beard, Features, Clothing, Biography, Body, Privacy
     }
 
     // Reparent the live controls, not their settings. Undo moves in reverse order so
@@ -54,8 +55,16 @@ public sealed partial class HumanoidProfileEditor
             _rockhillShell!.Orphan();
             _rockhillShell = null;
             _rockhillPages.Clear();
+            _refreshPrivate = null;
+            _privateAppearance = default;
             _rockhillSectionHeading = null;
             _rockhillSaveStatus = null;
+            _rockhillName = null;
+            NameEdit.MinWidth = 270;
+            NameEdit.HorizontalExpand = false;
+            WarningLabel.Visible = true;
+            ResetButton.MinHeight = SaveButton.MinHeight = 0;
+            ResetButton.MinWidth = SaveButton.MinWidth = 0;
             _rockhillSaveBack = null;
             _rockhillNoMarks = null;
             _rockhillNoBiography = null;
@@ -86,14 +95,19 @@ public sealed partial class HumanoidProfileEditor
         };
         shell.AddChild(body);
 
-        var nav = Column("RockhillEditorNavigation", 6);
+        var nav = Column("RockhillEditorNavigation", 5);
         nav.AddChild(Heading("rockhill-editor-menu", "RockhillEditorNavigationHeading"));
-        body.AddChild(Framed(nav, "#171114", 144));
+        var navScroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true };
+        navScroll.AddChild(nav);
+        body.AddChild(Framed(navScroll, "#171114", 208));
 
         var preview = Column("RockhillEditorPreview", 6);
         preview.HorizontalExpand = true;
-        preview.AddChild(Heading("rockhill-editor-preview", "RockhillEditorPreviewHeading"));
-        body.AddChild(Framed(preview, "#100D0E", 206, 1.05f));
+        _rockhillName = Heading("rockhill-editor-preview", "RockhillEditorPreviewHeading");
+        _rockhillName.ClipText = true;
+        _rockhillName.Align = Label.AlignMode.Center;
+        preview.AddChild(_rockhillName);
+        body.AddChild(Framed(preview, "#100D0E", 206, 0.9f));
         MoveTo(PortraitColumn, preview);
         PortraitColumn.HorizontalExpand = true;
         PortraitColumn.VerticalExpand = true;
@@ -105,7 +119,7 @@ public sealed partial class HumanoidProfileEditor
         fields.VerticalExpand = true;
         _rockhillSectionHeading = Heading("rockhill-editor-general", "RockhillEditorSectionHeading");
         fields.AddChild(_rockhillSectionHeading);
-        body.AddChild(Framed(fields, "#171114", 285, 1.20f));
+        body.AddChild(Framed(fields, "#171114", 305, 1.25f));
 
         var textures = IoCManager.Resolve<IResourceCache>();
         BoxContainer NewPage(RockhillSection section, bool outerScroll = true)
@@ -115,6 +129,7 @@ public sealed partial class HumanoidProfileEditor
             {
                 Name = "RockhillNav" + section,
                 Text = Loc.GetString(key),
+                ToolTip = Loc.GetString(key + "-hint"),
                 ToggleMode = true,
                 MinHeight = 34,
                 HorizontalExpand = true,
@@ -176,8 +191,37 @@ public sealed partial class HumanoidProfileEditor
         }
 
         var general = NewPage(RockhillSection.General);
-        foreach (var row in new Control[] { SpeciesRow, AgeRow, SexRow, VoiceRow, PronounsRow, SpawnPriorityRow, RandomizerGroup, ProfileHighlight })
+        NameEdit.MinWidth = 145;
+        NameEdit.HorizontalExpand = true;
+        WarningLabel.Visible = false;
+        ResetButton.MinHeight = SaveButton.MinHeight = 36;
+        ResetButton.MinWidth = SaveButton.MinWidth = 95;
+        foreach (var row in new Control[] { IdentityGroup, SpeciesRow, AgeRow, SexRow, VoiceRow, PronounsRow, SpawnPriorityRow })
             MoveTo(row, general);
+
+        void AddDrawer(string key, Control panel)
+        {
+            var toggle = new Button
+            {
+                Text = "+   " + Loc.GetString(key),
+                ToggleMode = true,
+                MinHeight = 32,
+                TextAlign = Label.AlignMode.Left,
+            };
+            var drawer = Column(key, 4);
+            drawer.Visible = false;
+            toggle.OnToggled += args =>
+            {
+                drawer.Visible = args.Pressed;
+                toggle.Text = (args.Pressed ? "−   " : "+   ") + Loc.GetString(key);
+            };
+            general.AddChild(toggle);
+            general.AddChild(drawer);
+            MoveTo(panel, drawer);
+        }
+
+        AddDrawer("rockhill-editor-random", RandomizerGroup);
+        AddDrawer("rockhill-editor-files", ProfileHighlight);
 
         var appearance = NewPage(RockhillSection.Appearance);
         MoveTo(SkinRow, appearance);
@@ -206,8 +250,8 @@ public sealed partial class HumanoidProfileEditor
         _rockhillNoBiography = Copy("rockhill-editor-no-biography", "RockhillBiographyUnavailable");
         RockhillBiographyHost.AddChild(_rockhillNoBiography);
 
-        var erp = NewPage(RockhillSection.Erp);
-        erp.AddChild(Copy("rockhill-editor-private-reserved", "RockhillReservedPrivateSettings"));
+        nav.AddChild(Heading("rockhill-editor-personal", "RockhillPersonal"));
+        AddPrivatePages(NewPage(RockhillSection.Body), NewPage(RockhillSection.Privacy));
 
         var footer = new BoxContainer
         {
@@ -216,18 +260,23 @@ public sealed partial class HumanoidProfileEditor
             SeparationOverride = 12,
         };
         shell.AddChild(Framed(footer, "#171114"));
-        MoveTo(IdentityGroup, footer);
-        footer.AddChild(new Control { HorizontalExpand = true });
+        MoveTo(ResetButton, footer);
+        MoveTo(SaveButton, footer);
+
         _rockhillSaveStatus = new Label
         {
             Name = "RockhillEditorSaveState",
+            HorizontalExpand = true,
+            Align = Label.AlignMode.Right,
             VerticalAlignment = VAlignment.Center,
+            ClipText = true,
         };
         footer.AddChild(_rockhillSaveStatus);
         _rockhillSaveBack = new Button
         {
             Name = "RockhillSaveBack",
             Text = Loc.GetString("rockhill-editor-save-back"),
+            MinWidth = 190,
             VerticalAlignment = VAlignment.Center,
             MinHeight = 36,
             StyleClasses = { RockhillLobbyPalette.Primary },
@@ -257,7 +306,13 @@ public sealed partial class HumanoidProfileEditor
 
     private void SelectRockhillSection(RockhillSection section)
     {
+        var wasBody = _rockhillSection == RockhillSection.Body;
         _rockhillSection = section;
+        if (section is RockhillSection.Body or RockhillSection.Privacy)
+            _refreshPrivate?.Invoke();
+        // The fitting view always includes clothing. Restore the user's preview toggle on exit.
+        if (!ShowClothes.Pressed && wasBody != (section == RockhillSection.Body))
+            ReloadPreview();
         foreach (var (item, (button, page, _, icon, marker)) in _rockhillPages)
         {
             var current = section == item;
@@ -372,9 +427,14 @@ public sealed partial class HumanoidProfileEditor
 
     private void RefreshRockhillSaveState()
     {
+        if (_rockhillName != null)
+            _rockhillName.Text = Profile?.Name;
         if (_rockhillSaveStatus is { } label)
+        {
             label.Text = Loc.GetString(Profile is null ? "rockhill-editor-no-character" :
                 IsDirty ? "rockhill-editor-unsaved" : "rockhill-editor-saved");
+            label.FontColorOverride = Color.FromHex(IsDirty ? "#F3C282" : "#B5C8A1");
+        }
 
         if (_rockhillSaveBack is { } save)
             save.Disabled = Profile is null || CharacterSlot is null;
@@ -391,7 +451,7 @@ public sealed partial class HumanoidProfileEditor
         if (_rockhillShell == null || Size.X < 600 || Size.Y < 200)
             return;
 
-        var scale = Math.Clamp(MathF.Floor(MathF.Min((Size.X - 465) / 82, (Size.Y - 160) / 36)), 5f, 10f);
+        var scale = Math.Clamp(MathF.Floor(MathF.Min((Size.X - 350) / 90, (Size.Y - 150) / 36)), 5f, 10f);
         var target = new Vector2(scale);
         if (SpriteView.Scale != target)
             SpriteView.Scale = target;
@@ -406,7 +466,8 @@ public sealed partial class HumanoidProfileEditor
         RockhillSection.Features => "rockhill-editor-features",
         RockhillSection.Clothing => "rockhill-editor-clothing",
         RockhillSection.Biography => "rockhill-editor-biography",
-        _ => "rockhill-editor-erp",
+        RockhillSection.Body => "rockhill-editor-body",
+        _ => "rockhill-editor-privacy",
     };
 
     private static BoxContainer Column(string name, int separation) => new()

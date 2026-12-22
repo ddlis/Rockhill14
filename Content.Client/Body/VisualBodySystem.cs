@@ -79,6 +79,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             return;
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
+        if (ent.Comp.Layer is HumanoidVisualLayers.Chest)
+            EntityManager.System<Content.Client.Rockhill.RockhillSilhouetteSystem>().Reapply(target);
 
         var displacement = ent.Comp.Displacement;
         if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))

@@ -41,7 +41,8 @@ can also load it into a separate unused map ID, for admin inspection.
   is present at the start even inside originally enclosed rooms.
 - Converted machines and most display items are scenery, not ports of their
   original behavior. Existing Rockhill gear such as the iron mace keeps its
-  real behavior. Source classes without a verified usable sprite are omitted,
+  real behavior. The nasal helmets at BYOND (11,35) and steel half-plates at (13,41)
+  are wearable, not display props; their original counts and placements are preserved. Source classes without a verified usable sprite are omitted,
   not silently replaced by unrelated assets. The converter reports each
   omitted type and occurrence, including test-only in-hand debug items.
 

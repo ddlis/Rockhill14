@@ -143,6 +143,7 @@ public sealed partial class LayerMarkingPicker : BoxContainer
     {
         base.Resized();
 
-        Items.Columns = _compact ? Math.Max(1, (int)(Width / 285f)) : (int)(Width / _columnWidth);
+        var columnWidth = _compact ? 285 : _columnWidth;
+        Items.Columns = Math.Max(1, (int)(Width / columnWidth));
     }
 }

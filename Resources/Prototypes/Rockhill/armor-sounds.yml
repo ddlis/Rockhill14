@@ -1,0 +1,21 @@
+- type: soundCollection
+  id: RockhillPlateHitBlunt
+  files:
+  - /Audio/Rockhill/plate-hit-blunt-1.ogg
+  - /Audio/Rockhill/plate-hit-blunt-2.ogg
+  - /Audio/Rockhill/plate-hit-blunt-3.ogg
+
+- type: soundCollection
+  id: RockhillPlateHitSlash
+  files:
+  - /Audio/Rockhill/plate-hit-slash-1.ogg
+  - /Audio/Rockhill/plate-hit-slash-2.ogg
+  - /Audio/Rockhill/plate-hit-slash-3.ogg
+  - /Audio/Rockhill/plate-hit-slash-4.ogg
+
+- type: soundCollection
+  id: RockhillPlateHitStab
+  files:
+  - /Audio/Rockhill/plate-hit-stab-1.ogg
+  - /Audio/Rockhill/plate-hit-stab-2.ogg
+  - /Audio/Rockhill/plate-hit-stab-3.ogg

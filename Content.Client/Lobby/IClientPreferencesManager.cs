@@ -7,6 +7,7 @@ namespace Content.Client.Lobby
     public interface IClientPreferencesManager
     {
         event Action OnServerDataLoaded;
+        internal RockhillPrivateStore PrivateProfiles { get; }
 
         bool ServerDataLoaded => Settings != null;
 

@@ -16,6 +16,7 @@ public sealed class RockhillVolfBiteSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private RockhillVitalitySystem _vitality = default!;
+    [Dependency] private RockhillArmorSystem _armor = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
 
     public override void Initialize()
@@ -38,6 +39,9 @@ public sealed class RockhillVolfBiteSystem : EntitySystem
         RockhillHitZone aim, DamageSpecifier dealt)
     {
         if (!dealt.DamageDict.TryGetValue("Slash", out var injury) || injury < FixedPoint2.New(1))
+            return;
+
+        if (_armor.PreventsCritical(victim, aim, RockhillBoneAttack.Cut))
             return;
 
         var zone = _vitality.ResolveZone(victim, aim);

@@ -62,8 +62,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     }
 
     private DamageSpecifier ApplyRockhillTargetedMeleeDamage(EntityUid victim, EntityUid attacker, EntityUid weapon,
-        DamageSpecifier damage, bool ignoreResistances, bool strongStrike = false, bool rockhillSweep = false, RockhillBoneAttack? itemModeClass = null)
+        DamageSpecifier damage, bool ignoreResistances, out bool authoritativeHitAudio, out bool armorImpact, bool strongStrike = false, bool rockhillSweep = false, RockhillBoneAttack? itemModeClass = null)
     {
+        armorImpact = false;
+        // Only the server knows the resolved hit zone and whether armor was intact at impact.
+        authoritativeHitAudio = HasComp<RockhillVitalityComponent>(victim) &&
+            (HasComp<RockhillVitalityComponent>(attacker) || HasComp<ActiveNPCComponent>(attacker) && !HasComp<ActorComponent>(attacker));
         if (_netMan.IsClient || !TryComp<RockhillVitalityComponent>(victim, out var target))
             return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
 
@@ -87,7 +91,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             : weapon == attacker ? RockhillBoneAttack.Punch : RockhillBoneAttack.Blunt);
         try
         {
-            return ApplyScopedRockhillMeleeDamage(victim, attacker, weapon, target, zone, damage, ignoreResistances);
+            return ApplyScopedRockhillMeleeDamage(victim, attacker, weapon, target, zone, damage, ignoreResistances, out armorImpact);
         }
         finally
         {
@@ -100,8 +104,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
     /// <summary>Applies an already scoped Rockhill hit; the server may observe its committed wounds.</summary>
     protected virtual DamageSpecifier ApplyScopedRockhillMeleeDamage(EntityUid victim, EntityUid attacker,
-        EntityUid weapon, RockhillVitalityComponent anatomy, RockhillHitZone zone, DamageSpecifier damage, bool ignoreResistances) =>
-        Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
+        EntityUid weapon, RockhillVitalityComponent anatomy, RockhillHitZone zone, DamageSpecifier damage, bool ignoreResistances, out bool armorImpact)
+    {
+        armorImpact = false;
+        return Damageable.ChangeDamage(victim, damage, origin: attacker, ignoreResistances: ignoreResistances);
+    }
 
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private INetManager _netMan = default!;
@@ -710,7 +717,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RockhillItemMode.Smash => RockhillBoneAttack.Smash,
             _ => (RockhillBoneAttack?) null,
         };
-        var damageResult = ApplyRockhillTargetedMeleeDamage(target.Value, user, meleeUid, modifiedDamage, resistanceBypass, strong, itemModeClass: modeClass);
+        var damageResult = ApplyRockhillTargetedMeleeDamage(target.Value, user, meleeUid, modifiedDamage, resistanceBypass, out var scopedAudio, out var armorImpact, strong, itemModeClass: modeClass);
         if (!damageResult.Empty)
         {
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
@@ -734,13 +741,18 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         }
 
-        if (authoritativeFeedback)
+        // Armor sound already played exactly once on the server; do not layer the flesh hit sound.
+        if (!armorImpact && (!scopedAudio || _netMan.IsServer))
         {
-            if (damageResult.GetTotal() > FixedPoint2.Zero)
-                _audio.PlayPvs(hitEvent.HitSoundOverride ?? component.HitSound, targetXform.Coordinates);
+            if (authoritativeFeedback)
+            {
+                if (damageResult.GetTotal() > FixedPoint2.Zero)
+                    _audio.PlayPvs(hitEvent.HitSoundOverride ?? component.HitSound, targetXform.Coordinates);
+            }
+            else if (!scopedAudio || modifiedDamage.GetTotal() > FixedPoint2.Zero)
+                _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, ProtoMan),
+                    hitEvent.HitSoundOverride, component, authoritative: scopedAudio);
         }
-        else
-            _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
 
         if (!TerminatingOrDeleted(target.Value))
         {
@@ -852,6 +864,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var appliedDamage = new DamageSpecifier();
         var filteredTargets = new HashSet<EntityUid>();
+        EntityUid? ordinaryAudioTarget = null;
+        EntityUid? scopedAudioTarget = null;
+        var heardArmor = false;
 
         foreach (var entity in targets)
         {
@@ -880,7 +895,15 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
 
             var damageResult = ApplyRockhillTargetedMeleeDamage(entity, user, weapon, modifiedDamage, resistanceBypass,
-                rockhillSweep: rockhillSweep);
+                out var scopedAudio, out var armorImpact, rockhillSweep: rockhillSweep);
+            heardArmor |= armorImpact;
+            if (!armorImpact && modifiedDamage.GetTotal() > FixedPoint2.Zero)
+            {
+                if (scopedAudio)
+                    scopedAudioTarget ??= entity;
+                else
+                    ordinaryAudioTarget ??= entity;
+            }
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
@@ -912,11 +935,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         targets.ExceptWith(filteredTargets);
 
-        if (entities.Count != 0)
-        {
-            var target = entities.First();
-            _meleeSound.PlayHitSound(target, user, GetHighestDamageSound(appliedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
-        }
+        // Preserve predicted feedback for non-Rockhill targets. On a fully scoped sweep only the
+        // server may choose flesh feedback, and never add it over a confirmed armor impact.
+        if (ordinaryAudioTarget is { } ordinaryTarget)
+            _meleeSound.PlayHitSound(ordinaryTarget, user, GetHighestDamageSound(appliedDamage, ProtoMan), hitEvent.HitSoundOverride, component);
+        else if (!heardArmor && _netMan.IsServer && scopedAudioTarget is { } scopedTarget)
+            _meleeSound.PlayHitSound(scopedTarget, user, GetHighestDamageSound(appliedDamage, ProtoMan), hitEvent.HitSoundOverride,
+                component, authoritative: true);
 
         if (targets.Count > 0)
         {

@@ -69,6 +69,11 @@ public sealed partial class RockhillVitalitySystem
         else
             type = slash >= piercing ? "Slash" : "Piercing";
 
+        var nativeClass = CompOrNull<RockhillBoneStrikeComponent>(weapon)?.Class ??
+            (type == "Slash" ? RockhillBoneAttack.Cut : RockhillBoneAttack.Stab);
+        if (_nativeArmor.PreventsCritical(uid, RockhillHitZone.Stomach, nativeClass))
+            return;
+
         var sharp = Amount(dealt, type).Float();
         if (sharp <= 0f)
             return;

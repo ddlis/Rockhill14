@@ -9,6 +9,8 @@ public sealed partial class HumanoidProfileEditor
     private void SetName(string newName)
     {
         Profile = Profile?.WithName(newName);
+        if (_rockhillName != null)
+            _rockhillName.Text = newName;
         SetDirty();
 
         if (!IsDirty)

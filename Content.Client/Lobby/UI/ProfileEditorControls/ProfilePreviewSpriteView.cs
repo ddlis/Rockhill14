@@ -1,4 +1,5 @@
 using Content.Shared.Rockhill;
+using Content.Client.Rockhill;
 using Robust.Shared.Configuration;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -55,6 +56,12 @@ public sealed partial class ProfilePreviewSpriteView : SpriteView
     public void ReloadProfilePreview(HumanoidCharacterProfile profile)
     {
         ReloadHumanoidEntity(profile);
+    }
+
+    internal void ApplySilhouette(RockhillPrivateProfile settings)
+    {
+        if (EntMan.EntityExists(PreviewDummy))
+            EntMan.System<RockhillSilhouetteSystem>().Apply(PreviewDummy, settings.Contour);
     }
 
     public void ClearPreview()

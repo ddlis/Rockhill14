@@ -354,7 +354,10 @@ namespace Content.Client.Lobby.UI
             if (Profile == null)
                 return;
 
-            SpriteView.LoadPreview(Profile, JobOverride, ShowClothes.Pressed);
+            var fitting = MedievalCharacterEditor && _rockhillSection == RockhillSection.Body;
+            SpriteView.LoadPreview(Profile, JobOverride, fitting || ShowClothes.Pressed);
+            if (MedievalCharacterEditor && Profile.Age >= RockhillPrivateProfile.Adult)
+                SpriteView.ApplySilhouette(_privateAppearance);
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -390,6 +393,7 @@ namespace Content.Client.Lobby.UI
             UpdateSkinColor();
             UpdateSpawnPriorityControls();
             UpdateAgeEdit();
+            _refreshPrivate?.Invoke();
             UpdateEyePickers();
             UpdateSaveButton();
             UpdateMarkings();
@@ -417,6 +421,8 @@ namespace Content.Client.Lobby.UI
                 return;
 
             SpriteView.ReloadProfilePreview(Profile);
+            if (MedievalCharacterEditor && Profile.Age >= RockhillPrivateProfile.Adult)
+                SpriteView.ApplySilhouette(_privateAppearance);
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();

@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Roguetown, Ratwood Keep and Redmoon Keep contributors. Rockhill contour adaptations. See ../SILHOUETTES.md for per-state sources.",
+  "size": {
+    "y": 32,
+    "x": 32
+  },
+  "states": [
+    {
+      "name": "torso-m-111",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-112",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-113",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-121",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-122",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-123",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-131",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-132",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-133",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-211",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-212",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-213",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-221",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-223",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-231",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-232",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-233",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-311",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-312",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-313",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-321",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-322",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-323",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-331",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-332",
+      "directions": 4
+    },
+    {
+      "name": "torso-m-333",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-111",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-112",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-113",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-121",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-122",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-123",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-131",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-132",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-133",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-211",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-212",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-213",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-221",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-223",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-231",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-232",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-233",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-311",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-312",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-313",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-321",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-322",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-323",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-331",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-332",
+      "directions": 4
+    },
+    {
+      "name": "tunic-m-333",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-111",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-112",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-113",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-121",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-122",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-123",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-131",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-132",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-133",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-211",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-212",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-213",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-221",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-222",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-223",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-231",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-232",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-233",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-311",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-312",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-313",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-321",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-322",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-323",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-331",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-332",
+      "directions": 4
+    },
+    {
+      "name": "torso-f-333",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-111",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-112",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-113",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-121",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-122",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-123",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-131",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-132",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-133",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-211",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-212",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-213",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-221",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-222",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-223",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-231",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-232",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-233",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-311",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-312",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-313",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-321",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-322",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-323",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-331",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-332",
+      "directions": 4
+    },
+    {
+      "name": "tunic-f-333",
+      "directions": 4
+    }
+  ]
+}

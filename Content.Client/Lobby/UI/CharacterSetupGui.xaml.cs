@@ -98,19 +98,22 @@ namespace Content.Client.Lobby.UI
             RosterRule.PanelOverride = medieval ? _sectionRule : null;
             SetupHeading.FontColorOverride = medieval ? Color.FromHex("#C7A16D") : null;
             SetupHeading.Text = Loc.GetString(medieval ? "rockhill-editor-brand" : "character-setup-gui-character-setup-label");
-            CharacterRoster.MinWidth = medieval ? 190 : 325;
+            CharacterRoster.MinWidth = medieval ? 245 : 325;
+            CharacterRoster.MaxWidth = medieval ? 275 : float.PositiveInfinity;
+            RosterButton.ToolTip = medieval ? Loc.GetString("rockhill-lobby-hero-hint") : null;
+            SetupHeading.Visible = !medieval;
+            SetupRoundDock.Visible = medieval;
             RosterButton.Visible = medieval;
             EditorOptionsButton.Visible = medieval;
             SetRosterVisibility(!medieval || RosterButton.Pressed);
 
-            var actionHost = medieval ? SetupSecondaryActions : SetupMainActions;
+            var actionHost = medieval ? SetupRoundDock : SetupMainActions;
             if (JoinRoundStripeBack.Parent != actionHost)
             {
                 JoinRoundStripeBack.Orphan();
                 actionHost.AddChild(JoinRoundStripeBack);
                 JoinRoundStripeBack.SetPositionInParent(0);
             }
-            SetupSecondaryActions.Visible = medieval;
             CloseButton.Text = Loc.GetString(medieval
                 ? "rockhill-medieval-lobby-back"
                 : "character-setup-gui-character-setup-close-button");
@@ -164,6 +167,9 @@ namespace Content.Client.Lobby.UI
                     characterButtonsGroup,
                     character,
                     slot == selectedSlot);
+
+                if (_cfg.GetCVar(RockhillGameplayCVars.MedievalMode))
+                    characterPickerButton.ApplySilhouette(_preferencesManager.PrivateProfiles.Read(slot, character));
 
                 if (slot >= maxCharactersSlots)
                 {

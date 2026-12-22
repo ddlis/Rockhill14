@@ -1,0 +1,64 @@
+- type: entity
+  parent: Clothing
+  id: RockhillArmorHalfPlate
+  name: steel half-plate
+  description: Refugee-fit steel plate armor with pauldrons.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Clothing/Armor/steel-halfplate.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Clothing/Armor/steel-halfplate.rsi
+    state: icon
+  - type: Item
+    sprite: Rockhill/Clothing/Armor/steel-halfplate.rsi
+    size: Large
+  - type: Clothing
+    slots: [outerclothing]
+    equipDelay: 4
+    unequipDelay: 4
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-male-Human
+        map: [rockhill-steel-halfplate]
+  - type: RockhillNativeClothingVisuals
+  - type: RockhillArmor
+    zones: [Chest, Stomach, LeftArm, RightArm]
+    armorClass: Heavy
+    maxIntegrity: 500
+    blunt: 80
+    slash: 100
+    stab: 80
+    critClasses: [Cut, Stab, Chop, Blunt, Punch, Twist]
+
+- type: entity
+  parent: Clothing
+  id: RockhillNasalHelmet
+  name: nasal helmet
+  description: A simple steel helmet with a guard across the nose.
+  components:
+  - type: Sprite
+    sprite: Rockhill/Clothing/Armor/nasal-helmet.rsi
+    state: icon
+  - type: Icon
+    sprite: Rockhill/Clothing/Armor/nasal-helmet.rsi
+    state: icon
+  - type: Item
+    sprite: Rockhill/Clothing/Armor/nasal-helmet.rsi
+    size: Normal
+  - type: Clothing
+    slots: [head]
+    equipDelay: 0.1
+    unequipDelay: 0.1
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        map: [rockhill-nasal-helmet]
+  - type: RockhillArmor
+    zones: [Head, Skull]
+    armorClass: Light
+    maxIntegrity: 200
+    blunt: 90
+    slash: 100
+    stab: 80
+    critClasses: [Cut, Stab, Chop, Blunt, Punch, Twist]

@@ -12,6 +12,7 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Rockhill;
 using Content.Shared.Strip;
 using Content.Shared.Strip.Components;
 using Content.Shared.Throwing;
@@ -39,6 +40,17 @@ public abstract partial class InventorySystem
     [Dependency] private ThrowingSystem _throwingSystem = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
+
+    // Redmoon native self-equip/unequip timings use deciseconds and the wearer's speed:
+    // max(1, baseDelay - STASPD). Only native Rockhill armor uses this rule.
+    private TimeSpan NativeArmorDelay(EntityUid actor, EntityUid target, EntityUid item, TimeSpan baseDelay)
+    {
+        if (actor != target || !HasComp<RockhillArmorComponent>(item))
+            return baseDelay;
+
+        var speed = CompOrNull<RockhillCharacterStatsComponent>(actor)?.EffectiveSpeed ?? 10;
+        return TimeSpan.FromSeconds(Math.Max(0.1, baseDelay.TotalSeconds - speed / 10d));
+    }
 
     private void InitializeEquip()
     {
@@ -164,10 +176,14 @@ public abstract partial class InventorySystem
             clothing.EquipDelay > TimeSpan.Zero &&
             (clothing.Slots & slotDefinition.SlotFlags) != 0)
         {
+            // Rockhill self-equipping starts with the actual armor held by the wearer.
+            if (actor == target && HasComp<RockhillArmorComponent>(itemUid) && !_handsSystem.IsHolding(actor, itemUid))
+                return false;
+
             var args = new DoAfterArgs(
                 EntityManager,
                 actor,
-                clothing.EquipDelay,
+                NativeArmorDelay(actor, target, itemUid, clothing.EquipDelay),
                 new ClothingEquipDoAfterEvent(slot),
                 itemUid,
                 target,
@@ -502,7 +518,7 @@ public abstract partial class InventorySystem
             var args = new DoAfterArgs(
                 EntityManager,
                 actor,
-                clothing.UnequipDelay,
+                NativeArmorDelay(actor, target, removedItem.Value, clothing.UnequipDelay),
                 new ClothingUnequipDoAfterEvent(slot),
                 removedItem.Value,
                 target,

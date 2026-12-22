@@ -17,10 +17,32 @@ public sealed partial class HumanoidProfileEditor
 
         var dir = SpriteView.OverrideDirection ?? Direction.South;
 
-        // I tried disabling the button but it looks sorta goofy as it only takes a frame or two to save
         _imaging = true;
-        await _entManager.System<ContentSpriteSystem>().Export(SpriteView.PreviewDummy, dir, includeId: false);
-        _imaging = false;
+        try
+        {
+            var exporter = _entManager.System<ContentSpriteSystem>();
+            if (MedievalCharacterEditor && Profile != null && _privateAppearance.Contour != "222")
+            {
+                // Export the ordinary profile, never the locally fitted silhouette.
+                using var publicView = new ProfileEditorControls.ProfilePreviewSpriteView();
+                publicView.LoadPreview(Profile, JobOverride, ShowClothes.Pressed);
+                try
+                {
+                    await exporter.Export(publicView.PreviewDummy, dir, includeId: false);
+                }
+                finally
+                {
+                    publicView.ClearPreview();
+                }
+                return;
+            }
+
+            await exporter.Export(SpriteView.PreviewDummy, dir, includeId: false);
+        }
+        finally
+        {
+            _imaging = false;
+        }
     }
 
     private async void ImportProfile()

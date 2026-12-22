@@ -1,4 +1,14 @@
 rockhill-medieval-lobby-label = Before the gates
+rockhill-lobby-hero = Your character
+rockhill-lobby-library = Information
+rockhill-lobby-hero-hint = Choose, create or edit a character
+rockhill-lobby-observe-hint = Watch the round as a spectator
+rockhill-lobby-enter-hint = Choose your character and enter the world.
+rockhill-lobby-wait-hint = You are ready. Wait for the round to begin.
+rockhill-lobby-ready-hint = Choose a character and mark yourself ready.
+rockhill-lobby-started = Round in progress
+rockhill-lobby-ready = Ready to play
+rockhill-lobby-not-ready = Not ready
 rockhill-medieval-lobby-back = Back to lobby
 rockhill-medieval-lobby-counts = Present: { $players }  ·  Ready: { $ready }
 rockhill-medieval-lobby-active-players = Present: { $players }

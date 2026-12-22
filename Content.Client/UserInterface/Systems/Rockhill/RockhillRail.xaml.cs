@@ -60,16 +60,16 @@ public sealed partial class RockhillRail : Control
 
     private readonly SpriteView[] _slotViews = new SpriteView[Slots.Length];
     private readonly TextureRect?[] _slotGlyphs = new TextureRect?[Slots.Length];
-    private static readonly int BackSlotIndex = Array.IndexOf(Slots, "back");
-    private readonly TextureRect _backItemIcon = new()
+    private readonly TextureRect?[] _stableSlotIcons = new TextureRect?[Slots.Length];
+
+    private static string? StableIconName(string? slot) => slot switch
     {
-        Name = "BackItemIcon",
-        MouseFilter = MouseFilterMode.Ignore,
-        Stretch = TextureRect.StretchMode.KeepAspectCentered,
-        HorizontalAlignment = HAlignment.Center,
-        VerticalAlignment = VAlignment.Center,
-        SetSize = new Vector2(27, 27),
-        Visible = false,
+        "back" => "BackItemIcon",
+        "jumpsuit" => "JumpsuitItemIcon",
+        "shoes" => "ShoesItemIcon",
+        "head" => "HeadItemIcon",
+        "outerClothing" => "OuterClothingItemIcon",
+        _ => null,
     };
     private readonly Button[] _slotCells = new Button[Slots.Length];
     private readonly EntityUid?[] _items = new EntityUid?[Slots.Length];
@@ -314,10 +314,21 @@ public sealed partial class RockhillRail : Control
             _sizes.Add((cell, new Vector2(32, 32)));
             _sizes.Add((icon, new Vector2(27, 27)));
             cell.AddChild(icon);
-            if (Slots[i] == "back")
+            if (StableIconName(Slots[i]) is {} stableName)
             {
-                cell.AddChild(_backItemIcon);
-                _sizes.Add((_backItemIcon, new Vector2(27, 27)));
+                var stableIcon = new TextureRect
+                {
+                    Name = stableName,
+                    MouseFilter = MouseFilterMode.Ignore,
+                    Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                    HorizontalAlignment = HAlignment.Center,
+                    VerticalAlignment = VAlignment.Center,
+                    SetSize = new Vector2(27, 27),
+                    Visible = false,
+                };
+                _stableSlotIcons[i] = stableIcon;
+                cell.AddChild(stableIcon);
+                _sizes.Add((stableIcon, new Vector2(27, 27)));
             }
             if (Slots[i] is {} slot)
             {
@@ -764,7 +775,7 @@ public sealed partial class RockhillRail : Control
     {
         base.FrameUpdate(args);
         if (RailPanel.Visible && _players.LocalEntity is {} local)
-            RefreshBackSlot(local);
+            RefreshStableEquipmentIcons(local);
 
         if (RailPanel.VisibleInTree)
         {
@@ -823,7 +834,7 @@ public sealed partial class RockhillRail : Control
 
         for (var i = 0; i < Slots.Length; i++)
         {
-            if (i == BackSlotIndex || Slots[i] is not {} slot)
+            if (_stableSlotIcons[i] != null || Slots[i] is not {} slot)
                 continue;
 
             inventory.TryGetSlotEntity(entity, slot, out var item);
@@ -838,23 +849,29 @@ public sealed partial class RockhillRail : Control
         }
     }
 
-    internal void RefreshBackSlot(EntityUid owner)
+    internal void RefreshStableEquipmentIcons(EntityUid owner)
     {
-        var i = BackSlotIndex;
-        _entities.System<ClientInventorySystem>().TryGetSlotEntity(owner, "back", out var item);
-        if (_items[i] == item)
-            return;
+        var inventory = _entities.System<ClientInventorySystem>();
+        for (var i = 0; i < Slots.Length; i++)
+        {
+            if (_stableSlotIcons[i] is not {} iconView || Slots[i] is not {} slot)
+                continue;
 
-        _items[i] = item;
-        // UI art must not depend on the world sprite being visible while equipped.
-        _backItemIcon.Texture = _entities.TryGetComponent<IconComponent>(item, out var icon)
-            ? _entities.System<SpriteSystem>().GetIcon(icon)
-            : null;
-        _backItemIcon.Visible = _backItemIcon.Texture != null;
-        _slotViews[i].SetEntity(_backItemIcon.Visible ? null : item);
-        if (_slotGlyphs[i] is {} glyph)
-            glyph.Visible = item == null;
-        UpdateSlotTooltip(i, item);
+            inventory.TryGetSlotEntity(owner, slot, out var item);
+            if (_items[i] == item)
+                continue;
+
+            _items[i] = item;
+            // UI art must not depend on the world sprite being visible while equipped.
+            iconView.Texture = _entities.TryGetComponent<IconComponent>(item, out var icon)
+                ? _entities.System<SpriteSystem>().GetIcon(icon)
+                : null;
+            iconView.Visible = iconView.Texture != null;
+            _slotViews[i].SetEntity(iconView.Visible ? null : item);
+            if (_slotGlyphs[i] is {} glyph)
+                glyph.Visible = item == null;
+            UpdateSlotTooltip(i, item);
+        }
     }
 
     private InventoryUIController InventoryUi => _inventoryUi ??=

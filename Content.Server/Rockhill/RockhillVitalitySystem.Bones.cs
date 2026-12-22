@@ -19,6 +19,8 @@ public sealed partial class RockhillVitalitySystem
     private static readonly TimeSpan BoneLifeInterval = TimeSpan.FromSeconds(2);
     [Dependency] private InventorySystem _boneInventory = default!;
 
+    [Dependency] private RockhillArmorSystem _nativeArmor = default!;
+
     private static bool IsCranial(RockhillHitZone zone) =>
         zone is RockhillHitZone.Head or RockhillHitZone.Neck or RockhillHitZone.Jaw;
 
@@ -34,6 +36,9 @@ public sealed partial class RockhillVitalitySystem
 
     internal bool HasBoneCriticalGuard(EntityUid uid, RockhillHitZone zone, RockhillBoneAttack attack)
     {
+        if (_nativeArmor.PreventsCritical(uid, zone, attack))
+            return true;
+
         var slots = _boneInventory.GetSlotEnumerator(uid, SlotFlags.WITHOUT_POCKET);
         while (slots.MoveNext(out var slot))
         {
