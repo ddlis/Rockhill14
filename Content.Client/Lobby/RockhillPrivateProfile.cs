@@ -1,17 +1,24 @@
 using Content.Shared.Preferences;
-using Content.Shared.Rockhill;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby;
 
+// Local profile filter categories. Persisted IDs are fixed; no network messages use this enum.
+internal enum RockhillScene : byte
+{
+    Conversation = 0,
+    Contact = 1,
+    Romance = 2,
+}
+
 // Deliberately separate from HumanoidCharacterProfile, including YAML / image exports.
 // Index zero means unspecified. Never infer private anatomy or consent from sex.
 internal readonly record struct RockhillPrivateProfile(byte Build, byte Chest, byte Hips, byte Anatomy, byte Invitations, byte Pelvis = 0)
 {
     public const int Adult = 18;
-    // Body shape is a local visual preference. Private anatomy and invitations never select a sprite.
+    // Body shape is a local visual preference. Private anatomy and local filters never select a sprite.
     public string Contour
     {
         get
@@ -25,11 +32,11 @@ internal readonly record struct RockhillPrivateProfile(byte Build, byte Chest, b
     }
 
     public bool Allows(RockhillScene scene) =>
-        RockhillScenePolicy.IsSupportedScene(scene) && (Invitations & (1 << (int) RockhillScenePolicy.FilterCategory(scene))) != 0;
+        Enum.IsDefined(scene) && (Invitations & (1 << (int) scene)) != 0;
 
     public RockhillPrivateProfile Toggle(RockhillScene scene) =>
-        RockhillScenePolicy.IsSupportedScene(scene)
-            ? this with { Invitations = (byte) (Invitations ^ (1 << (int) RockhillScenePolicy.FilterCategory(scene))) }
+        Enum.IsDefined(scene)
+            ? this with { Invitations = (byte) (Invitations ^ (1 << (int) scene)) }
             : this;
 
     public static RockhillPrivateProfile Parse(string? value, string name, int age)
@@ -104,7 +111,7 @@ internal sealed class RockhillPrivateStore(IWritableDirProvider files, IClientNe
         }
         catch (Exception)
         {
-            // A failed revocation must still close invitations for the current session.
+            // A failed write must still use safe default filters for the current session.
             _blocked.Add(path);
             return false;
         }

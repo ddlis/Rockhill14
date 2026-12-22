@@ -1,5 +1,4 @@
 using Content.Shared.Preferences;
-using Content.Shared.Rockhill;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
