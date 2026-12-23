@@ -1,3 +1,6 @@
+# Native civilian starter clothing from RedMoon SS13 (CC-BY-SA-3.0)
+
+# Tunic and work trousers
 - type: entity
   parent: Clothing
   id: RockhillCivilianTunicTrousers
@@ -21,6 +24,30 @@
         map: [rockhill-civilian-outfit]
   - type: RockhillNativeClothingVisuals
 
+# Straw hat (from RedMoon SS13, CC-BY-SA-3.0)
+- type: entity
+  parent: Clothing
+  id: RockhillCivilianStrawHat
+  name: straw hat
+  description: Keeps the sun off your head while toiling the fields.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/straw_hat_rockhill.rsi
+    state: icon
+  - type: Icon
+    sprite: Clothing/Head/Hats/straw_hat_rockhill.rsi
+    state: icon
+  - type: Item
+    sprite: Clothing/Head/Hats/straw_hat_rockhill.rsi
+    size: Small
+  - type: Clothing
+    slots: [head]
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        map: [rockhill-civilian-strawhat]
+
+# Short boots
 - type: entity
   parent: Clothing
   id: RockhillCivilianShortboots
